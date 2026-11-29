@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist-tsc",
+    "types": ["node"]
+  },
+  "include": ["src/**/*"],
+  // dist/ here is the committed esbuild bundle the Action actually runs, so tsc
+  // emits elsewhere to avoid clobbering it. See github-action task 1.2 and 5.2.
+  "exclude": ["src/**/*.test.ts", "dist", "dist-tsc"],
+  "references": [
+    { "path": "../../packages/core/tsconfig.build.json" },
+    { "path": "../cli/tsconfig.build.json" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@necro/core",
+  "version": "0.0.0",
+  "description": "Link Necromancer core pipeline: exhume, probe, autopsy, resurrect, verify, adjudicate, deliver.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean"
+  }
+}

@@ -10,15 +10,46 @@ TypeScript, strict mode, ESM, Node 20+. pnpm workspace. Vitest with fast-check f
 
 ```bash
 pnpm install
-pnpm -r build
-pnpm -r typecheck            # tsc --noEmit
-pnpm -r lint
+pnpm build                   # tsc -b tsconfig.build.json
+pnpm typecheck               # build projects, then root tsconfig.json (which covers tests)
 pnpm test                    # vitest --run   (never watch mode)
-pnpm test:prop               # vitest --run the *.prop.test.ts files only
-pnpm necro -- scan fixtures/haunted-repo
+pnpm test:prop               # the *.prop.test.ts files only
+pnpm lint
+pnpm format
 ```
 
 Always pass `--run` to Vitest. Watch mode blocks in an agent session and in CI.
+
+## TypeScript config layout
+
+Two configs per concern, because tests must be typechecked but must not land in `dist/`:
+
+- **`tsconfig.build.json`** — root solution file referencing one per package. Each is composite,
+  emits, and excludes `*.test.ts`.
+- **`tsconfig.json`** — root only; typechecks everything including tests, emits nothing. No package
+  has a plain `tsconfig.json`, which is deliberate: it makes this the config
+  `typescript-eslint`'s project service resolves to, and that is what lets ESLint lint test files.
+
+A new package needs a `tsconfig.build.json` and an entry in the root solution's `references`. It
+does **not** get a `tsconfig.json`; the root `include` globs already cover `packages/*/src/**/*`
+and `apps/*/src/**/*`.
+
+Because packages are composite, `tsc --noEmit` inside a package directory fails. Typecheck from the
+root instead.
+
+## Toolchain pins — do not casually bump
+
+| Pin | Constraint |
+| --- | --- |
+| `typescript@6` | `typescript-eslint@8` peers on `typescript <6.1.0`. TS 7 breaks linting entirely. |
+| `vitest@4` | Vitest 5 requires Node ≥ 22.12, which breaks the Node 20 support floor. |
+| `@types/node@20` | Pins the visible API surface to the floor, so a Node 22-only API fails typecheck. |
+
+`baseUrl` is deprecated in TS 6 and removed in 7, so `paths` entries resolve relative to their own
+config file. Don't reintroduce `baseUrl`.
+
+CI runs the tests on Node 20 and 22 and smoke-tests the built CLI on both, so the floor is verified
+rather than assumed.
 
 ## Credentials
 

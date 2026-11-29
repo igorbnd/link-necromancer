@@ -1,0 +1,16 @@
+{
+  "name": "@necro/action",
+  "version": "0.0.0",
+  "description": "GitHub Action: scan links on a PR or on a schedule, comment or open a fix PR.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean"
+  },
+  "dependencies": {
+    "@necro/core": "workspace:*",
+    "necro": "workspace:*"
+  }
+}

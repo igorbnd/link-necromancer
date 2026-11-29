@@ -1,0 +1,20 @@
+{
+  "name": "necro",
+  "version": "0.0.0",
+  "description": "Link Necromancer CLI: find dead and zombie links, prove the replacement, open the PR.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "necro": "./dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean"
+  },
+  "dependencies": {
+    "@necro/core": "workspace:*"
+  }
+}

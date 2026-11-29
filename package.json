@@ -1,0 +1,35 @@
+{
+  "name": "link-necromancer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Finds dead and zombie links, finds where the content went, and proves the replacement is the same content.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean && rm -rf coverage",
+    "typecheck": "tsc -b tsconfig.build.json && tsc --noEmit",
+    "test": "vitest --run",
+    "test:prop": "vitest --run prop.test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:secrets": "./scripts/hooks/check-secrets.sh --all"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "fast-check": "^4.11.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12"
+  }
+}

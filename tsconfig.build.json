@@ -1,0 +1,12 @@
+{
+  // Solution file. Holds no sources of its own; `tsc -b` walks the references.
+  // Each referenced project excludes tests, so dist/ stays free of test output.
+  "files": [],
+  "references": [
+    { "path": "./packages/core/tsconfig.build.json" },
+    { "path": "./apps/cli/tsconfig.build.json" },
+    { "path": "./apps/web/tsconfig.build.json" },
+    { "path": "./apps/action/tsconfig.build.json" },
+    { "path": "./apps/mcp/tsconfig.build.json" }
+  ]
+}

@@ -1,0 +1,18 @@
+**/dist/**
+**/dist-tsc/**
+**/.next/**
+**/coverage/**
+pnpm-lock.yaml
+.necro-cache/
+
+# Specs, steering and hook docs are reviewed prose, and their formatting is deliberate:
+# the type listings align trailing comments into a column to stay readable. Prettier
+# reflows those code blocks and churns ~140 lines of design.md for no benefit.
+.kiro/**
+
+# Formatting the seeded demo repo would rewrite the markup the extractor is
+# tested against, including the deliberately awkward cases.
+fixtures/haunted-repo/**
+
+# Recorded provider responses. Byte-for-byte as captured.
+fixtures/cache/**
