@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, format, secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # git blame drives the "when was this link added" date, and a shallow clone
+          # reports the shallow boundary for every line. Core warns about this at
+          # runtime; CI should never hit it.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+
+      # Recorded provider fixtures are the realistic way a credential reaches this
+      # repo, so scan every tracked file. Reports file, line and rule name only,
+      # never the matched text, so the log cannot leak what it just caught.
+      - name: Scan for credentials
+        run: ./scripts/hooks/check-secrets.sh --all
+
+  test:
+    name: Test on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The packages claim a Node 20 floor, so prove it rather than assert it.
+        # 22 is what the sandbox and most contributors run.
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+      # The published CLI must start on the oldest supported Node, not just build.
+      - name: Smoke-test the built CLI
+        run: |
+          pnpm build
+          node apps/cli/dist/bin.js || test $? -eq 3

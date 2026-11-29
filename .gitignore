@@ -1,0 +1,23 @@
+node_modules/
+dist/
+dist-tsc/
+*.tsbuildinfo
+.next/
+coverage/
+.vercel/
+
+# Local provider cache. Recorded fixtures that are meant to be committed live in
+# fixtures/cache/ instead, so this directory stays out of git entirely.
+.necro-cache/
+
+# Reports are run artifacts.
+necro-report.json
+GRAVEYARD.md
+
+# Credentials never belong in the repo. See .kiro/steering/tech.md.
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log

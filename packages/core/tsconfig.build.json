@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["node"]
+  },
+  "include": ["src/**/*"],
+  // Tests stay out of dist. tsconfig.test.json at the root typechecks them instead.
+  "exclude": ["src/**/*.test.ts", "dist"]
+}

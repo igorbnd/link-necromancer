@@ -1,0 +1,25 @@
+{
+  // The typecheck-everything config: all sources AND all tests, no emit.
+  //
+  // This is also the config typescript-eslint's project service resolves to, since no
+  // package has a plain tsconfig.json. That is deliberate — it is what lets ESLint lint
+  // test files, which the per-package build configs exclude so tests stay out of dist.
+  //
+  // Emit lives in tsconfig.build.json (the solution file). `pnpm typecheck` runs both.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"],
+    // No baseUrl: deprecated in TypeScript 6, removed in 7. Since TS 4.4 these resolve
+    // relative to this config file. Mirrors the alias in vitest.config.ts, so tests
+    // typecheck against core's source rather than a possibly stale dist.
+    "paths": {
+      "@necro/core": ["./packages/core/src/index.ts"],
+      "@necro/core/*": ["./packages/core/src/*"]
+    }
+  },
+  "include": ["packages/*/src/**/*", "apps/*/src/**/*", "vitest.config.ts"]
+}

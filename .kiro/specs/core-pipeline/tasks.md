@@ -4,7 +4,7 @@ Order matters: the cache layer (task 3) comes before any provider work so that e
 record fixtures as it goes, and the seeded haunted repo (task 5) comes before the stages it
 validates so each stage has a target to hit.
 
-- [ ] 1. Workspace scaffolding
+- [x] 1. Workspace scaffolding
   - pnpm workspace with `packages/core`, `apps/cli`, `apps/web`, `apps/action`, `apps/mcp`
   - TypeScript project references, strict mode, `node20` target, ESM
   - Vitest + fast-check, ESLint, Prettier, MIT license, `.kiro/` committed

@@ -1,0 +1,15 @@
+{
+  "name": "@necro/web",
+  "version": "0.0.0",
+  "description": "Graveyard dashboard: paste a public GitHub repo URL and see its dead links as tombstones.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "clean": "tsc -b tsconfig.build.json --clean"
+  },
+  "dependencies": {
+    "@necro/core": "workspace:*"
+  }
+}

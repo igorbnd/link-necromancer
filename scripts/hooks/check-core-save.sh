@@ -16,9 +16,11 @@ command -v pnpm >/dev/null 2>&1 || exit 0
 
 status=0
 
-if ! out=$(pnpm -s -C packages/core exec tsc --noEmit 2>&1); then
+# Root tsconfig.json is the typecheck-everything project (sources plus tests). Packages
+# only carry tsconfig.build.json, which is composite and so cannot take --noEmit.
+if ! out=$(pnpm -s exec tsc --noEmit 2>&1); then
   {
-    echo "Typecheck failed in packages/core:"
+    echo "Typecheck failed:"
     echo "$out" | tail -30
   } >&2
   status=1
