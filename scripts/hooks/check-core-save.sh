@@ -26,6 +26,14 @@ if ! out=$(pnpm -s exec tsc --noEmit 2>&1); then
   status=1
 fi
 
+# Core must stay importable on Cloudflare Workers, not just Node.
+if [ -n "$FILE" ] && [[ "$FILE" == packages/core/* ]]; then
+  if ! out=$(./scripts/check-runtime-neutrality.sh 2>&1); then
+    echo "$out" >&2
+    status=1
+  fi
+fi
+
 # vitest 'related' runs only the test files that import this source file.
 if [ -n "$FILE" ] && [ -f "$FILE" ]; then
   if ! out=$(pnpm -s exec vitest related "$FILE" --run 2>&1); then

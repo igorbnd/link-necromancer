@@ -65,7 +65,14 @@ for f in "${files[@]}"; do
     name="${rule%%|*}"
     pattern="${rule#*|}"
     while IFS= read -r lineno; do
-      [ -n "$lineno" ] && findings+=("  $f:$lineno  [$name]")
+      [ -n "$lineno" ] || continue
+      # A line may opt out with a `check-secrets:allow` comment. Needed for the redaction
+      # tests, whose whole purpose is to hold credential-shaped fixtures. Deliberately
+      # per-line and visible in review, rather than a blanket exemption for test files.
+      if sed -n "${lineno}p" "$f" 2>/dev/null | grep -q 'check-secrets:allow'; then
+        continue
+      fi
+      findings+=("  $f:$lineno  [$name]")
     done < <(grep -nE "$pattern" "$f" 2>/dev/null | cut -d: -f1)
   done
 done

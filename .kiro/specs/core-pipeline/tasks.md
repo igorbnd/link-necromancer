@@ -13,19 +13,24 @@ validates so each stage has a target to hit.
     no-op until these exist, then go live with no edit.
   - CI workflow: typecheck, lint, test, plus `scripts/hooks/check-secrets.sh --all`
   - _Requirements: all (foundation)_
+- [x] 1.5 Add the runtime-neutrality CI guard: fail when `packages/core` imports a Node built-in outside the permitted adapter modules
+  - Core runs on Node for the CLI and on Cloudflare Workers for the dashboard
+  - _Requirements: 12.1, 12.4, 12.7_
 
-- [ ] 2. Types, verdict vocabulary and config
-- [ ] 2.1 Write `model/types.ts` and `model/verdict.ts` with `Cause`, `Verdict`, `Action`, `ACTION_FOR`
+- [x] 2. Types, verdict vocabulary and config
+- [x] 2.1 Write `model/types.ts` and `model/verdict.ts` with `Cause`, `Verdict`, `Action`, `ACTION_FOR`
   - _Requirements: verdict vocabulary, 8.8_
-- [ ] 2.2 Write the Zod config schema with every default from the requirements, and the file → env → options loader
+- [x] 2.2 Write the Zod config schema with every default from the requirements, and the file → env → options loader
   - Credentials read from env only; reject keys found in a config file
   - _Requirements: 10.1, 10.2_
-- [ ] 2.3 Write the credential redactor and wire it into a shared logger
+- [x] 2.3 Write the credential redactor and wire it into a shared logger
   - _Requirements: 11.4_
 
 - [ ] 3. Content-addressed provider cache
-- [ ] 3.1 Implement `providers/cache.ts` as a decorator: key = hash(provider, method, canonical args, date bucket); JSON under `.necro-cache/`
-  - _Requirements: 10.7_
+- [ ] 3.1 Implement `providers/cache.ts` as a decorator: key = hash(provider, method, canonical args, date bucket), hashed with Web Crypto `crypto.subtle`
+  - Define a `CacheStore` interface (get, set, has) so the cache logic holds no storage calls
+  - Ship three backends: in-memory, on-disk under `.necro-cache/` (Node adapter), and KV (Workers adapter)
+  - _Requirements: 10.7, 12.2, 12.6_
 - [ ] 3.2 Add `live`, `prefer-cache` and `replay` modes, where `replay` throws on a miss
   - _Requirements: 10.8_
 - [ ] 3.3 Unit tests for key stability across argument ordering and for replay-miss failure
@@ -68,8 +73,8 @@ validates so each stage has a target to hit.
 - [ ] 6.10 Verify extraction against the haunted repo: correct count, correct spans, code-block and code-comment cases behaving per config
 
 - [ ] 7. Probe
-- [ ] 7.1 Implement `probe/client.ts` on undici: GET, redirect chain capture, body cap with stream abort, main-content parse
-  - _Requirements: 4.1, 4.2_
+- [ ] 7.1 Implement `probe/client.ts` on `fetch` so it runs on both Node and Workers: GET, `redirect: 'manual'` with the chain followed in our own code, body cap via the stream reader, main-content parse
+  - _Requirements: 4.1, 4.2, 12.5_
 - [ ] 7.2 Implement the error classifier mapping Node and undici codes to the six categories, with a table test
   - _Requirements: 4.3_
 - [ ] 7.3 Implement `probe/limiter.ts`: per-registrable-domain token bucket plus global semaphore

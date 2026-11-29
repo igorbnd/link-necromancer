@@ -43,6 +43,11 @@ jobs:
       - name: Scan for credentials
         run: ./scripts/hooks/check-secrets.sh --all
 
+      # Core runs on Node for the CLI and on Cloudflare Workers for the dashboard. A stray
+      # node:fs import breaks the Workers bundle at deploy time, not at test time.
+      - name: Check core runtime neutrality
+        run: ./scripts/check-runtime-neutrality.sh
+
   test:
     name: Test on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
