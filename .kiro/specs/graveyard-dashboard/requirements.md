@@ -16,9 +16,9 @@ Depends on: [`core-pipeline`](../core-pipeline/requirements.md). This spec reuse
 through the `FileSystem` and `Git` provider interfaces rather than reimplementing any stage.
 
 > **Platform amended:** originally specified as Next.js on Vercel, now **Cloudflare Workers** with
-> Workflows, KV and a Vite/React SPA on Static Assets. The rationale, the cost (Workers Paid is
-> required), and the one security property this costs us are in
-> [`design.md`](./design.md#platform-decision). Requirements 2.5, 2.7 and 3.3 changed as a result.
+> Workflows, KV and a Vite/React SPA on Static Assets. Runs on the **free** plan with lower caps;
+> `wrangler dev` needs no account at all. The rationale and the one security property this costs us
+> are in [`design.md`](./design.md#platform-decision). Requirements 2.3, 2.5, 2.7 and 3.3 changed.
 
 ## Requirements
 
@@ -45,7 +45,9 @@ cloning anything.
 
 2.2. THE server SHALL obtain per-line link dates through the GitHub GraphQL blame API, and WHEN blame is unavailable SHALL fall back to the earliest commit touching the file, marking the date as approximate.
 
-2.3. THE server SHALL enforce a hard cap on files scanned (default 200) and unique links probed (default 50), chosen so a scan completes within the function time budget.
+2.3. THE server SHALL enforce hard caps on files scanned and unique links probed, selected by a single `plan` config value so that the free and paid tiers differ by configuration alone: free caps at 50 files, 10 links and a probe batch of 2 per step; paid at 200 files, 50 links and a batch of 10.
+
+2.3a. THE probe batch size SHALL be small enough that a single step stays inside the plan's per-step CPU budget, and SHALL be covered by a test at the free-tier setting, because a step that exceeds its CPU budget fails deterministically and is then retried indefinitely.
 
 2.4. WHEN a cap is reached, the server SHALL return the completed results marked as partial and SHALL state which cap was hit.
 

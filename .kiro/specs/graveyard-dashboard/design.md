@@ -22,10 +22,68 @@ subrequests.
 
 **There is no cloud metadata service to attack.** See the SSRF section.
 
-### What this costs
+### Free tier viability
 
-**Workers Paid ($5/month) is required.** The free plan allows 10 ms CPU and 50 subrequests per
-invocation, which cannot run a scan of any size. This is a real prerequisite, not a nice-to-have.
+**The free plan is viable with lower caps.** An earlier draft of this document claimed Workers Paid
+was a hard prerequisite. That was wrong, and the reason it was wrong is worth recording.
+
+Two facts from the [Workflows limits](https://developers.cloudflare.com/workflows/reference/limits/):
+
+| | Workers Free | Workers Paid |
+|---|---|---|
+| Compute time **per step** | 10 ms | 30 s, up to 5 min |
+| Wall clock **per step** | Unlimited | Unlimited |
+| External subrequests | 50 | 10,000, up to 10 million |
+| Max steps per Workflow | 1,024 | 10,000+ |
+| Workflow executions | 100,000/day | Unlimited |
+
+**The 10 ms is CPU, and it is per step.** Cloudflare's docs are explicit that "CPU time is active
+processing time: not time spent waiting on network requests, storage calls, or other general I/O",
+and wall clock per step is unlimited on both plans. A scan is overwhelmingly I/O. So the budget
+that matters is not "10 ms for the whole scan", it is "10 ms of actual computation per step", with
+up to 1,024 steps.
+
+**Cache hits barely count.** The free limit is 50 *external* subrequests plus 1,000 to Cloudflare
+services. KV reads are the latter. So a scan whose provider cache is warm spends almost none of the
+external budget — which is exactly the demo path, since the haunted repo's cache is pre-warmed.
+
+#### The one genuinely unresolved number
+
+The limits table labels its row "Maximum number of subrequests per Workflow **instance**: 50/request",
+while the prose below it says free Workers are "limited to 50 external subrequests … per
+**invocation**". Those readings differ by three orders of magnitude for our purposes: 50 external
+fetches for an entire scan, or 50 per step across up to 1,024 steps.
+
+**Design for the conservative reading** (50 per instance), because it is the one that constrains:
+roughly 8–10 cold links per scan at ~5–7 external fetches each. That is enough for the seeded demo
+repo, which plants about a dozen links, most of them cache-warm.
+
+This must be settled empirically rather than by more documentation archaeology — see
+`graveyard-dashboard` task 1.4, a spike that counts actual external fetches across steps on a free
+account.
+
+#### Tiered caps
+
+| Knob | Free | Paid |
+|---|---|---|
+| Max unique links probed | 10 | 50 |
+| Probe batch per step | 2 | 10 |
+| Max files read | 50 | 200 |
+
+Set by a single `plan` config value. Upgrading is then a one-line change, taken late and
+reversibly, rather than a prerequisite decided before anything is built.
+
+**Development needs no plan at all.** `wrangler dev` runs the same Worker, Workflow and KV
+locally. Only deployment touches an account.
+
+#### What stays tight on free
+
+The 10 ms per step is the real constraint, and it is a CPU constraint, so it binds on the two
+CPU-heavy pieces: HTML-to-text extraction and the 5-gram shingle Jaccard similarity. Mitigations,
+all already config knobs: a small probe batch, an aggressive `mainText` cap, and preferring
+Tavily's extracted text over parsing HTML ourselves where both are available. If a step still
+exceeds its budget it fails deterministically, and Workflows will retry it forever — so the probe
+batch size needs a test at the free-tier setting, not just a default.
 
 ### No Next.js
 

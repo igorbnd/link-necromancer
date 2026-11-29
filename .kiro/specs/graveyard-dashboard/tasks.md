@@ -5,17 +5,23 @@ injectable, and core requirement 12 (runtime neutrality) holding — core must n
 built-ins, or it will not bundle for Workers.
 
 **Platform: Cloudflare Workers** (Workflows + KV + Static Assets), not Next.js on Vercel. See
-[`design.md`](./design.md#platform-decision). Workers Paid is required.
+[`design.md`](./design.md#platform-decision). Runs on the free plan with lower caps;
+`wrangler dev` needs no account.
 
 Do task 3 (SSRF) before any task that probes a URL from visitor input. It is the only hard security
 boundary in this app and retrofitting it is how it gets built wrong.
 
 - [ ] 1. App scaffolding
 - [ ] 1.1 Create `apps/web` as a Vite + React SPA with a Hono Worker in one project, wired into the pnpm workspace, with `wrangler.jsonc` and Static Assets configured
-- [ ] 1.2 Declare the Workflow binding, raise the CPU and subrequest limits in `wrangler.jsonc`, and set the scan caps as config constants
-  - _Requirements: 2.3, 2.5_
+- [ ] 1.2 Declare the Workflow binding and KV namespace in `wrangler.jsonc`, and implement the `plan` config value driving the free and paid cap sets
+  - Raise `limits.cpu_ms` and `limits.subrequests` only on the paid path; both are no-ops on free
+  - _Requirements: 2.3_
 - [ ] 1.3 Implement the KV `CacheStore` backend for the core cache decorator, so provider caching is shared across invocations and Workflow steps
   - _Requirements: 2.6_
+- [ ] 1.4 **Spike, do before task 4:** deploy a trivial Workflow to a free account and count how many external `fetch` calls succeed across steps
+  - Settles whether the free limit of 50 external subrequests is per Workflow instance or per step; the docs say both in different places, and the readings differ by three orders of magnitude
+  - Record the answer in `design.md` and set the free-tier caps from it
+  - _Requirements: 2.3_
 
 - [ ] 2. Repository access adapters
 - [ ] 2.1 Implement `lib/github-fs.ts`: recursive tree listing, extension filter, subdirectory filter, file cap, batched raw contents, no `write` method
@@ -60,6 +66,8 @@ boundary in this app and retrofitting it is how it gets built wrong.
   - _Requirements: 6.1_
 - [ ] 4.8 **Workflow tests:** step ordering, a forced step failure retrying without redoing earlier steps, and a synthetic repo above every cap returning a partial report naming the cap hit
   - _Requirements: 2.4, 2.5_
+- [ ] 4.9 **Free-tier CPU test:** a probe step at the free batch size stays inside 10 ms of CPU on the heaviest fixture page, so it cannot fail deterministically and retry forever
+  - _Requirements: 2.3a_
 
 - [ ] 5. Submit page
 - [ ] 5.1 Implement `SubmitForm` with URL and shorthand input, optional ref and subdirectory
