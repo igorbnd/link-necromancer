@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "Gravel wiki - Start",
+    "headings": [
+      "Gravel wiki",
+      "Start here",
+      "Install notes",
+      "Plugin list"
+    ],
+    "mainText": "Welcome to the Gravel wiki. This is the community-maintained companion to the official documentation. Start with the install notes if you are setting up Gravel for the first time, then browse the plugin list for extensions written by other users. Anyone with an account can edit a page, and the recent changes page shows what was updated this week. Questions that are not answered here are best asked on the forum.",
+    "textLength": 414
+  }
+}

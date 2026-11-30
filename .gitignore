@@ -9,6 +9,8 @@ coverage/
 # Local provider cache. Recorded fixtures that are meant to be committed live in
 # fixtures/cache/ instead, so this directory stays out of git entirely.
 .necro-cache/
+# Generated nested git history for the haunted-repo fixture (built by build.sh).
+fixtures/haunted-repo/repo/
 
 # Reports are run artifacts.
 necro-report.json

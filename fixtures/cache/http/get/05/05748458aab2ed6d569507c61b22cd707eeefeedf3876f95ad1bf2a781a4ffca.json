@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "docUrl": "https://community.example.org/gravel/call-notes-2020",
+    "ok": false,
+    "status": 404,
+    "redirectChain": [],
+    "finalUrl": "https://community.example.org/gravel/call-notes-2020",
+    "contentType": "text/html; charset=utf-8",
+    "bodyTruncated": false,
+    "page": {
+      "title": "404 Not Found | community.example.org",
+      "headings": [
+        "Not Found"
+      ],
+      "mainText": "The requested resource could not be found on this server.",
+      "textLength": 57
+    },
+    "elapsedMs": 95,
+    "fromCache": false
+  }
+}

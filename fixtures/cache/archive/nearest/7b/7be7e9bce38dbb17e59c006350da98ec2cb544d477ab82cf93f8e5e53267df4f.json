@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "url": "https://web.archive.org/web/20210922140500/https://docs.example.com/old/api-reference",
+    "rawUrl": "https://web.archive.org/web/20210922140500id_/https://docs.example.com/old/api-reference",
+    "timestamp": "20210922140500",
+    "status": 200
+  }
+}

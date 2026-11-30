@@ -122,3 +122,11 @@ export { arraySink, LEVELS, Logger } from './log/logger.js';
 export type { Level, LoggerOptions, LogRecord, LogSink } from './log/logger.js';
 
 export { patternRedactor, REDACTED, Redactor } from './log/redact.js';
+export { headingSlugs, pageAnchors, slugify } from './url/anchor.js';
+export { DEFAULT_TRACKING_PARAMS, normalizeUrl } from './url/normalize.js';
+export type {
+  NormalizedUrl,
+  NormalizeOptions,
+  NormalizeResult,
+  UnparseableUrl,
+} from './url/normalize.js';

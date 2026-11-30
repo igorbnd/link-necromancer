@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": [
+    {
+      "url": "https://docs.example.com/api/reference",
+      "title": "API reference | Gravel documentation",
+      "snippet": "The Gravel API reference lists every function exported by the gravel package.",
+      "score": 0.97
+    }
+  ]
+}

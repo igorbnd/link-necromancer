@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "docUrl": "https://parked.example.com/gravel/custom-domains",
+    "ok": true,
+    "status": 200,
+    "redirectChain": [
+      "https://parked.example.com/gravel/custom-domains",
+      "https://parked.example.com/lander?domain=parked.example.com&provider=sedoparking"
+    ],
+    "finalUrl": "https://parked.example.com/lander?domain=parked.example.com&provider=sedoparking",
+    "contentType": "text/html; charset=utf-8",
+    "bodyTruncated": false,
+    "page": {
+      "title": "parked.example.com - This domain is for sale",
+      "headings": [
+        "This domain is for sale"
+      ],
+      "mainText": "parked.example.com. This domain is for sale. Buy this domain today through our partner sedoparking. Related searches: web hosting, domain names, cheap hosting, website builder.",
+      "textLength": 176
+    },
+    "elapsedMs": 120,
+    "fromCache": false
+  }
+}

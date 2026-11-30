@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "matchScore": 0.94,
+    "reason": "Same page under a new path. The section called Legacy options was renamed Deprecated options and its text is unchanged.",
+    "oldQuote": "are keys from older releases that still work but will be removed in the next major version",
+    "newQuote": "are keys from older releases that still work but will be removed in the next major version",
+    "sameTopicDifferentContent": false,
+    "anchorSuggestion": "deprecated-options"
+  }
+}

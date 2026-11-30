@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": [
+    {
+      "url": "https://docs.example.com/configuration/reference",
+      "title": "Configuration reference | Gravel documentation",
+      "snippet": "Gravel reads its settings from gravel.toml in the project root.",
+      "score": 0.96
+    }
+  ]
+}

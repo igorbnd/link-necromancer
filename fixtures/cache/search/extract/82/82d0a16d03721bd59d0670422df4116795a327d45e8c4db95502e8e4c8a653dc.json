@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "https://docs.example.com/configuration/reference": {
+      "title": "Configuration reference | Gravel documentation",
+      "headings": [
+        "Configuration reference",
+        "Site options",
+        "Build options",
+        "Deprecated options"
+      ],
+      "mainText": "Gravel reads its settings from gravel.toml in the project root. Site options set the title and the base URL. Build options choose the content directory and the output directory. Deprecated options are keys from older releases that still work but will be removed in the next major version, and each one is listed here with the key that replaces it. Unknown keys are ignored with a warning.",
+      "textLength": 388
+    }
+  }
+}

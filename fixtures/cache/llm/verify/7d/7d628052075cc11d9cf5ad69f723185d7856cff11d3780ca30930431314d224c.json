@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "matchScore": 0.96,
+    "reason": "Same title, same headings plus one added section, and the passage on stability appears in both texts.",
+    "oldQuote": "Every function in this reference is stable across minor versions",
+    "newQuote": "Every function in this reference is stable across minor versions",
+    "sameTopicDifferentContent": false
+  }
+}

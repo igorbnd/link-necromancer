@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "CI pipelines explained | Acme Engineering Blog",
+    "headings": [
+      "CI pipelines explained",
+      "Caching dependencies",
+      "Matrix builds",
+      "Handling artifacts"
+    ],
+    "mainText": "A continuous integration pipeline is a sequence of steps that runs on every push. This post walks through three techniques that keep a pipeline fast. First, cache your dependencies between runs so that an install only downloads what changed. Second, use a matrix build to test several runtime versions in parallel instead of one after another. Third, upload build artifacts once and share them between jobs rather than rebuilding them. A pipeline that finishes in under ten minutes gets read by developers, and a slow one gets ignored.",
+    "textLength": 535
+  }
+}

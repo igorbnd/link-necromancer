@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "https://blog.example.com/posts/faster-builds-remote-caching": {
+      "title": "Faster builds with remote caching | Acme Engineering Blog",
+      "headings": [
+        "Faster builds with remote caching",
+        "Why builds are slow",
+        "Remote cache setup"
+      ],
+      "mainText": "Builds are slow because the same work is repeated on every machine. A remote cache stores the output of each build step so that other machines can download the result instead of computing it. Setting one up takes a configuration file and a storage bucket. This post covers cache keys, how to invalidate them safely, and how to measure the hit rate on your own repository.",
+      "textLength": 371
+    }
+  }
+}

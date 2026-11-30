@@ -1,0 +1,96 @@
+/**
+ * Provider interfaces (design.md § Provider interfaces).
+ *
+ * Only the cached, network-facing providers are here: `HttpClient`, `Archive`, `Search` and `Llm`.
+ * `FileSystem` and `Git` are host adapters and arrive with the exhume task.
+ *
+ * Cache names. When wrapped by `withCache`, each provider uses the name below, so a recorded
+ * fixture is addressed by `(name, method, args)`:
+ *
+ *   http.get(docUrl)               archive.nearest(docUrl, addedAt)    archive.fetchSnapshot(snapshot)
+ *   search.search(query, opts)     search.extract(urls)                llm.classify(input)
+ *   llm.verify(input)
+ *
+ * `fixtures/cache/` is recorded against exactly these shapes (see `haunted-fixtures.ts`).
+ */
+import type { ArchiveSnapshot, PageContent, ProbeResult } from '../model/types.js';
+
+export const PROVIDER_NAMES = {
+  http: 'http',
+  archive: 'archive',
+  search: 'search',
+  llm: 'llm',
+} as const;
+
+export interface HttpClient {
+  get(url: string, opts?: { timeoutMs?: number; maxBytes?: number }): Promise<ProbeResult>;
+}
+
+export interface Archive {
+  nearest(url: string, when?: Date): Promise<ArchiveSnapshot | null>;
+  fetchSnapshot(snapshot: ArchiveSnapshot): Promise<PageContent | null>;
+  save?(url: string): Promise<{ snapshotUrl: string } | null>;
+}
+
+export interface SearchHit {
+  readonly url: string;
+  readonly title: string;
+  readonly snippet?: string;
+  /** Provider relevance, 0..1. */
+  readonly score?: number;
+}
+
+export interface SearchOptions {
+  readonly includeDomains?: readonly string[];
+  readonly maxResults: number;
+}
+
+export interface Search {
+  search(q: string, opts: SearchOptions): Promise<SearchHit[]>;
+  extract(urls: string[]): Promise<Record<string, PageContent>>;
+}
+
+/** One side of a comparison, reduced to what a model needs. */
+export interface PageDigest {
+  readonly url: string;
+  readonly title?: string;
+  readonly headings: readonly string[];
+  /** First 1500 characters of main text. */
+  readonly excerpt: string;
+}
+
+export interface ClassifyInput {
+  readonly archived: PageDigest;
+  readonly live: PageDigest;
+}
+
+export type ClassifyLabel = 'same' | 'drifted' | 'soft_404' | 'parked' | 'unclear';
+
+export interface ClassifyOutput {
+  readonly label: ClassifyLabel;
+  readonly reason: string;
+}
+
+export interface VerifyInput {
+  readonly linkText?: string;
+  /** The fragment on the original link, without '#'. */
+  readonly fragment?: string;
+  readonly original: PageDigest;
+  readonly candidate: PageDigest;
+}
+
+export interface VerifyOutput {
+  /** 0..1. */
+  readonly matchScore: number;
+  readonly reason: string;
+  readonly oldQuote: string;
+  readonly newQuote: string;
+  readonly sameTopicDifferentContent: boolean;
+  readonly anchorSuggestion?: string;
+}
+
+export interface Llm {
+  classify(input: ClassifyInput): Promise<ClassifyOutput>;
+  verify(input: VerifyInput): Promise<VerifyOutput>;
+  listModels(): Promise<string[]>;
+}

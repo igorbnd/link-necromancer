@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "Getting started | Gravel documentation",
+    "headings": [
+      "Getting started",
+      "Install Gravel",
+      "Create your first site",
+      "Build and preview"
+    ],
+    "mainText": "Gravel is a static site toolkit that turns a folder of Markdown files into a fast website. Install Gravel with your package manager, then run gravel init to scaffold a new project in the current directory. The generated gravel.toml holds the site title, the content directory and the output directory. Run gravel build to render every page into the output directory, and run gravel serve to preview the site locally with live reload. Pages are plain Markdown files with an optional front matter block,.",
+    "textLength": 502
+  }
+}

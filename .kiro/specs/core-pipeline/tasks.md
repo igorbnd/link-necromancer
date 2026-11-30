@@ -35,21 +35,21 @@ validates so each stage has a target to hit.
   - _Requirements: 10.8_
 - [x] 3.3 Unit tests for key stability across argument ordering and for replay-miss failure
 
-- [ ] 4. URL normalization and anchors
-- [ ] 4.1 Implement `url/normalize.ts` per requirement 2.1–2.3, splitting fragment from document URL
+- [x] 4. URL normalization and anchors
+- [x] 4.1 Implement `url/normalize.ts` per requirement 2.1–2.3, splitting fragment from document URL
   - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6_
-- [ ] 4.2 **Property test: idempotence.** `normalize(normalize(u)) === normalize(u)` over generated URLs including unicode hosts, mixed-case percent-encoding, default ports, empty query and fragment
+- [x] 4.2 **Property test: idempotence.** `normalize(normalize(u)) === normalize(u)` over generated URLs including unicode hosts, mixed-case percent-encoding, default ports, empty query and fragment
   - _Requirements: 2.4_
-- [ ] 4.3 Implement `url/anchor.ts` over `github-slugger`, plus heading-slug extraction from `PageContent`
+- [x] 4.3 Implement `url/anchor.ts` over `github-slugger`, plus heading-slug extraction from `PageContent`
   - _Requirements: 7.5_
-- [ ] 4.4 **Property test: anchor slugs match GitHub.** Oracle-compare against `github-slugger` over generated headings with unicode, punctuation and duplicates
+- [x] 4.4 **Property test: anchor slugs match GitHub.** Oracle-compare against `github-slugger` over generated headings with unicode, punctuation and duplicates
   - _Requirements: 7.5_
 
-- [ ] 5. Seeded haunted demo repo
-- [ ] 5.1 Build `fixtures/haunted-repo/` as a realistic docs tree covering all ten planted cases in the design's table, with real git history so blame dates are meaningful
+- [x] 5. Seeded haunted demo repo
+- [x] 5.1 Build `fixtures/haunted-repo/` as a realistic docs tree covering all ten planted cases in the design's table, with real git history so blame dates are meaningful
   - _Requirements: success criteria_
-- [ ] 5.2 Write `fixtures/haunted-repo/expected.json` with the expected `(verdict, cause)` per link
-- [ ] 5.3 Record provider fixtures for every URL in the repo into `fixtures/cache/`
+- [x] 5.2 Write `fixtures/haunted-repo/expected.json` with the expected `(verdict, cause)` per link
+- [x] 5.3 Record provider fixtures for every URL in the repo into `fixtures/cache/`
 
 - [ ] 6. Exhume
 - [ ] 6.1 Implement `exhume/discover.ts`: extension-based walk, gitignore, include and exclude globs

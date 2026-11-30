@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "description": "Expected (verdict, cause) per extracted link in fixtures/haunted-repo/repo (built by build.sh). Paths are relative to repo/. Match links by (file, rawUrl).",
+  "links": [
+    {
+      "id": "healthy",
+      "file": "docs/guides/getting-started.md",
+      "rawUrl": "https://docs.example.com/guide/getting-started",
+      "verdict": "ALIVE",
+      "cause": "OK"
+    },
+    {
+      "id": "hard-404-successor",
+      "file": "docs/api/overview.md",
+      "rawUrl": "https://docs.example.com/old/api-reference",
+      "verdict": "RESURRECTED",
+      "cause": "HTTP_ERROR"
+    },
+    {
+      "id": "dns-failure-2019-snapshot",
+      "file": "docs/migration/legacy-wiki.md",
+      "rawUrl": "http://wiki.gravel-legacy.invalid/install-notes",
+      "verdict": "ARCHIVED",
+      "cause": "NETWORK_ERROR"
+    },
+    {
+      "id": "dns-failure-readme",
+      "file": "README.md",
+      "rawUrl": "http://wiki.gravel-legacy.invalid/start",
+      "verdict": "ARCHIVED",
+      "cause": "NETWORK_ERROR",
+      "note": "Same dead .invalid host as dns-failure-2019-snapshot, so the planted-case semantics apply: DNS failure with a good 2019 snapshot gives ARCHIVED / NETWORK_ERROR. Link added 2019-03-12, so the nearest snapshot should be from 2019. Task 5.3 must record a 2019 archive snapshot for this URL; without one the outcome would be UNRESOLVED / NETWORK_ERROR."
+    },
+    {
+      "id": "parked",
+      "file": "docs/guides/domains.md",
+      "rawUrl": "https://parked.example.com/gravel/custom-domains",
+      "verdict": "ARCHIVED",
+      "cause": "PARKED"
+    },
+    {
+      "id": "soft-404",
+      "file": "docs/guides/domains.md",
+      "rawUrl": "https://certs.example.com/guides/tls-renewal",
+      "verdict": "ARCHIVED",
+      "cause": "SOFT_404"
+    },
+    {
+      "id": "content-drift",
+      "file": "docs/guides/ci.md",
+      "rawUrl": "https://blog.example.com/posts/ci-pipelines-explained",
+      "verdict": "DRIFTED",
+      "cause": "CONTENT_DRIFT"
+    },
+    {
+      "id": "unresolved-reference-style",
+      "file": "docs/guides/community.md",
+      "rawUrl": "https://forum.example.org/gravel-users/welcome-thread",
+      "verdict": "UNRESOLVED",
+      "cause": "HTTP_ERROR"
+    },
+    {
+      "id": "unresolved-autolink",
+      "file": "docs/guides/community.md",
+      "rawUrl": "https://community.example.org/gravel/call-notes-2020",
+      "verdict": "UNRESOLVED",
+      "cause": "HTTP_ERROR"
+    },
+    {
+      "id": "renamed-anchor",
+      "file": "docs/config.md",
+      "rawUrl": "https://docs.example.com/config/reference#legacy-options",
+      "verdict": "RESURRECTED",
+      "cause": "HTTP_ERROR",
+      "repairedAnchor": "#deprecated-options",
+      "note": "The fixture sources do not name the new anchor. '#deprecated-options' is the chosen value; task 5.3 must record a successor page whose heading yields this anchor. The fix keeps the URL path and replaces only the fragment."
+    }
+  ],
+  "variants": [
+    {
+      "id": "parked-no-archive-fallback",
+      "baseId": "parked",
+      "config": { "archiveFallback": false },
+      "verdict": "PARKED",
+      "cause": "PARKED",
+      "note": "With archiveFallback: false the verdict is PARKED (cause PARKED); no archived replacement is proposed."
+    }
+  ],
+  "notExtracted": [
+    {
+      "id": "fenced-code-block",
+      "file": "docs/guides/getting-started.md",
+      "rawUrl": "https://codeblock.example.com/health-check",
+      "reason": "URL inside a fenced code block"
+    }
+  ]
+}

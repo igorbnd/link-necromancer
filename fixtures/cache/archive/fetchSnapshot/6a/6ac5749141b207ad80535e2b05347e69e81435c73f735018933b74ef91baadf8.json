@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "Setting up a custom domain for Gravel - Partner walkthrough",
+    "headings": [
+      "Setting up a custom domain",
+      "Point DNS at your site",
+      "Verify the certificate"
+    ],
+    "mainText": "This walkthrough shows how to serve a Gravel site from your own domain. Create a CNAME record that points your domain at the host that serves your build output, then add the domain to the deploy settings. Wait for DNS to propagate, which usually takes less than an hour, and confirm that the site loads over HTTPS before you announce the new address to your readers.",
+    "textLength": 366
+  }
+}

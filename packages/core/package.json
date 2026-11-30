@@ -18,6 +18,7 @@
     "clean": "tsc -b tsconfig.build.json --clean"
   },
   "dependencies": {
+    "github-slugger": "^2.0.0",
     "zod": "^4.6.7"
   }
 }

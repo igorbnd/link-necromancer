@@ -1,0 +1,6 @@
+# dir | author name | author email | ISO date | commit message
+01-initial|Ada Ghostwriter|ada@example.com|2019-03-12T10:00:00+00:00|Initial docs
+02-guides|Bo Barrow|bo@example.com|2020-06-04T14:30:00+00:00|Add CI and community guides
+03-api-domains-config|Cy Crypt|cy@example.com|2021-09-15T09:15:00+00:00|Add API, domains and config pages
+04-getting-started|Dee Dusk|dee@example.com|2023-02-20T16:45:00+00:00|Add getting started guide
+05-readme-touchup|Ada Ghostwriter|ada@example.com|2024-05-10T11:20:00+00:00|Add license note to README

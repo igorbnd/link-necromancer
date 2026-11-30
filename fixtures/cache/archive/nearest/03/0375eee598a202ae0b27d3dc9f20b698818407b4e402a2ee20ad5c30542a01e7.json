@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "url": "https://web.archive.org/web/20211004170300/https://certs.example.com/guides/tls-renewal",
+    "rawUrl": "https://web.archive.org/web/20211004170300id_/https://certs.example.com/guides/tls-renewal",
+    "timestamp": "20211004170300",
+    "status": 200
+  }
+}

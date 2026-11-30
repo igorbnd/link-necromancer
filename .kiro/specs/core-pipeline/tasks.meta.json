@@ -1,0 +1,935 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "4.1 Implement `url/normalize.ts` per requirement 2.1–2.3, splitting fragment from document URL": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071025608
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071037571
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071462566
+      }
+    ],
+    "4.2 **Property test: idempotence.** `normalize(normalize(u)) === normalize(u)` over generated URLs including unicode hosts, mixed-case percent-encoding, default ports, empty query and fragment": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071025777
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071466477
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071570330
+      }
+    ],
+    "4.3 Implement `url/anchor.ts` over `github-slugger`, plus heading-slug extraction from `PageContent`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071025908
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071572945
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072175575
+      }
+    ],
+    "4.4 **Property test: anchor slugs match GitHub.** Oracle-compare against `github-slugger` over generated headings with unicode, punctuation and duplicates": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026056
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072178320
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072482534
+      }
+    ],
+    "5.1 Build `fixtures/haunted-repo/` as a realistic docs tree covering all ten planted cases in the design's table, with real git history so blame dates are meaningful": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026186
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072485275
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072877893
+      }
+    ],
+    "5.2 Write `fixtures/haunted-repo/expected.json` with the expected `(verdict, cause)` per link": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026343
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072880387
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796073089778
+      }
+    ],
+    "5.3 Record provider fixtures for every URL in the repo into `fixtures/cache/`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026524
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796073092219
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796074391074
+      }
+    ],
+    "6.1 Implement `exhume/discover.ts`: extension-based walk, gitignore, include and exclude globs": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026674
+      },
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796074399092
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458438
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074470191
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665127
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074677173
+      }
+    ],
+    "6.2 Implement the UTF-16-offset-to-byte-offset index, with tests for CRLF, BOM and multi-byte characters": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026820
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458539
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665313
+      }
+    ],
+    "6.3 Implement `exhume/markdown.ts` on remark + remark-gfm + remark-mdx; precise destination spans for inline, reference, autolink and bare URLs": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071026957
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458676
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665424
+      }
+    ],
+    "6.4 **Property test: no link inside a fenced or inline code block** is reported as a doc link": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027085
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458777
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665562
+      }
+    ],
+    "6.7 Implement `exhume/filter.ts`: scheme, local-host, private-IP, template-marker and relative-link exclusions": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027192
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458874
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665711
+      }
+    ],
+    "6.8 Per-file error isolation": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027307
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074458976
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665823
+      }
+    ],
+    "6.9 Implement `exhume/blame.ts`: one `git blame --porcelain` pass per file, line-indexed; shallow-clone warning; `changedOnly` via `git diff --name-only`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027490
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459073
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074665968
+      }
+    ],
+    "6.10 Verify extraction against the haunted repo: correct count, correct spans, code-block and code-comment cases behaving per config": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027587
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459175
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666145
+      }
+    ],
+    "7.1 Implement `probe/client.ts` on `fetch` so it runs on both Node and Workers: GET, `redirect: 'manual'` with the chain followed in our own code, body cap via the stream reader, main-content parse": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027687
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459276
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666291
+      }
+    ],
+    "7.2 Implement the error classifier mapping Node and undici codes to the six categories, with a table test": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027806
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459377
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666437
+      }
+    ],
+    "7.3 Implement `probe/limiter.ts`: per-host limit plus global concurrency cap (simplified; no registrable-domain bucket)": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071027922
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459527
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666598
+      }
+    ],
+    "7.4 Implement `probe/retry.ts`: exponential backoff with jitter, `Retry-After` support, 3 attempts": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028039
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459642
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666725
+      }
+    ],
+    "7.5 Set the descriptive User-Agent; wrap the client in the cache with a 24 h TTL": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028140
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459744
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074666837
+      }
+    ],
+    "7.6 Implement `text/extract-main.ts`: title, h1–h3, boilerplate-stripped main text capped at 20k chars": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028260
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459842
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667025
+      }
+    ],
+    "8.1 Implement `providers/archive-wayback.ts`: CDX query filtered to status 200 and HTML, nearest-timestamp selection relative to the link's added date, availability-API fallback": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028372
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074459942
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667194
+      }
+    ],
+    "8.2 Fetch snapshot content through the `id_` modifier so archive chrome is excluded from comparison": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028475
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460043
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667375
+      }
+    ],
+    "8.3 Implement the \"good snapshot\" predicate: 200, HTML, above the thin-content floor, passes tier-1 heuristics": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028584
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460144
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667507
+      }
+    ],
+    "9.1 Implement the six tier-1 signal detectors in `autopsy/heuristics.ts`, each a pure function": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028690
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460326
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667639
+      }
+    ],
+    "9.2 Implement `autopsy/similarity.ts`: 5-gram shingle Jaccard, title token overlap, heading set overlap, composite with configurable weights": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028805
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460425
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667797
+      }
+    ],
+    "9.3 Implement the tier escalation and decision table in `autopsy/index.ts`, recording `decidedBy`, `signals` and `similarity`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071028917
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460527
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074667908
+      }
+    ],
+    "9.4 Table test over the decision table's rows (simplified; not every signal and band combination)": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029009
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460628
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668027
+      }
+    ],
+    "9.5 Implement the degraded path: no LLM and inconclusive → `CONTENT_DRIFT` with `needsHuman`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029136
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460811
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668184
+      }
+    ],
+    "10.1 Implement `providers/llm-openai.ts` against the OpenAI SDK with base URL `https://api.tokenfactory.nebius.com/v1/`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029257
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074460937
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668305
+      }
+    ],
+    "10.2 Validate both model IDs against `GET /v1/models` on first use; on mismatch fail with the available IDs listed": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029361
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461071
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668426
+      }
+    ],
+    "10.3 Implement structured output with `json_schema`, falling back to `json_object` plus Zod and one repair retry": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029474
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461229
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668583
+      }
+    ],
+    "10.4 Implement `classify()` with the small model and the five-label output": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029588
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461345
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668715
+      }
+    ],
+    "11.1 Implement `providers/search-tavily.ts`: search with domain restriction and extract, both cached": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029701
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461461
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668829
+      }
+    ],
+    "11.2 Implement `resurrect/query.ts`: query from archived title and headings, falling back to link text and enclosing heading": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071029890
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461577
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074668980
+      }
+    ],
+    "11.3 Implement `resurrect/candidates.ts`: three sources, host-restricted then unrestricted search, dedupe, exclude original, cap at 5": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030022
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461694
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669096
+      }
+    ],
+    "11.4 Implement the degraded path when no search key is present": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030136
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461806
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669193
+      }
+    ],
+    "12.1 Write the adversarial verifier prompt and its JSON schema": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030242
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074461997
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669297
+      }
+    ],
+    "12.2 Implement `verify/ground.ts`: normalized quote lookup in both source texts": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030357
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462119
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669398
+      }
+    ],
+    "12.3 Implement candidate scoring and selection with the threshold and rejection reasons": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030483
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462257
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669514
+      }
+    ],
+    "12.4 Implement anchor repair: exact slug, then case-insensitive, then validated model suggestion, else drop and flag as lost": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030601
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462391
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669628
+      }
+    ],
+    "12.5 Implement the no-LLM path: similarity-only score capped below the confidence threshold, routed to \"needs a human\"": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030708
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462564
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669778
+      }
+    ],
+    "12.6 **Negative evidence test:** a fabricated quote produces no fix and `rejected: 'ungrounded-quote'`": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030810
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462706
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669879
+      }
+    ],
+    "13.1 Implement the pure precedence function, including the `archiveFallback` switch": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071030906
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074462843
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074669992
+      }
+    ],
+    "13.2 **Property test: totality and `ALIVE` never produces a change.** Every `(Condition, Verification)` pair yields exactly one verdict and one action; `ALIVE` implies no edit": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071031005
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463022
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670096
+      }
+    ],
+    "14.1 Implement `deliver/edits.ts`: edit construction from `LinkResult`, descending-order splice, `expected`-bytes staleness guard, overlap rejection": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071031275
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463126
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670195
+      }
+    ],
+    "14.2 **Property tests:** only URL bytes change; inverting restores the file byte for byte; applying twice equals applying once": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071031576
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463235
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670298
+      }
+    ],
+    "14.4 Implement the schema-versioned JSON report, with secrets and raw bodies excluded": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071031756
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463344
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670415
+      }
+    ],
+    "14.5 Implement the Markdown report: summary table, section per verdict, evidence block per fix with both quotes and the archive timestamp, separate \"needs a human\" section": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071031910
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463462
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670542
+      }
+    ],
+    "15.1 Implement `scan()`: stage sequencing, bounded per-link concurrency, provider injection": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071032040
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463605
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670648
+      }
+    ],
+    "15.3 Enforce the max-links cap and wall-clock budget with a clean partial finish": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071032153
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463753
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670763
+      }
+    ],
+    "16.1 Calibrate similarity weights, `aliveAt`, `driftedBelow` and the confidence threshold against the haunted repo until no planted `DRIFTED` case is auto-fixed": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071032258
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463860
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670863
+      }
+    ],
+    "16.3 **Acceptance test:** full pipeline in replay mode over the haunted repo matches `expected.json` for every planted case": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796071032373
+      },
+      {
+        "executionId": "8fca78b6-d5e3-49d7-b552-36c21b30bc4d",
+        "chatSessionId": "sess_f1608eb6-96b3-4b20-ba35-4549d568047e",
+        "timestamp": 1796074463961
+      },
+      {
+        "executionId": "74253ad4-bb25-44c3-a6b6-58a062b0ac21",
+        "chatSessionId": "sess_6664790e-cf7f-4beb-a0c5-99fc8dae8ccc",
+        "timestamp": 1796074670990
+      }
+    ],
+    "4. URL normalization and anchors": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796072482707
+      }
+    ],
+    "5. Seeded haunted demo repo": [
+      {
+        "executionId": "3b46e1c3-0126-4269-a910-9b43e4fa0850",
+        "chatSessionId": "sess_a345aba8-5614-49c8-8779-a590d1e43a92",
+        "timestamp": 1796074391670
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "API reference | Gravel documentation",
+    "headings": [
+      "API reference",
+      "Site",
+      "Page",
+      "Plugins"
+    ],
+    "mainText": "The Gravel API reference lists every function exported by the gravel package. The build function takes a site configuration and returns a promise that resolves once every page has been written to the output directory. The Page object exposes the parsed front matter, the rendered HTML and the source path of the Markdown file. Every function in this reference is stable across minor versions, and breaking changes are only made in a major release with a migration note.",
+    "textLength": 469
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "storedAt": "2026-01-15T12:00:00.000Z",
+  "value": {
+    "title": "Install notes - Gravel wiki",
+    "headings": [
+      "Install notes",
+      "Requirements",
+      "Installing from source",
+      "Troubleshooting"
+    ],
+    "mainText": "These notes describe how to install Gravel from source on Linux and macOS. You need a recent Node runtime and a C compiler for the image plugin. Download the release tarball, unpack it, and run the install script from the unpacked directory. If the install script stops at the image plugin, install the system image libraries first and run the script again. The wiki is community maintained, so please correct anything that is out of date.",
+    "textLength": 439
+  }
+}
