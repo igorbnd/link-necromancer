@@ -105,6 +105,7 @@ export async function exhume(
           docUrl: norm.docUrl,
           ...(norm.fragment !== undefined ? { fragment: norm.fragment } : {}),
           ...(r.linkText ? { linkText: r.linkText } : {}),
+          ...(r.enclosingHeading ? { enclosingHeading: r.enclosingHeading } : {}),
           context: r.context,
           ...(when ? { addedAt: when.addedAt, addedCommit: when.commit } : {}),
         });

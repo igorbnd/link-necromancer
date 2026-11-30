@@ -38,6 +38,8 @@ export interface LinkRef {
   /** Without the leading '#'. */
   readonly fragment?: string;
   readonly linkText?: string;
+  /** Nearest heading above the link in its file. */
+  readonly enclosingHeading?: string;
   readonly context: LinkContext;
   /** ISO 8601, from git blame. Absent when blame is unavailable. */
   readonly addedAt?: string;
@@ -58,6 +60,8 @@ export interface PageContent {
   /** Boilerplate-stripped main text, capped. */
   readonly mainText: string;
   readonly textLength: number;
+  /** Characters of main text that sit inside links. Absent when zero or not measured. */
+  readonly linkTextChars?: number;
 }
 
 export interface ProbeResult {

@@ -39,6 +39,8 @@ export function extractMain(
   const all: string[] = [];
   const inMain: string[] = [];
   let skipDepth = 0;
+  let anchorDepth = 0;
+  let linkChars = 0;
   let mainDepth = 0;
   const stack: string[] = [];
 
@@ -59,6 +61,7 @@ export function extractMain(
           skipDepth++;
           return;
         }
+        if (name === 'a') anchorDepth++;
         if (MAIN.has(name)) mainDepth++;
         if (HEADING.has(name)) headingBuf = '';
         if (BLOCK.has(name)) {
@@ -75,6 +78,7 @@ export function extractMain(
         all.push(text);
         if (mainDepth > 0) inMain.push(text);
         if (headingBuf !== undefined) headingBuf += text;
+        if (anchorDepth > 0) linkChars += collapse(text).length;
       },
       onclosetag(name) {
         if (VOID.has(name)) return;
@@ -101,6 +105,7 @@ export function extractMain(
       skipDepth--;
       return;
     }
+    if (name === 'a' && anchorDepth > 0) anchorDepth--;
     if (MAIN.has(name) && mainDepth > 0) mainDepth--;
     if (HEADING.has(name) && headingBuf !== undefined) {
       const h = collapse(headingBuf);
@@ -124,5 +129,6 @@ export function extractMain(
     headings,
     mainText: capped,
     textLength: capped.length,
+    ...(linkChars > 0 ? { linkTextChars: Math.min(linkChars, capped.length) } : {}),
   };
 }

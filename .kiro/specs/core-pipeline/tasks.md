@@ -81,24 +81,24 @@ validates so each stage has a target to hit.
   - _Requirements: 4.6, 4.7_
 - [x] 7.6 Implement `text/extract-main.ts`: title, h1–h3, boilerplate-stripped main text capped at 20k chars
 
-- [ ] 8. Wayback archive provider
-- [ ] 8.1 Implement `providers/archive-wayback.ts`: CDX query filtered to status 200 and HTML, nearest-timestamp selection relative to the link's added date, availability-API fallback
+- [x] 8. Wayback archive provider
+- [x] 8.1 Implement `providers/archive-wayback.ts`: CDX query filtered to status 200 and HTML, nearest-timestamp selection relative to the link's added date, availability-API fallback
   - _Requirements: 5.3, 3.3_
-- [ ] 8.2 Fetch snapshot content through the `id_` modifier so archive chrome is excluded from comparison
+- [x] 8.2 Fetch snapshot content through the `id_` modifier so archive chrome is excluded from comparison
   - _Requirements: 5.3_
-- [ ] 8.3 Implement the "good snapshot" predicate: 200, HTML, above the thin-content floor, passes tier-1 heuristics
+- [x] 8.3 Implement the "good snapshot" predicate: 200, HTML, above the thin-content floor, passes tier-1 heuristics
   - _Requirements: verdict precedence rule 2_
 
-- [ ] 9. Autopsy
-- [ ] 9.1 Implement the six tier-1 signal detectors in `autopsy/heuristics.ts`, each a pure function
+- [x] 9. Autopsy
+- [x] 9.1 Implement the six tier-1 signal detectors in `autopsy/heuristics.ts`, each a pure function
   - _Requirements: 5.2_
-- [ ] 9.2 Implement `autopsy/similarity.ts`: 5-gram shingle Jaccard, title token overlap, heading set overlap, composite with configurable weights
+- [x] 9.2 Implement `autopsy/similarity.ts`: 5-gram shingle Jaccard, title token overlap, heading set overlap, composite with configurable weights
   - _Requirements: 5.3_
-- [ ] 9.3 Implement the tier escalation and decision table in `autopsy/index.ts`, recording `decidedBy`, `signals` and `similarity`
+- [x] 9.3 Implement the tier escalation and decision table in `autopsy/index.ts`, recording `decidedBy`, `signals` and `similarity`
   - _Requirements: 5.1, 5.4, 5.7, 5.8_
-- [ ] 9.4 Table test over the decision table's rows (simplified; not every signal and band combination)
+- [x] 9.4 Table test over the decision table's rows (simplified; not every signal and band combination)
   - _Requirements: 5.8_
-- [ ] 9.5 Implement the degraded path: no LLM and inconclusive → `CONTENT_DRIFT` with `needsHuman`
+- [x] 9.5 Implement the degraded path: no LLM and inconclusive → `CONTENT_DRIFT` with `needsHuman`
   - _Requirements: 5.6, 10.5_
 
 - [ ] 10. LLM provider

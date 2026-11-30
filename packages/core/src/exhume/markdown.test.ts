@@ -46,7 +46,7 @@ describe('extractMarkdownLinks', () => {
 
   it('finds reference definitions', () => {
     const [l] = extract('[x][ref]\n\n[ref]: https://a.example/r "t"\n');
-    expect(l).toMatchObject({ rawUrl: 'https://a.example/r', context: 'md-reference', line: 3, linkText: 'ref' });
+    expect(l).toMatchObject({ rawUrl: 'https://a.example/r', context: 'md-reference', line: 3, linkText: 'x' });
   });
 
   it('finds autolinks and bare URLs', () => {
@@ -93,5 +93,20 @@ describe('extractMarkdownLinks', () => {
   it('extracts from MDX and rejects invalid MDX', () => {
     expect(urls('# Hi\n\n[x](https://a.example/m)', true)).toEqual(['https://a.example/m']);
     expect(() => extract('<Unclosed', true)).toThrow();
+  });
+  it('gives autolinks and bare URLs no link text, and records the enclosing heading', () => {
+
+    const got = extract('# Intro\n\n<https://a.example/a> https://a.example/b\n\n## Deep *one*\n\n[t](https://a.example/c)');
+    expect(got.map((l) => [l.linkText, l.enclosingHeading])).toEqual([
+      [undefined, 'Intro'],
+      [undefined, 'Intro'],
+      ['t', 'Deep one'],
+    ]);
+  });
+
+  it("takes a definition's link text from the reference that uses it", () => {
+    const [l] = extract('# H\n\nSee [Gravel Forum][forum].\n\n[forum]: https://a.example/f\n');
+    expect(l).toMatchObject({ linkText: 'Gravel Forum', context: 'md-reference' });
+    expect(extract('[unused]: https://a.example/f')[0]).not.toHaveProperty('linkText');
   });
 });

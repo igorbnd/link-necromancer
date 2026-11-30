@@ -64,3 +64,13 @@ describe('extractMain', () => {
     expect(p.title).toBe('A B');
   });
 });
+
+describe('extractMain link text', () => {
+  it('counts characters inside links', () => {
+    const p = extractMain(page('<p>Read <a href="/a">the guide</a> and <a href="/b">more</a>.</p>'));
+    expect(p.linkTextChars).toBe('the guide'.length + 'more'.length);
+  });
+  it('omits the field when there are no links', () => {
+    expect(extractMain(page('<p>none</p>'))).not.toHaveProperty('linkTextChars');
+  });
+});

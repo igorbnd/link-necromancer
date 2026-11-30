@@ -7,5 +7,5 @@
   },
   "include": ["src/**/*"],
   // Tests stay out of dist. tsconfig.test.json at the root typechecks them instead.
-  "exclude": ["src/**/*.test.ts", "dist"]
+  "exclude": ["src/**/*.test.ts", "src/**/*.test-util.ts", "src/**/fake-fs.ts", "dist"]
 }

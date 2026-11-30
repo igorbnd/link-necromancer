@@ -24,6 +24,8 @@ export interface RawLink {
   readonly byteEnd: number;
   readonly rawUrl: string;
   readonly linkText?: string;
+  /** Text of the nearest heading above the link, for search queries when nothing else is known. */
+  readonly enclosingHeading?: string;
   readonly context: LinkContext;
 }
 
@@ -111,13 +113,38 @@ export function extractMarkdownLinks(text: string, options: { mdx: boolean; byte
   const index = buildOffsetIndex(text, options.byteBase);
   const out: RawLink[] = [];
 
+  // `[text][id]` carries the text; the definition `[id]: url` carries the URL. Link text for a
+  // definition is the text of the first reference that uses it.
+  const referenceText = new Map<string, string>();
+  const collect = (node: Nodes): void => {
+    if (node.type === 'code' || node.type === 'inlineCode') return;
+    if (node.type === 'linkReference' && !referenceText.has(node.identifier)) {
+      const t = textOf(node).trim();
+      if (t) referenceText.set(node.identifier, t);
+    }
+    if ('children' in node) for (const child of node.children) collect(child);
+  };
+  collect(tree);
+
+  let heading: string | undefined;
   const visit = (node: Nodes): void => {
     // Never descend into code. This is what requirement 1.5 rests on.
     if (node.type === 'code' || node.type === 'inlineCode') return;
+    if (node.type === 'heading') {
+      const t = textOf(node).trim();
+      if (t) heading = t;
+    }
     if (node.type === 'link' || node.type === 'definition') {
       const span = locate(node, text);
       if (span) {
-        const linkText = node.type === 'link' ? textOf(node) : (node.label ?? node.identifier);
+        // Only an inline link has text of its own. For an autolink or bare URL the "text" is
+        // the URL, which says nothing a search could use.
+        const linkText =
+          span.context === 'md-inline'
+            ? textOf(node).trim()
+            : span.context === 'md-reference'
+              ? referenceText.get((node as Definition).identifier)
+              : undefined;
         const pos = index.position(span.start);
         out.push({
           line: pos.line,
@@ -126,11 +153,12 @@ export function extractMarkdownLinks(text: string, options: { mdx: boolean; byte
           byteEnd: index.toByte(span.end),
           rawUrl: text.slice(span.start, span.end),
           ...(linkText ? { linkText } : {}),
+          ...(heading ? { enclosingHeading: heading } : {}),
           context: span.context,
         });
       }
     }
-    if ('children' in node) for (const child of (node).children) visit(child);
+    if ('children' in node) for (const child of node.children) visit(child);
   };
   visit(tree);
   return out;
