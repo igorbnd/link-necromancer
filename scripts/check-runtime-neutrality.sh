@@ -6,6 +6,7 @@
 # bundle, and it breaks it at deploy time rather than at test time — which is why this is
 # a CI gate and not a code review habit. See core requirement 12.
 #
+# Test files (*.test.ts, *.test-util.ts) never ship and are skipped.
 # Permitted: providers/*-node.ts and providers/*-workers.ts, which only their own host
 # imports and which the entry point never re-exports.
 set -uo pipefail
@@ -40,7 +41,7 @@ while IFS= read -r file; do
     grep -nE '\b(Buffer\.|process\.(env|cwd|exit|argv)|__dirname|__filename)' "$file" 2>/dev/null |
       cut -d: -f1,2 | sed 's/:/: /'
   )
-done < <(find "$SRC" -name '*.ts' -not -name '*.test.ts' | sort)
+done < <(find "$SRC" -name '*.ts' -not -name '*.test.ts' -not -name '*.test-util.ts' | sort)
 
 # Stronger check than the grep above, when a build is present: walk the actual import graph
 # from the package entry point and fail if any node: import is reachable. The grep catches a

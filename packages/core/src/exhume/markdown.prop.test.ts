@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { ResolvedConfig } from '../config/schema.js';
 import { NecroConfig } from '../config/schema.js';
-import { memFs } from './fake-fs.js';
+import { memFs } from './fake-fs.test-util.js';
 import { exhume } from './index.js';
 
 const config: Pick<ResolvedConfig, 'extraction' | 'normalize'> = NecroConfig.parse({});

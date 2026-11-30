@@ -63,6 +63,17 @@ ambiguous. This spec resolves it with a strict precedence, evaluated top to bott
 6. `cause` is `HTTP_ERROR` or `NETWORK_ERROR` → `UNRESOLVED`
 7. Otherwise → `ALIVE`
 
+Two clarifications, settled while building the adjudicator (task 13):
+
+- **"Dead or zombie" for rule 2 excludes `CONTENT_DRIFT`.** A drifted page still loads and says
+  something else, so swapping in an old snapshot would rewrite a link that works. A drift
+  verdict is also only ever reached with a snapshot in hand (the similarity comparison needs
+  one), so without this exclusion rule 2 would claim every drifted link and `DRIFTED` would be
+  unreachable, contradicting the haunted-repo table. Rule 1 still applies to drift: a successor
+  proven with two grounded quotes at or above the threshold is `RESURRECTED`.
+- **Rule 1 re-checks the evidence.** The adjudicator accepts a successor only when it is not
+  rejected, its quotes are grounded and its score clears the threshold, whatever the caller says.
+
 So a parked domain with a good 2019 snapshot gets `verdict: ARCHIVED, cause: PARKED`. The fix is
 the snapshot; the display still shows that the page was detected as parked. Setting
 `archiveFallback: false` in config skips rule 2, which is how the `PARKED` and `SOFT_404` verdicts

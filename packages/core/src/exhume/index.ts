@@ -21,7 +21,14 @@ export interface ExhumeDeps {
   readonly git?: Git;
 }
 
+export interface ExhumeLimits {
+  readonly maxFiles?: number;
+  /** Stop reading once this many bytes have been read in total. */
+  readonly maxTotalBytes?: number;
+}
+
 export interface ExhumeOptions {
+  readonly limits?: ExhumeLimits;
   /** Restrict to files changed between this ref and HEAD (requirement 3.5). */
   readonly changedOnly?: { readonly base: string };
 }
@@ -38,6 +45,8 @@ export interface ExhumeResult {
   readonly skipped: readonly SkippedLink[];
   readonly warnings: readonly string[];
   readonly filesScanned: number;
+  /** Set when a limit stopped the walk early. */
+  readonly truncated?: 'max-files' | 'max-bytes';
 }
 
 const BOM = [0xef, 0xbb, 0xbf] as const;
@@ -73,11 +82,23 @@ export async function exhume(
 
   if (deps.git && (await deps.git.isShallow().catch(() => false))) warnings.push(SHALLOW_WARNING);
 
-  const files = await discoverFiles(deps.fs, config.extraction, only);
+  const discovered = await discoverFiles(deps.fs, config.extraction, only);
+  const maxFiles = options.limits?.maxFiles;
+  const files = maxFiles !== undefined ? discovered.slice(0, maxFiles) : discovered;
+  let truncated: ExhumeResult['truncated'] = files.length < discovered.length ? 'max-files' : undefined;
+  let bytesRead = 0;
+  let scanned = 0;
 
   for (const file of files) {
     try {
       const bytes = await deps.fs.read(file);
+      bytesRead += bytes.length;
+      const maxBytes = options.limits?.maxTotalBytes;
+      if (maxBytes !== undefined && bytesRead > maxBytes) {
+        truncated = 'max-bytes';
+        break;
+      }
+      scanned++;
       const { text, byteBase } = decode(bytes);
       const mdx = file.toLowerCase().endsWith('.mdx');
       const raw = extractMarkdownLinks(text, { mdx, byteBase });
@@ -115,5 +136,12 @@ export async function exhume(
     }
   }
 
-  return { links, fileErrors, skipped, warnings, filesScanned: files.length };
+  return {
+    links,
+    fileErrors,
+    skipped,
+    warnings,
+    filesScanned: scanned,
+    ...(truncated ? { truncated } : {}),
+  };
 }

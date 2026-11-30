@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { NecroConfig } from '../config/schema.js';
 import type { Git } from '../providers/types.js';
-import { memFs } from './fake-fs.js';
+import { memFs } from './fake-fs.test-util.js';
 import { exhume } from './index.js';
 import { SHALLOW_WARNING } from './blame.js';
 

@@ -93,6 +93,11 @@ export interface Llm {
   classify(input: ClassifyInput): Promise<ClassifyOutput>;
   verify(input: VerifyInput): Promise<VerifyOutput>;
   listModels(): Promise<string[]>;
+  /**
+   * Check the configured models exist. Called once at the start of a run so a wrong model ID
+   * fails the run with the available IDs instead of degrading every link (requirement 10.4).
+   */
+  ensureReady?(): Promise<void>;
 }
 
 /**

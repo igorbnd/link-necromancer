@@ -1,27 +1,19 @@
 # Progress
-
-**Phase:** core-pipeline. **Spec/task:** next task 8 (Wayback archive).
-
+**Phase:** core-pipeline complete (non-deferred tasks). **Next:** necro-cli (spec 2).
 ## Done
-
-- core-pipeline tasks 1-7 (scaffold, types, cache, URL, haunted repo, exhume, probe). 358 tests green.
+- core-pipeline tasks 1-16 (scaffold, types, cache, URL, haunted repo, exhume, probe, Wayback, autopsy, LLM, resurrect, verify, adjudicate, deliver, scan, calibration, acceptance). 1118 tests green.
+- Haunted acceptance, negative-evidence, degraded-mode and calibration tests pass in replay with 0 cache misses.
+- Recorded haunted report: `fixtures/reports/haunted/` (JSON and Markdown), for the dashboard demo and the evidence-reviewer agent.
 - R0: logs, recovery steering, MCP config, evidence-reviewer agent, log-usage steering, `.env` loading.
 - R0 step 7: scope cut applied to all five specs, Deviations added.
-
 ## Next
-
-- Run core-pipeline tasks (open its tasks.md, Run all tasks).
-
+- Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).
+- necro-cli: open `.kiro/specs/necro-cli/tasks.md`, Run all tasks.
 ## Blockers
-
 - None.
-
 ## Live URLs
-
 - None yet.
-
 ## Schedule check
-
 - 30 Nov evening: on schedule.
-- 30 Nov night: tasks 1-6 done, on schedule (plan: 3-6 started Mon).
-- 30 Nov night: task 7 done, on schedule (Tue target: through 9).
+- 30 Nov night: task 7 done, on schedule.
+- 1 Dec early: core-pipeline complete. Plan was through task 9 on 1 Dec and through 16 on 2 Dec, so about a day ahead.

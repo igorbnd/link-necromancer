@@ -164,6 +164,7 @@ export function createOpenAiLlm(o: OpenAiLlmOptions): Llm {
 
   return {
     listModels,
+    ensureReady: ensureModels,
 
     async classify(input: ClassifyInput): Promise<ClassifyOutput> {
       const out = await json(o.config.classifierModel, 'classification', ClassifySchema, classifyMessages(input));

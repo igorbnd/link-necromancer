@@ -149,16 +149,16 @@ validates so each stage has a target to hit.
   - _Requirements: 9.1, 9.4_
 - [x] 14.5 Implement the Markdown report: summary table, section per verdict, evidence block per fix with both quotes and the archive timestamp, separate "needs a human" section
   - _Requirements: 9.2, 9.3_
-- [ ] 15. Orchestration
-- [ ] 15.1 Implement `scan()`: stage sequencing, bounded per-link concurrency, provider injection
+- [x] 15. Orchestration
+- [x] 15.1 Implement `scan()`: stage sequencing, bounded per-link concurrency, provider injection
   - _Requirements: all_
-- [ ] 15.3 Enforce the max-links cap and wall-clock budget with a clean partial finish
+- [x] 15.3 Enforce the max-links cap and wall-clock budget with a clean partial finish
   - _Requirements: 11.2_
 
-- [ ] 16. Calibration and acceptance
-- [ ] 16.1 Calibrate similarity weights, `aliveAt`, `driftedBelow` and the confidence threshold against the haunted repo until no planted `DRIFTED` case is auto-fixed
+- [x] 16. Calibration and acceptance
+- [x] 16.1 Calibrate similarity weights, `aliveAt`, `driftedBelow` and the confidence threshold against the haunted repo until no planted `DRIFTED` case is auto-fixed
   - _Requirements: open calibration items_
-- [ ] 16.3 **Acceptance test:** full pipeline in replay mode over the haunted repo matches `expected.json` for every planted case
+- [x] 16.3 **Acceptance test:** full pipeline in replay mode over the haunted repo matches `expected.json` for every planted case
   - _Requirements: success criteria_
 
 ## Deferred (after the hackathon)
