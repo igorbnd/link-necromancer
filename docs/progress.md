@@ -1,10 +1,10 @@
 # Progress
 
-**Phase:** R0 done. **Spec/task:** core-pipeline, next task 4.
+**Phase:** core-pipeline. **Spec/task:** next task 7 (probe).
 
 ## Done
 
-- core-pipeline tasks 1-3 (scaffold, types/config, provider cache). Task 3 merged into `main`.
+- core-pipeline tasks 1-6 (scaffold, types, cache, URL, haunted repo, exhume). 259 tests green.
 - R0: logs, recovery steering, MCP config, evidence-reviewer agent, log-usage steering, `.env` loading.
 - R0 step 7: scope cut applied to all five specs, Deviations added.
 
@@ -23,3 +23,4 @@
 ## Schedule check
 
 - 30 Nov evening: on schedule.
+- 30 Nov night: tasks 1-6 done, on schedule (plan: 3-6 started Mon).
