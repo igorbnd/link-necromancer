@@ -88,6 +88,36 @@ export {
 } from './config/load.js';
 export type { Env, ResolveInput, ResolveResult } from './config/load.js';
 
+// Provider cache. The host-specific stores — cache-store-node.ts and
+// cache-store-workers.ts — are deliberately NOT exported here: importing the Node one from
+// this entry point would pull node:fs into the Workers bundle (requirement 12.4).
+export {
+  ENVELOPE_VERSION,
+  MemoryCacheStore,
+  readEnvelope,
+  TieredCacheStore,
+  wrapEnvelope,
+} from './providers/cache-store.js';
+export type { CacheEnvelope, CacheStore } from './providers/cache-store.js';
+
+export {
+  bucketStamp,
+  CacheMissError,
+  canonicalize,
+  deriveKey,
+  ProviderCache,
+  sha256Hex,
+  withCache,
+} from './providers/cache.js';
+export type {
+  CacheEvent,
+  CacheKeyParts,
+  CallOptions,
+  DateBucket,
+  MethodOptions,
+  ProviderCacheOptions,
+} from './providers/cache.js';
+
 export { arraySink, LEVELS, Logger } from './log/logger.js';
 export type { Level, LoggerOptions, LogRecord, LogSink } from './log/logger.js';
 
