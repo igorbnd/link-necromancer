@@ -294,13 +294,36 @@ error when a model ID is wrong.
 
 11.4. THE system SHALL redact credentials from all log output and error messages.
 
-### 12. Ward — archive new links (stretch)
+### 12. Runtime neutrality
 
-12.1. GIVEN a set of newly added links and archive credentials, the system SHALL submit each to Save Page Now and record the resulting snapshot URL.
+**User story:** As the operator, I want one pipeline that runs both on Node for the CLI and on
+Cloudflare Workers for the dashboard, so there is never a second implementation to keep in sync.
 
-12.2. WHEN archive credentials are absent, ward SHALL be skipped with a note and SHALL NOT fail the run.
+Added after the production target was set to Cloudflare Workers (see
+[`graveyard-dashboard/design.md`](../graveyard-dashboard/design.md#platform-decision)). The CLI, the
+Action and the MCP server run on Node; the dashboard runs on Workers. Core must suit both.
 
-12.3. THE system SHALL rate-limit Save Page Now submissions to the provider's documented ceiling and SHALL not retry a quota rejection.
+12.1. THE core library's public entry point SHALL NOT import any Node built-in module, directly or transitively.
+
+12.2. WHERE a capability exists in both runtimes, core SHALL use the web-standard form: `fetch` over `http`, Web Crypto `crypto.subtle` over `node:crypto`, `TextEncoder` and `TextDecoder` over `Buffer`, and `URL` over `node:url`.
+
+12.3. BYTE-level operations SHALL use `Uint8Array`, never `Buffer`. (`Buffer` does not exist on Workers; `Uint8Array` works on both.)
+
+12.4. NODE-only and Workers-only code SHALL live in named adapter modules under `providers/`, each imported only by the host that needs it, and SHALL NOT be re-exported from the package entry point.
+
+12.5. THE default `HttpClient` SHALL be implemented on `fetch` so it runs unmodified on both runtimes. A Node-specific client MAY exist additionally where it buys something `fetch` cannot provide.
+
+12.6. THE cache SHALL define a storage backend interface so the on-disk, KV and in-memory backends are interchangeable, and the cache logic itself SHALL contain no filesystem calls.
+
+12.7. A CI check SHALL fail the build when `packages/core` gains a Node built-in import outside the permitted adapter modules.
+
+### 13. Ward — archive new links (stretch)
+
+13.1. GIVEN a set of newly added links and archive credentials, the system SHALL submit each to Save Page Now and record the resulting snapshot URL.
+
+13.2. WHEN archive credentials are absent, ward SHALL be skipped with a note and SHALL NOT fail the run.
+
+13.3. THE system SHALL rate-limit Save Page Now submissions to the provider's documented ceiling and SHALL not retry a quota rejection.
 
 ---
 

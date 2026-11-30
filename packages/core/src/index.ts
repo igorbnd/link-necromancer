@@ -15,8 +15,80 @@
  * Two invariants hold across all of it (`.kiro/steering/product.md`):
  * no fix without two grounded quotes, and edits touch only the URL bytes.
  *
- * This file is the single public entry point. `scan()` lands in task 15.1.
+ * This file is the single public entry point, and it must never import a Node built-in:
+ * core runs on Cloudflare Workers as well as Node (requirement 12.1). Node-only and
+ * Workers-only code lives in adapter modules that only their host imports.
+ *
+ * `scan()` lands in task 15.1.
  */
 
-/** Marker export so the module has a value shape while the pipeline is unbuilt. */
-export const CORE_PACKAGE = '@necro/core' as const;
+export {
+  ACTION_FOR,
+  ACTIONS,
+  CAUSES,
+  isBroken,
+  isCause,
+  isReplacement,
+  isVerdict,
+  needsAttention,
+  VERDICTS,
+} from './model/verdict.js';
+export type { Action, Cause, Verdict } from './model/verdict.js';
+
+export type {
+  AnchorRepair,
+  ArchiveSnapshot,
+  Candidate,
+  CandidateSource,
+  Condition,
+  DecidedBy,
+  DegradedMode,
+  Edit,
+  Evidence,
+  FileError,
+  LinkContext,
+  LinkRef,
+  LinkResult,
+  NetworkErrorKind,
+  PageContent,
+  ProbeResult,
+  RejectionReason,
+  RunReport,
+  RunStats,
+  TokenUsage,
+  Truncation,
+  Verification,
+} from './model/types.js';
+
+export { credentialValues } from './model/credentials.js';
+export type { Credentials } from './model/credentials.js';
+
+export {
+  AutopsyConfig,
+  CacheMode,
+  DeliverConfig,
+  ExtractionConfig,
+  LimitsConfig,
+  LlmConfig,
+  NecroConfig,
+  NormalizeConfig,
+  ProbeConfig,
+  ResurrectConfig,
+  validateCoherence,
+  VerifyConfig,
+} from './config/schema.js';
+export type { NecroConfigInput, ResolvedConfig } from './config/schema.js';
+
+export {
+  ConfigError,
+  credentialsFromEnv,
+  describeDegradation,
+  findCredentialKeys,
+  resolveConfig,
+} from './config/load.js';
+export type { Env, ResolveInput, ResolveResult } from './config/load.js';
+
+export { arraySink, LEVELS, Logger } from './log/logger.js';
+export type { Level, LoggerOptions, LogRecord, LogSink } from './log/logger.js';
+
+export { patternRedactor, REDACTED, Redactor } from './log/redact.js';

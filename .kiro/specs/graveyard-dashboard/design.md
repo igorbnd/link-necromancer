@@ -1,84 +1,191 @@
 # Graveyard dashboard — design
 
+## Platform decision
+
+**Cloudflare Workers.** Superseding the original Next.js-on-Vercel design. Recorded here because it
+changes the architecture and materially changes the SSRF threat model.
+
+### Why Cloudflare
+
+**Workflows fits the actual problem.** A scan is a long multi-step job with flaky third-party calls.
+The Vercel design worked around a single function timeout by capping links and writing partial
+reports to KV so a dying invocation left something behind. [Cloudflare Workflows](https://developers.cloudflare.com/workflows)
+is GA durable execution: each step is independently retryable, state persists, and an instance
+resumes from the last successful step after a crash. That deletes the workaround rather than
+reimplementing it.
+
+**The limits are adequate on the paid plan.** Per the [Workers limits docs](https://developers.cloudflare.com/workers/platform/limits/)
+and the [subrequest changelog](https://developers.cloudflare.com/changelog/post/2026-02-11-subrequests-limit/),
+a paid Worker gets 10,000 subrequests per invocation (raisable) and 30 s CPU, configurable to 5
+minutes; Workflows can take 5 minutes of CPU per instance. A 50-link scan needs roughly 200–350
+subrequests.
+
+**There is no cloud metadata service to attack.** See the SSRF section.
+
+### Free tier viability
+
+**The free plan is viable with lower caps.** An earlier draft of this document claimed Workers Paid
+was a hard prerequisite. That was wrong, and the reason it was wrong is worth recording.
+
+Two facts from the [Workflows limits](https://developers.cloudflare.com/workflows/reference/limits/):
+
+| | Workers Free | Workers Paid |
+|---|---|---|
+| Compute time **per step** | 10 ms | 30 s, up to 5 min |
+| Wall clock **per step** | Unlimited | Unlimited |
+| External subrequests | 50 | 10,000, up to 10 million |
+| Max steps per Workflow | 1,024 | 10,000+ |
+| Workflow executions | 100,000/day | Unlimited |
+
+**The 10 ms is CPU, and it is per step.** Cloudflare's docs are explicit that "CPU time is active
+processing time: not time spent waiting on network requests, storage calls, or other general I/O",
+and wall clock per step is unlimited on both plans. A scan is overwhelmingly I/O. So the budget
+that matters is not "10 ms for the whole scan", it is "10 ms of actual computation per step", with
+up to 1,024 steps.
+
+**Cache hits barely count.** The free limit is 50 *external* subrequests plus 1,000 to Cloudflare
+services. KV reads are the latter. So a scan whose provider cache is warm spends almost none of the
+external budget — which is exactly the demo path, since the haunted repo's cache is pre-warmed.
+
+#### The one genuinely unresolved number
+
+The limits table labels its row "Maximum number of subrequests per Workflow **instance**: 50/request",
+while the prose below it says free Workers are "limited to 50 external subrequests … per
+**invocation**". Those readings differ by three orders of magnitude for our purposes: 50 external
+fetches for an entire scan, or 50 per step across up to 1,024 steps.
+
+**Design for the conservative reading** (50 per instance), because it is the one that constrains:
+roughly 8–10 cold links per scan at ~5–7 external fetches each. That is enough for the seeded demo
+repo, which plants about a dozen links, most of them cache-warm.
+
+This must be settled empirically rather than by more documentation archaeology — see
+`graveyard-dashboard` task 1.4, a spike that counts actual external fetches across steps on a free
+account.
+
+#### Tiered caps
+
+| Knob | Free | Paid |
+|---|---|---|
+| Max unique links probed | 10 | 50 |
+| Probe batch per step | 2 | 10 |
+| Max files read | 50 | 200 |
+
+Set by a single `plan` config value. Upgrading is then a one-line change, taken late and
+reversibly, rather than a prerequisite decided before anything is built.
+
+**Development needs no plan at all.** `wrangler dev` runs the same Worker, Workflow and KV
+locally. Only deployment touches an account.
+
+#### What stays tight on free
+
+The 10 ms per step is the real constraint, and it is a CPU constraint, so it binds on the two
+CPU-heavy pieces: HTML-to-text extraction and the 5-gram shingle Jaccard similarity. Mitigations,
+all already config knobs: a small probe batch, an aggressive `mainText` cap, and preferring
+Tavily's extracted text over parsing HTML ourselves where both are available. If a step still
+exceeds its budget it fails deterministically, and Workflows will retry it forever — so the probe
+batch size needs a test at the free-tier setting, not just a default.
+
+### No Next.js
+
+The dashboard is a form, a progress stream and a results grid behind a job. It needs no SSR, no
+RSC and no SEO. Running Next.js here would buy nothing and add the riskiest dependency in the
+stack: Cloudflare's own [framework guide](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/index.md)
+now steers new Next.js apps away from OpenNext toward `vinext`, which is only weeks old. Betting a
+judged demo on either is poor risk management.
+
+Instead: **Vite + React SPA on Workers Static Assets, with a Hono API in the same Worker.** Every
+API route in the requirements maps one-to-one onto a Hono route. If SSR is ever wanted, it can be
+added later without unpicking this.
+
+### Why not AWS
+
+Lambda plus Step Functions, DynamoDB and CloudFront is a workable equivalent, and its Node runtime
+would let the SSRF guard keep IP pinning (see below). It loses on setup cost and on the metadata
+service being reachable, which makes SSRF strictly more dangerous. Keep it as the fallback if
+Cloudflare's lack of connection pinning proves unacceptable.
+
+---
+
 ## Overview
 
-Next.js App Router on Vercel. The server runs the same `core.scan()` the CLI runs, with two
-adapters swapped in: a `FileSystem` backed by the GitHub contents API and a `Git` backed by the
-GitHub GraphQL blame API. No new pipeline code exists in this app — if the dashboard needs a
-behaviour the pipeline does not have, it goes in core.
-
-The hard problem is not the UI. It is finishing a scan inside a serverless function while streaming
-progress, without cloning a repo, and without becoming an open proxy.
+One Worker serves the static SPA, the API and the Workflow. The server runs the same
+`core.scan()` the CLI runs, with adapters swapped in: a `FileSystem` backed by the GitHub contents
+API, a `Git` backed by the GitHub GraphQL blame API, a KV-backed cache storage backend, and the
+fetch-based `HttpClient`. No pipeline logic exists in this app. Core requirement 12 (runtime
+neutrality) is what makes this possible, and it exists because of this decision.
 
 ## Architecture
 
 ```
-  Browser                        Vercel                            External
-  ───────                        ──────                            ────────
+  Browser                     Cloudflare                          External
+  ───────                     ──────────                          ────────
   paste repo URL
-      │  POST /api/scan            ┌──────────────────────┐
-      ├──────────────────────────▶ │ validate + resolve   │──▶ GitHub REST: repo, ref → SHA
-      │  { jobId }                 │ rate limit by IP     │
-      │◀─────────────────────────  └──────────┬───────────┘
-      │                                       │  cache hit on (owner,repo,sha,opts)? → return
-      │  GET /api/scan/:id/events             ▼
-      ├──────────────────────────▶ ┌──────────────────────┐──▶ GitHub REST tree + contents
-      │   SSE: stage events        │   core.scan()        │──▶ GitHub GraphQL blame
-      │◀═════════════════════════  │  GithubFileSystem    │──▶ target sites (probe, SSRF-guarded)
-      │                            │  GithubGit           │──▶ Wayback CDX + snapshots
-      │   SSE: final RunReport     │  Tavily, Nebius      │──▶ Tavily, Nebius Token Factory
-      │◀═════════════════════════  └──────────┬───────────┘
-      │                                       ▼
-      │  GET /api/scan/:id         ┌──────────────────────┐
-      ├──────────────────────────▶ │  KV: report by jobId │
-      │                            └──────────────────────┘
-      ▼
+      │  POST /api/scan         ┌────────────────────────┐
+      ├───────────────────────▶ │ Worker (Hono)          │──▶ GitHub REST: repo, ref → SHA
+      │  { jobId }              │  validate, rate limit  │
+      │◀──────────────────────  │  cache hit? → return   │
+      │                         └───────────┬────────────┘
+      │                                     │ create Workflow instance
+      │                         ┌───────────▼────────────┐
+      │                         │ ScanWorkflow           │
+      │                         │  step: list files      │──▶ GitHub REST tree + contents
+      │                         │  step: blame           │──▶ GitHub GraphQL blame
+      │  GET /api/scan/:id      │  step: probe (batched) │──▶ target sites (guarded)
+      ├───────────────────────▶ │  step: autopsy         │──▶ Wayback CDX + id_ snapshots
+      │   poll: status + report │  step: resurrect       │──▶ Tavily search + extract
+      │◀══════════════════════  │  step: verify          │──▶ Nebius Token Factory
+      │                         │  step: adjudicate      │
+      │                         │  step: deliver         │
+      │                         └───────────┬────────────┘
+      │                                     ▼
+      │                         ┌────────────────────────┐
+      │                         │ KV: report, provider   │
+      │                         │     cache, rate limit  │
+      ▼                         └────────────────────────┘
   render graveyard, download patch
 ```
 
-### Why a job plus SSE rather than one request
+### Progress: polling, not SSE
 
-A single `POST` that returns the finished report is simpler but gives the visitor a blank page for
-up to a minute, and on a timeout loses everything. The job model costs one KV store and buys three
-things the demo needs: streamed progress, partial results on budget exhaustion, and a shareable
-permalink that replays from cache. The report is written to KV incrementally as stages complete, so
-a function that dies at 95% still leaves a usable partial report behind.
+The Vercel design streamed progress over SSE from the same invocation that ran the scan. With
+Workflows the scan runs in a separate instance, so there is no open request to stream from. The
+client polls `GET /api/scan/:id`, which returns the Workflow's status plus whatever the report
+contains so far.
 
-## Serverless budget design
+Polling is also more robust for the demo: a dropped connection costs nothing, and a reload resumes.
+Each completed step writes its slice of the report to KV, so progress granularity is per stage —
+which is exactly what the UI displays.
 
-Target: finish inside the configured function `maxDuration`, reserving 20% headroom. The caps are
-derived from that target rather than guessed:
+## Budget design
+
+Workflows removes the hard timeout, but caps still matter for cost and for honest demo latency.
 
 | Knob | Default | Reason |
 |---|---|---|
-| Max files read | 200 | Tree listing is one call; contents are batched; reading dominates nothing |
-| Max unique links probed | 50 | Probing is the long pole: 50 links at 16-way concurrency with retries fits the budget |
+| Max files read | 200 | One tree call, batched contents |
+| Max unique links probed | 50 | ~200–350 subrequests, well inside the paid ceiling |
 | Max bytes fetched per scan | 32 MB | Bounds memory and egress |
-| Wall-clock budget | `maxDuration × 0.8` | Leaves room to write the partial report and flush SSE |
-| Per-link LLM calls | 2 (one classify, one verify) | Bounds cost and latency |
+| Per-link LLM calls | 2 (classify, verify) | Bounds cost and latency |
+| Probe batch size per step | 10 | Keeps a single step's CPU inside the default 30 s |
 
-The core pipeline already accepts `maxLinks` and a wall-clock budget and returns partial results
-cleanly, so the app sets these and does not implement its own cutoff logic.
-
-Two levers keep the demo fast regardless: the provider cache is shared and persistent (Vercel KV or
-Upstash Redis rather than a local directory, via a KV cache backend injected into the core cache
-decorator), and completed scans are cached by commit SHA. The seeded haunted repo will be warm, so
-the demo scan returns in seconds.
+Probing is batched across steps rather than run as one step, so a step retry re-probes ten links
+rather than fifty. Completed scans are cached by commit SHA, and the provider cache is shared in
+KV, so the seeded haunted repo stays warm and the demo returns in seconds.
 
 ## Repository access adapters
 
 ### `GithubFileSystem`
 
-- `GET /repos/{o}/{r}/git/trees/{sha}?recursive=1` for the file list, filtered by the core's
-  extension set and the optional subdirectory, then truncated to the file cap.
-- File contents in batches via `GET /repos/{o}/{r}/contents/{path}?ref={sha}` with the raw media
-  type. If the tree response is flagged `truncated`, the app says so and scans what it got.
-- Read-only: `write` is not implemented, which makes "the dashboard cannot modify a repo"
-  structural.
+- `GET /repos/{o}/{r}/git/trees/{sha}?recursive=1` for the file list, filtered by the core
+  extension set and the optional subdirectory, truncated to the file cap.
+- Contents in batches via `GET /repos/{o}/{r}/contents/{path}?ref={sha}` with the raw media type.
+  A `truncated: true` tree response is reported and what was returned is scanned.
+- Read-only: no `write` method exists, which makes "the dashboard cannot modify a repo" structural
+  rather than a policy.
 
 ### `GithubGit`
 
-GraphQL blame, because `git blame` needs history the app does not have:
+GraphQL blame, because the Worker has no clone and so no `git blame`:
 
 ```graphql
 query($owner:String!, $name:String!, $ref:String!, $path:String!) {
@@ -90,60 +197,77 @@ query($owner:String!, $name:String!, $ref:String!, $path:String!) {
 }
 ```
 
-Ranges are expanded into the line-indexed map the core `Git` interface expects. Blame is requested
-only for files that actually produced links, and only for repos under the file cap — on a blame
-failure or rate limit the adapter falls back to the earliest commit touching the file
-(`GET /repos/{o}/{r}/commits?path={path}&until={sha}`) and marks the date approximate, which the UI
-shows on the evidence card.
+Ranges expand into the line-indexed map core's `Git` interface expects. Blame is requested only for
+files that produced links. On failure or rate limit it falls back to the earliest commit touching
+the file and marks the date approximate, which the UI shows on the evidence card.
 
-Unauthenticated GitHub API limits are too low for this, so the server uses its own token for reads
-only. That token is server-side, read-scoped, and never reaches the client.
+The server uses its own read-scoped token, server-side only, because unauthenticated GitHub limits
+are too low.
 
-## SSRF defence
+## SSRF defence on Workers
 
-This is the one place where a stranger's input causes the server to make arbitrary outbound
-requests, so the guard is explicit and sits in the probe path, not in the URL parser:
+**This is a deliberate, documented weakening of the original guard.** The Vercel design pinned each
+connection to a pre-validated IP using a custom undici connector, and re-validated every redirect
+hop. On Workers that is not implementable: `fetch` exposes no connector and no way to bind a request
+to a resolved address. Pretending otherwise would be the exact failure the original design warned
+about, so here is the honest position.
 
-1. Parse and reject non-`http(s)` schemes and hosts that are IP literals in a private, loopback,
-   link-local, unique-local or metadata range.
-2. Resolve the hostname and reject if **any** resolved address falls in those ranges. A hostname
-   that resolves to `169.254.169.254` is the attack this blocks.
-3. Pin the connection to the validated address so a DNS rebind between the check and the request
-   cannot slip through, implemented with an undici connector that supplies the checked IP.
-4. Re-run the full check on every redirect hop. A public URL redirecting to `127.0.0.1` is the other
-   half of the attack.
-5. Cap redirects, body size and total scan bytes.
+**What makes the residual risk acceptable:**
 
-Steps 2 through 4 are what make this a real defence rather than a string check; a parse-time-only
-guard is the common way this gets built wrong.
+1. **Workers cannot fetch IP literals at all.** The runtime rejects them, so the entire
+   "URL contains `127.0.0.1`" class is closed by the platform, not by our code.
+2. **There is no cloud metadata service.** A Worker has no `169.254.169.254` to reach and no VPC to
+   pivot into. Egress is to the public internet. This is the single biggest difference from Lambda
+   or a VM, and it removes the highest-severity SSRF outcome.
+
+**What we still implement:**
+
+3. Reject non-`http(s)` schemes, IP literals (belt and braces), and internal-looking hostnames:
+   `localhost`, `*.local`, `*.internal`, `*.localhost`, and bare single-label hosts.
+4. `redirect: 'manual'` on every probe, with the `Location` header re-validated through the same
+   checks before the next hop is followed. The redirect chain is followed by our own code, never by
+   `fetch`, which is how we keep a public URL from redirecting into something disallowed.
+5. Redirect cap, per-response byte cap, and a per-scan total byte cap.
+6. Per-IP rate limiting, so the Worker cannot be used as a free scanning proxy or an amplifier.
+
+**What remains genuinely unmitigated, and must be written in the README:**
+
+- A hostname that resolves to a private address is not caught, because we cannot see the resolved
+  address. The consequence is limited to reaching a private network that Cloudflare's egress can
+  already reach, which is the public internet.
+- A Worker's requests originate from Cloudflare's network, so an origin that allowlists Cloudflare
+  IP ranges will trust them. This is a Workers-specific exposure with no equivalent on Vercel or
+  Lambda, and it is the reason the rate limit is a security control here and not just a cost
+  control.
+
+If this residual risk is judged unacceptable, the AWS fallback restores full IP pinning; that is
+the trade being made.
 
 ## UI structure
 
 ```
 apps/web/
-  app/
-    page.tsx                     submit form, example repos, stated limits
-    scan/[jobId]/page.tsx        graveyard view, hydrates from KV, subscribes to SSE
-    api/scan/route.ts            POST: validate, rate limit, resolve SHA, cache check, start job
-    api/scan/[id]/route.ts       GET: current report
-    api/scan/[id]/events/route.ts SSE stream
-    api/scan/[id]/patch/route.ts unified diff download
-  components/
-    SubmitForm.tsx
-    Graveyard.tsx                grid, filters, sort, summary
-    Headstone.tsx                one card; variant chosen by verdict
-    EvidenceCard.tsx             the two quotes, timestamps, score, reason, deciding tier
-    ResurrectionAnimation.tsx    reduced-motion aware, replayable
-    DegradedNotice.tsx
-    PartialNotice.tsx
-    ExportBar.tsx                patch, markdown, PR body, JSON
-  lib/
-    github-fs.ts                 GithubFileSystem
-    github-git.ts                GithubGit
-    ssrf.ts                      the guard above
-    kv-cache.ts                  KV backend for the core cache decorator
-    ratelimit.ts
-    jobs.ts                      job lifecycle, incremental report writes
+  src/
+    client/                      Vite + React SPA
+      App.tsx
+      SubmitForm.tsx
+      Graveyard.tsx              grid, filters, sort, summary
+      Headstone.tsx              one card; variant per verdict
+      EvidenceCard.tsx           two quotes, timestamps, score, reason, deciding tier
+      ResurrectionAnimation.tsx  reduced-motion aware, replayable
+      DegradedNotice.tsx
+      PartialNotice.tsx
+      ExportBar.tsx              patch, markdown, PR body, JSON
+    worker/
+      index.ts                   Hono app + static asset serving
+      routes/scan.ts             POST /api/scan, GET /api/scan/:id, /patch
+      workflow.ts                ScanWorkflow: one step per pipeline stage
+      github-fs.ts               GithubFileSystem
+      github-git.ts              GithubGit
+      guard.ts                   the URL guard above
+      kv-cache.ts                KV storage backend for the core cache
+      ratelimit.ts
+  wrangler.jsonc
 ```
 
 ### Verdict to visual mapping
@@ -153,26 +277,26 @@ apps/web/
 | `ALIVE` | living ground, collapsed by default | 🌱 | ALIVE |
 | `RESURRECTED` | ghost rising from an open grave | 👻 | RESURRECTED |
 | `ARCHIVED` | sealed crypt | ⚱️ | ARCHIVED |
-| `DRIFTED` | cracked tombstone | 🪦 (cracked) | DRIFTED |
+| `DRIFTED` | cracked tombstone | 🪦 | DRIFTED |
 | `PARKED` | tombstone with a "for sale" sign | 🏚️ | PARKED |
 | `SOFT_404` | tombstone, hollow | 🕳️ | SOFT_404 |
 | `UNRESOLVED` | plain tombstone | 🪦 | UNRESOLVED |
 
 Icon plus text badge means colour is never the only carrier, satisfying requirement 5.3 without a
-separate accessibility pass. The `cause` badge sits beside the verdict badge, which is how a judge
+separate accessibility pass. The `cause` badge sits beside the `verdict` badge, which is how a judge
 sees "200 OK, and parked" — the point the demo turns on.
 
 ### Motion
 
 The resurrection animation is CSS-driven and gated on a `useReducedMotion` hook. Under reduced
 motion the ghost appears in its final state immediately and the replay control is hidden. The
-animation is decorative only: no information is conveyed solely by movement.
+animation is decorative: no information is conveyed by movement alone.
 
 ## Export
 
-`ExportBar` has no client-side generation logic. The patch comes from `GET /api/scan/:id/patch`,
-which calls the core unified-diff emitter over the stored report, so the browser download and the
-CLI's `--patch` output come from one implementation. Markdown report and PR body likewise reuse the
+`ExportBar` contains no generation logic. The patch comes from `GET /api/scan/:id/patch`, which
+calls the core unified-diff emitter over the stored report, so the browser download and the CLI's
+`--patch` output come from one implementation. The Markdown report and PR body likewise reuse the
 core and CLI renderers.
 
 ## Error handling
@@ -181,25 +305,27 @@ core and CLI renderers.
 |---|---|
 | Private or missing repo | 404 with a specific message; UI suggests the CLI for private repos |
 | Rate limited | 429 with `Retry-After`; UI shows the time |
-| Tree truncated by GitHub | Scan what was returned, show a partial notice naming the cause |
+| Tree truncated by GitHub | Scan what was returned, partial notice naming the cause |
 | Blame unavailable | Approximate dates, marked on the evidence card |
-| Budget or cap hit | Partial report, notice naming the cap, completed verdicts fully usable |
-| Function dies mid-scan | Last incremental report in KV is served; UI offers retry |
+| Cap hit | Partial report, notice naming the cap, completed verdicts fully usable |
+| A Workflow step fails transiently | Workflows retries that step; no client-visible failure |
+| A Workflow step fails permanently | Report marks the stage failed, prior stages stay usable |
 | No links found | Empty-graveyard state, not an error |
-| SSE connection drops | Client reconnects and re-reads the report; no progress lost |
+| Client poll interrupted | Reload re-reads the report; no progress lost |
 
 ## Testing strategy
 
-- **SSRF test suite** is the priority: IP-literal rejection, hostname-resolving-to-private
-  rejection, redirect-to-private rejection, and a rebind simulation where DNS returns a public
-  address on the first lookup and a private one on the second.
+- **URL guard suite** first and in depth: scheme rejection, IP-literal rejection, internal-hostname
+  rejection, and redirect-hop re-validation including a public URL whose `Location` points
+  somewhere disallowed. Each unmitigated case from the SSRF section gets a test asserting the
+  documented behaviour, so the residual risk stays visible instead of being forgotten.
 - **Adapter tests** for `GithubFileSystem` and `GithubGit` against recorded GitHub API fixtures,
-  including the truncated-tree and blame-failure paths.
-- **Budget test**: a synthetic repo above every cap returns a partial report with the correct cap
-  named, inside the budget.
+  covering the truncated-tree and blame-failure paths.
+- **Workflow tests** with the Workers Vitest pool: step ordering, a forced step failure retrying
+  without redoing earlier steps, and cap enforcement producing a correctly-named partial report.
 - **Component tests** for each `Headstone` variant and for `EvidenceCard` with and without a
   repaired anchor.
-- **Accessibility**: axe checks on the submit and results pages; a keyboard-only walkthrough test;
-  a reduced-motion snapshot.
+- **Accessibility**: axe checks on both views, a keyboard-only walkthrough, a reduced-motion
+  snapshot.
 - **End-to-end** against the seeded haunted repo through a replay-mode cache, asserting every
   planted verdict renders with the expected variant and that resurrected cards show two quotes.

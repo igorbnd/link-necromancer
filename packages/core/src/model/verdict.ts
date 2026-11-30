@@ -1,0 +1,97 @@
+/**
+ * The verdict vocabulary. Single source of truth for the whole system — the CLI, the
+ * dashboard, the Action and the MCP server all import these and none redefine them.
+ *
+ * Two orthogonal fields travel together everywhere. Keeping them separate is what lets the
+ * dashboard say "this returned 200 OK and is a parked domain" while the fixer says "replace
+ * it with the 2019 snapshot".
+ *
+ * See `.kiro/specs/core-pipeline/requirements.md` § Verdict vocabulary.
+ */
+
+/** Why a link is broken. */
+export const CAUSES = [
+  /** Reachable and the content still matches what it was when the link was added. */
+  'OK',
+  /** 4xx or 5xx response. */
+  'HTTP_ERROR',
+  /** DNS failure, TLS failure, timeout, connection reset, redirect loop. */
+  'NETWORK_ERROR',
+  /** The domain is parked or listed for sale. */
+  'PARKED',
+  /** Returns 200 but is an error page, a "not found" page, or a redirect to the site root. */
+  'SOFT_404',
+  /** Reachable, not an error page, but materially different content from when it was added. */
+  'CONTENT_DRIFT',
+] as const;
+
+export type Cause = (typeof CAUSES)[number];
+
+/** What to do about a link. */
+export const VERDICTS = [
+  /** Reachable, content matches. Never produces an edit. */
+  'ALIVE',
+  /** Dead or zombie, live successor found and verified. Replace the URL. */
+  'RESURRECTED',
+  /** Dead or zombie, no verified successor, good snapshot exists. Replace with the snapshot. */
+  'ARCHIVED',
+  /** Reachable but materially different content. Flag for a human; suggest only. */
+  'DRIFTED',
+  /** Parked domain with nothing to replace it with. Flag for a human. */
+  'PARKED',
+  /** Soft 404 with nothing to replace it with. Flag for a human. */
+  'SOFT_404',
+  /** Dead, no successor and no usable archive. Flag for a human. */
+  'UNRESOLVED',
+] as const;
+
+export type Verdict = (typeof VERDICTS)[number];
+
+export const ACTIONS = ['none', 'replace', 'flag'] as const;
+
+export type Action = (typeof ACTIONS)[number];
+
+/**
+ * Exactly one action per verdict (requirement 8.8).
+ *
+ * `Record<Verdict, Action>` makes a missing verdict a compile error, and
+ * `verdict.test.ts` asserts totality and that `ALIVE` maps to `'none'` at runtime too —
+ * belt and braces, because this map decides whether a user's file gets rewritten.
+ */
+export const ACTION_FOR: Record<Verdict, Action> = {
+  ALIVE: 'none',
+  RESURRECTED: 'replace',
+  ARCHIVED: 'replace',
+  DRIFTED: 'flag',
+  PARKED: 'flag',
+  SOFT_404: 'flag',
+  UNRESOLVED: 'flag',
+};
+
+/** True when the verdict rewrites the URL. The only verdicts that touch a file. */
+export function isReplacement(verdict: Verdict): boolean {
+  return ACTION_FOR[verdict] === 'replace';
+}
+
+/** True when a human needs to look at this link. */
+export function needsAttention(verdict: Verdict): boolean {
+  return ACTION_FOR[verdict] === 'flag';
+}
+
+/**
+ * True when the link is dead or a zombie, i.e. anything other than healthy.
+ *
+ * This is the "dead or zombie" predicate the verdict precedence rules are written against,
+ * named once here so the adjudicator and the resurrect stage cannot drift apart on it.
+ */
+export function isBroken(cause: Cause): boolean {
+  return cause !== 'OK';
+}
+
+export function isCause(value: unknown): value is Cause {
+  return typeof value === 'string' && (CAUSES as readonly string[]).includes(value);
+}
+
+export function isVerdict(value: unknown): value is Verdict {
+  return typeof value === 'string' && (VERDICTS as readonly string[]).includes(value);
+}

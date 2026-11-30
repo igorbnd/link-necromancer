@@ -15,6 +15,11 @@ trip by accident.
 Depends on: [`core-pipeline`](../core-pipeline/requirements.md). This spec reuses the core pipeline
 through the `FileSystem` and `Git` provider interfaces rather than reimplementing any stage.
 
+> **Platform amended:** originally specified as Next.js on Vercel, now **Cloudflare Workers** with
+> Workflows, KV and a Vite/React SPA on Static Assets. Runs on the **free** plan with lower caps;
+> `wrangler dev` needs no account at all. The rationale and the one security property this costs us
+> are in [`design.md`](./design.md#platform-decision). Requirements 2.3, 2.5, 2.7 and 3.3 changed.
+
 ## Requirements
 
 ### 1. Scan submission
@@ -40,15 +45,17 @@ cloning anything.
 
 2.2. THE server SHALL obtain per-line link dates through the GitHub GraphQL blame API, and WHEN blame is unavailable SHALL fall back to the earliest commit touching the file, marking the date as approximate.
 
-2.3. THE server SHALL enforce a hard cap on files scanned (default 200) and unique links probed (default 50), chosen so a scan completes within the function time budget.
+2.3. THE server SHALL enforce hard caps on files scanned and unique links probed, selected by a single `plan` config value so that the free and paid tiers differ by configuration alone: free caps at 50 files, 10 links and a probe batch of 2 per step; paid at 200 files, 50 links and a batch of 10.
+
+2.3a. THE probe batch size SHALL be small enough that a single step stays inside the plan's per-step CPU budget, and SHALL be covered by a test at the free-tier setting, because a step that exceeds its CPU budget fails deterministically and is then retried indefinitely.
 
 2.4. WHEN a cap is reached, the server SHALL return the completed results marked as partial and SHALL state which cap was hit.
 
-2.5. THE server SHALL enforce a wall-clock budget below the platform function limit and SHALL return partial results rather than timing out.
+2.5. THE scan SHALL run as a durable multi-step job, one step per pipeline stage, with probing batched across steps so that a retried step redoes at most one batch.
 
 2.6. THE server SHALL cache completed scans keyed by `(owner, repo, commit SHA, scan options)` and SHALL serve a repeat request for the same commit from cache.
 
-2.7. THE server SHALL stream progress to the client so the UI shows stage-by-stage activity rather than a blank wait.
+2.7. EACH completed step SHALL persist its slice of the report, and the status endpoint SHALL return the job state plus the report so far, so the UI shows stage-by-stage activity rather than a blank wait.
 
 ### 3. Security and abuse limits
 
@@ -59,7 +66,11 @@ someone's free scanning proxy.
 
 3.2. THE server SHALL rate-limit by IP, with a per-minute and a per-hour ceiling, returning 429 with a retry hint.
 
-3.3. THE server SHALL refuse to probe URLs resolving to private, loopback, link-local or metadata addresses, enforced at request time and not only at parse time, to prevent server-side request forgery through a crafted repository.
+3.3. THE server SHALL reject non-`http(s)` schemes, IP-literal hosts, and internal-looking hostnames (`localhost`, `*.local`, `*.internal`, bare single-label hosts) before probing a URL found in a stranger's repository.
+
+3.3a. THE server SHALL follow redirects in its own code with `redirect: 'manual'`, re-running every check in 3.3 against each `Location` before the next hop, and SHALL NOT delegate redirect following to `fetch`.
+
+3.3b. THE residual risks that the runtime makes unmitigable — a hostname resolving to a private address, and origins that trust Cloudflare IP ranges — SHALL be documented in the README rather than implied to be handled. The platform rationale is in [`design.md`](./design.md#ssrf-defence-on-workers).
 
 3.4. THE server SHALL cap total bytes fetched per scan.
 

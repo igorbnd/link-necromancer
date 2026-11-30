@@ -9,7 +9,7 @@ pnpm workspace. Five packages, one engine.
 ```
 packages/core     the pipeline: exhume → probe → autopsy → resurrect → verify → adjudicate → deliver
 apps/cli          necro scan / necro fix, and the GitHub PR writer
-apps/web          the public graveyard dashboard (Next.js on Vercel)
+apps/web          the public graveyard dashboard (Cloudflare Workers + Workflows)
 apps/action       the GitHub Action
 apps/mcp          the MCP server (stretch)
 fixtures/         haunted-repo/ (seeded demo repo + expected.json) and cache/ (recorded providers)
