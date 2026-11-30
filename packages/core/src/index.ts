@@ -130,3 +130,10 @@ export type {
   NormalizeResult,
   UnparseableUrl,
 } from './url/normalize.js';
+export { exhume } from './exhume/index.js';
+export type { ExhumeDeps, ExhumeOptions, ExhumeResult, SkippedLink } from './exhume/index.js';
+export { filterUrl } from './exhume/filter.js';
+export type { FilterResult, SkipReason } from './exhume/filter.js';
+export { parseBlamePorcelain } from './exhume/blame.js';
+export type { LineBlame } from './exhume/blame.js';
+export type { FileSystem, Git } from './providers/types.js';

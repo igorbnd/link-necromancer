@@ -51,22 +51,22 @@ validates so each stage has a target to hit.
 - [x] 5.2 Write `fixtures/haunted-repo/expected.json` with the expected `(verdict, cause)` per link
 - [x] 5.3 Record provider fixtures for every URL in the repo into `fixtures/cache/`
 
-- [ ] 6. Exhume
-- [ ] 6.1 Implement `exhume/discover.ts`: extension-based walk, gitignore, include and exclude globs
+- [x] 6. Exhume
+- [x] 6.1 Implement `exhume/discover.ts`: extension-based walk, gitignore, include and exclude globs
   - _Requirements: 1.1, 1.2_
-- [ ] 6.2 Implement the UTF-16-offset-to-byte-offset index, with tests for CRLF, BOM and multi-byte characters
+- [x] 6.2 Implement the UTF-16-offset-to-byte-offset index, with tests for CRLF, BOM and multi-byte characters
   - _Requirements: 1.3_
-- [ ] 6.3 Implement `exhume/markdown.ts` on remark + remark-gfm + remark-mdx; precise destination spans for inline, reference, autolink and bare URLs
+- [x] 6.3 Implement `exhume/markdown.ts` on remark + remark-gfm + remark-mdx; precise destination spans for inline, reference, autolink and bare URLs
   - _Requirements: 1.3, 1.4_
-- [ ] 6.4 **Property test: no link inside a fenced or inline code block** is reported as a doc link
+- [x] 6.4 **Property test: no link inside a fenced or inline code block** is reported as a doc link
   - _Requirements: 1.5_
-- [ ] 6.7 Implement `exhume/filter.ts`: scheme, local-host, private-IP, template-marker and relative-link exclusions
+- [x] 6.7 Implement `exhume/filter.ts`: scheme, local-host, private-IP, template-marker and relative-link exclusions
   - _Requirements: 1.7, 1.8_
-- [ ] 6.8 Per-file error isolation
+- [x] 6.8 Per-file error isolation
   - _Requirements: 1.9_
-- [ ] 6.9 Implement `exhume/blame.ts`: one `git blame --porcelain` pass per file, line-indexed; shallow-clone warning; `changedOnly` via `git diff --name-only`
+- [x] 6.9 Implement `exhume/blame.ts`: one `git blame --porcelain` pass per file, line-indexed; shallow-clone warning; `changedOnly` via `git diff --name-only`
   - _Requirements: 3.1, 3.2, 3.4, 3.5_
-- [ ] 6.10 Verify extraction against the haunted repo: correct count, correct spans, code-block and code-comment cases behaving per config
+- [x] 6.10 Verify extraction against the haunted repo: correct count, correct spans, code-block and code-comment cases behaving per config
 
 - [ ] 7. Probe
 - [ ] 7.1 Implement `probe/client.ts` on `fetch` so it runs on both Node and Workers: GET, `redirect: 'manual'` with the chain followed in our own code, body cap via the stream reader, main-content parse

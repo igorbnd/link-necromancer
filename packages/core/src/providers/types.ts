@@ -94,3 +94,25 @@ export interface Llm {
   verify(input: VerifyInput): Promise<VerifyOutput>;
   listModels(): Promise<string[]>;
 }
+
+/**
+ * Host adapters. Unlike the four providers above these are not cached: a file listing and a
+ * blame pass describe the working tree being scanned, not an external service.
+ *
+ * Core never imports `node:fs`. The Node adapters live in `fs-node.ts` and `git-node.ts`; the
+ * dashboard supplies a FileSystem over the GitHub API. `write` is deliberately absent from the
+ * interface (see `.kiro/steering/structure.md`): the CLI's fix applier takes its own writer.
+ */
+export interface FileSystem {
+  /** Repo-relative paths with `/` separators. With `respectGitignore`, ignored files are omitted. */
+  list(options: { readonly respectGitignore: boolean }): Promise<readonly string[]>;
+  read(path: string): Promise<Uint8Array>;
+}
+
+export interface Git {
+  /** Output of `git blame --porcelain -- <file>`, or undefined when unavailable (not a repo, untracked). */
+  blamePorcelain(file: string): Promise<string | undefined>;
+  isShallow(): Promise<boolean>;
+  /** Files changed between `base` and HEAD (`git diff --name-only <base>...HEAD`), or undefined on failure. */
+  changedFiles(base: string): Promise<readonly string[] | undefined>;
+}
