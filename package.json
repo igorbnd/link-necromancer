@@ -19,7 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "./scripts/hooks/check-secrets.sh --all",
-    "check:neutrality": "./scripts/check-runtime-neutrality.sh"
+    "check:neutrality": "./scripts/check-runtime-neutrality.sh",
+    "necro": "pnpm build && node --env-file-if-exists=.env apps/cli/dist/bin.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,5 +1,7 @@
 # MCP server — requirements
 
+> **(deferred)** Out of scope for the hackathon build; roadmap only. See `planning/00-START-HERE.md` §4.
+
 > **Stretch scope.** Build this only after `core-pipeline`, `necro-cli` and `graveyard-dashboard`
 > are demo-ready. Nothing in the MVP depends on it.
 

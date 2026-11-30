@@ -79,17 +79,17 @@ exact position, so that fixes can be applied surgically and reviewed line by lin
 
 #### Acceptance criteria
 
-1.1. WHEN given a directory, the system SHALL discover files by extension: `.md`, `.markdown`, `.mdx`, `.html`, `.htm`, and — when code-comment mode is enabled — `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.go`, `.rs`, `.java`.
+1.1. WHEN given a directory, the system SHALL discover files by extension: `.md`, `.markdown`, `.mdx`, `.html`, `.htm`, and — when code-comment mode is enabled — `.ts`, `.tsx`, `.js`, `.jsx`, `.py`, `.go`, `.rs`, `.java`. (`.html`, `.htm` and code-comment extraction deferred)
 
 1.2. THE system SHALL honour `.gitignore` by default, plus user-supplied include and exclude globs.
 
 1.3. FOR each extracted link, the system SHALL record: repo-relative file path, 1-based line, 1-based column, byte-offset start and end of the URL token, the raw URL exactly as written, the normalized URL, the fragment, the link text, and the syntactic context.
 
-1.4. WHEN parsing Markdown and MDX, the system SHALL extract inline links, reference definitions, autolinks, bare URLs in text, and `href`/`src` attributes in embedded HTML.
+1.4. WHEN parsing Markdown and MDX, the system SHALL extract inline links, reference definitions, autolinks, bare URLs in text, and `href`/`src` attributes in embedded HTML. (HTML attribute extraction deferred)
 
 1.5. WHEN parsing Markdown and MDX, the system SHALL NOT report any URL inside a fenced code block, an indented code block, or inline code as a document link, unless code-comment mode is enabled AND the enclosing file is a source file.
 
-1.6. WHEN code-comment mode is enabled, the system SHALL extract URLs only from comment tokens, and SHALL NOT extract URLs from string literals.
+1.6. WHEN code-comment mode is enabled, the system SHALL extract URLs only from comment tokens, and SHALL NOT extract URLs from string literals. (deferred)
 
 1.7. THE system SHALL exclude from probing: non-HTTP schemes (`mailto:`, `tel:`, `javascript:`, `data:`, `ftp:`), `localhost` and private or loopback IP literals, and URLs containing template markers (`{`, `}`, `$`, `<`, `>`, `%s`).
 
@@ -219,7 +219,7 @@ form of quotes I can check myself.
 
 7.7. WHEN no LLM is configured, the system SHALL verify by archive similarity alone, SHALL cap the resulting score at the `aliveAt` threshold so it cannot clear the default confidence threshold, and SHALL route the candidate to the "needs a human" section as a suggestion.
 
-7.8. THE system SHALL record token usage per call so cost is visible in the report.
+7.8. THE system SHALL record token usage per call so cost is visible in the report. (deferred)
 
 ### 8. Patching
 
@@ -259,7 +259,7 @@ carrying the evidence.
 
 9.4. THE JSON report SHALL contain no API keys and no raw page bodies beyond the quoted evidence and a bounded excerpt.
 
-9.5. THE system SHALL report per-stage counts, elapsed time, cache hit rate and total token usage.
+9.5. THE system SHALL report per-stage counts, elapsed time, cache hit rate and total token usage. (deferred)
 
 ### 10. Configuration and providers
 
@@ -286,7 +286,7 @@ error when a model ID is wrong.
 
 ### 11. Observability and limits
 
-11.1. THE system SHALL emit structured progress events per stage per link, suitable for a CLI progress bar or an SSE stream.
+11.1. THE system SHALL emit structured progress events per stage per link, suitable for a CLI progress bar or an SSE stream. (deferred)
 
 11.2. THE system SHALL accept a maximum-links cap and a wall-clock budget, and WHEN either is hit SHALL finish cleanly with the links completed so far marked as such.
 
@@ -317,7 +317,7 @@ Action and the MCP server run on Node; the dashboard runs on Workers. Core must 
 
 12.7. A CI check SHALL fail the build when `packages/core` gains a Node built-in import outside the permitted adapter modules.
 
-### 13. Ward — archive new links (stretch)
+### 13. Ward — archive new links (stretch) (deferred)
 
 13.1. GIVEN a set of newly added links and archive credentials, the system SHALL submit each to Save Page Now and record the resulting snapshot URL.
 

@@ -60,10 +60,6 @@ validates so each stage has a target to hit.
   - _Requirements: 1.3, 1.4_
 - [ ] 6.4 **Property test: no link inside a fenced or inline code block** is reported as a doc link
   - _Requirements: 1.5_
-- [ ] 6.5 Implement `exhume/html.ts` on htmlparser2 with attribute indices
-  - _Requirements: 1.4_
-- [ ] 6.6 Implement `exhume/comments.ts`: state-machine tokenizer for C-like, Python and generic `#` families; harvest URLs only in comment state
-  - _Requirements: 1.6_
 - [ ] 6.7 Implement `exhume/filter.ts`: scheme, local-host, private-IP, template-marker and relative-link exclusions
   - _Requirements: 1.7, 1.8_
 - [ ] 6.8 Per-file error isolation
@@ -77,7 +73,7 @@ validates so each stage has a target to hit.
   - _Requirements: 4.1, 4.2, 12.5_
 - [ ] 7.2 Implement the error classifier mapping Node and undici codes to the six categories, with a table test
   - _Requirements: 4.3_
-- [ ] 7.3 Implement `probe/limiter.ts`: per-registrable-domain token bucket plus global semaphore
+- [ ] 7.3 Implement `probe/limiter.ts`: per-host limit plus global concurrency cap (simplified; no registrable-domain bucket)
   - _Requirements: 4.4_
 - [ ] 7.4 Implement `probe/retry.ts`: exponential backoff with jitter, `Retry-After` support, 3 attempts
   - _Requirements: 4.5_
@@ -100,7 +96,7 @@ validates so each stage has a target to hit.
   - _Requirements: 5.3_
 - [ ] 9.3 Implement the tier escalation and decision table in `autopsy/index.ts`, recording `decidedBy`, `signals` and `similarity`
   - _Requirements: 5.1, 5.4, 5.7, 5.8_
-- [ ] 9.4 Exhaustive decision-table test over signal combinations and similarity bands
+- [ ] 9.4 Table test over the decision table's rows (simplified; not every signal and band combination)
   - _Requirements: 5.8_
 - [ ] 9.5 Implement the degraded path: no LLM and inconclusive → `CONTENT_DRIFT` with `needsHuman`
   - _Requirements: 5.6, 10.5_
@@ -114,9 +110,6 @@ validates so each stage has a target to hit.
   - _Requirements: 7.1, 7.6_
 - [ ] 10.4 Implement `classify()` with the small model and the five-label output
   - _Requirements: 5.5_
-- [ ] 10.5 Record per-call token usage
-  - _Requirements: 7.8, 9.5_
-
 - [ ] 11. Resurrect
 - [ ] 11.1 Implement `providers/search-tavily.ts`: search with domain restriction and extract, both cached
   - _Requirements: 6.2, 6.4_
@@ -152,33 +145,42 @@ validates so each stage has a target to hit.
   - _Requirements: 8.1, 8.2, 8.3_
 - [ ] 14.2 **Property tests:** only URL bytes change; inverting restores the file byte for byte; applying twice equals applying once
   - _Requirements: 8.4, 8.5, 8.6_
-- [ ] 14.3 Implement `deliver/diff.ts`: unified diff from in-memory buffers, no working-tree writes
-  - _Requirements: 8.7, 11.3_
 - [ ] 14.4 Implement the schema-versioned JSON report, with secrets and raw bodies excluded
   - _Requirements: 9.1, 9.4_
 - [ ] 14.5 Implement the Markdown report: summary table, section per verdict, evidence block per fix with both quotes and the archive timestamp, separate "needs a human" section
   - _Requirements: 9.2, 9.3_
-- [ ] 14.6 Add per-stage counts, elapsed time, cache hit rate and token totals to both reports
-  - _Requirements: 9.5_
-
 - [ ] 15. Orchestration
 - [ ] 15.1 Implement `scan()`: stage sequencing, bounded per-link concurrency, provider injection
   - _Requirements: all_
-- [ ] 15.2 Emit structured progress events per stage per link
-  - _Requirements: 11.1_
 - [ ] 15.3 Enforce the max-links cap and wall-clock budget with a clean partial finish
   - _Requirements: 11.2_
 
 - [ ] 16. Calibration and acceptance
 - [ ] 16.1 Calibrate similarity weights, `aliveAt`, `driftedBelow` and the confidence threshold against the haunted repo until no planted `DRIFTED` case is auto-fixed
   - _Requirements: open calibration items_
-- [ ] 16.2 Refresh the parking-provider fingerprint list against live examples
 - [ ] 16.3 **Acceptance test:** full pipeline in replay mode over the haunted repo matches `expected.json` for every planted case
   - _Requirements: success criteria_
-- [ ] 16.4 **Degraded-mode acceptance test:** full run with no API keys completes, states degraded mode in the report, and emits no auto-fix
 
-- [ ] 17. Ward (stretch)
-- [ ] 17.1 Implement `Archive.save()` against Save Page Now with the documented rate ceiling and no retry on quota rejection
+## Deferred (after the hackathon)
+
+Moved out of the checklist by the recovery runbook (`planning/00-START-HERE.md` §4) so "Run all tasks" skips them. Text kept as plain bullets.
+
+- 6.5 Implement `exhume/html.ts` on htmlparser2 with attribute indices
+  - _Requirements: 1.4_
+- 6.6 Implement `exhume/comments.ts`: state-machine tokenizer for C-like, Python and generic `#` families; harvest URLs only in comment state
+  - _Requirements: 1.6_
+- 10.5 Record per-call token usage
+  - _Requirements: 7.8, 9.5_
+- 14.3 Implement `deliver/diff.ts`: unified diff from in-memory buffers, no working-tree writes
+  - _Requirements: 8.7, 11.3_
+- 14.6 Add per-stage counts, elapsed time, cache hit rate and token totals to both reports
+  - _Requirements: 9.5_
+- 15.2 Emit structured progress events per stage per link
+  - _Requirements: 11.1_
+- 16.2 Refresh the parking-provider fingerprint list against live examples
+- 16.4 **Degraded-mode acceptance test:** full run with no API keys completes, states degraded mode in the report, and emits no auto-fix
+- 17. Ward (stretch)
+- 17.1 Implement `Archive.save()` against Save Page Now with the documented rate ceiling and no retry on quota rejection
   - _Requirements: 12.1, 12.3_
-- [ ] 17.2 Skip cleanly with a note when archive credentials are absent
+- 17.2 Skip cleanly with a note when archive credentials are absent
   - _Requirements: 12.2_

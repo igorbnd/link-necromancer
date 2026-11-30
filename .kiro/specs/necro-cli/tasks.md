@@ -64,19 +64,23 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
 - [ ] 4.11 Mocked-Octokit tests asserting the exact call sequence, one commit, one PR, and zero mutating calls on an unchanged rerun
   - _Requirements: 4.4, 4.7, success criteria_
 
-- [ ] 5. Utility commands
-- [ ] 5.1 Implement `necro explain <link-id|url>` reading the last JSON report and printing the full evidence record
-  - _Requirements: 1.6_
-- [ ] 5.2 Implement `necro doctor`: check config validity, credential presence, model IDs against `/v1/models`, git repository and shallow state, with no scan
-  - _Requirements: 1.6_
-
 - [ ] 6. Packaging and acceptance
-- [ ] 6.1 Confirm `npx necro` works with no global install; bundle with the correct `bin` field and shebang
-  - _Requirements: 6.4_
 - [ ] 6.2 Verify no credential appears in any output path including `--verbose` and error traces
   - _Requirements: 6.3_
-- [ ] 6.3 Golden-file tests for the terminal summary and the PR body
 - [ ] 6.4 **Acceptance:** `necro scan fixtures/haunted-repo` prints every planted verdict including both zombies and exits 0
   - _Requirements: success criteria_
 - [ ] 6.5 **Acceptance:** `necro fix --pr` against a scratch repo opens one PR with an evidence quote pair for every applied fix
   - _Requirements: success criteria_
+
+## Deferred (after the hackathon)
+
+Moved out of the checklist by the recovery runbook (`planning/00-START-HERE.md` §4) so "Run all tasks" skips them. Text kept as plain bullets.
+
+- 5. Utility commands
+- 5.1 Implement `necro explain <link-id|url>` reading the last JSON report and printing the full evidence record
+  - _Requirements: 1.6_
+- 5.2 Implement `necro doctor`: check config validity, credential presence, model IDs against `/v1/models`, git repository and shallow state, with no scan
+  - _Requirements: 1.6_
+- 6.1 Confirm `npx necro` works with no global install; bundle with the correct `bin` field and shebang
+  - _Requirements: 6.4_
+- 6.3 Golden-file tests for the terminal summary and the PR body

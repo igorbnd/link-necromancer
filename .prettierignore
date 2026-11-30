@@ -16,3 +16,4 @@ fixtures/haunted-repo/**
 
 # Recorded provider responses. Byte-for-byte as captured.
 fixtures/cache/**
+planning/

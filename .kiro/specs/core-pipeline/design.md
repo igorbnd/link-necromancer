@@ -506,3 +506,11 @@ These need real data and are deliberately left as config, not constants:
 - The parking-provider fingerprint list, which decays and needs a refresh pass before the demo.
 - The default confidence threshold of 0.85, to be tuned against the planted cases so that no planted
   `DRIFTED` case is auto-fixed.
+
+## Deviations
+
+Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
+
+- **HTML and code-comment extraction (tasks 6.5, 6.6) deferred.** Why: the demo is Markdown docs; four days left. Impact: the planted HTML and code-comment cases are dropped from `fixtures/haunted-repo/expected.json`; requirements 1.1 (html, code files), 1.4 (HTML attributes) and 1.6 are marked deferred.
+- **Deferred:** 10.5 token usage, 14.3 unified diff (unless the dashboard needs it), 14.6 report counters, 15.2 progress events, 16.2 parking-list refresh, 16.4 degraded-mode acceptance, 17 Ward. Why: not on the demo path. Impact: requirements 7.8, 9.5, 11.1 and 13 marked deferred.
+- **Simplified:** 7.3 uses a per-host limit plus global concurrency cap; 9.4 is a table test over the decision table's rows. Why: same demo behaviour, less code.

@@ -179,3 +179,10 @@ always visible. The footer names the models because a reviewer should know what 
   visible in review.
 - **End-to-end** against `fixtures/haunted-repo`: `scan` output matches a golden snapshot, `fix
   --dry-run` diff touches only URL bytes, `fix` followed by `fix` is a no-op.
+
+## Deviations
+
+Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
+
+- **Deferred:** task 5 (`explain`, `doctor`), 6.1 (npx packaging, no npm publish), 6.3 (golden files). Why: demo runs from the repo with `pnpm necro`.
+- **Task 4 (PR writer) kept, but first on the cut list.** If cut, `necro fix` prints a ready-to-paste PR body with the evidence table instead.

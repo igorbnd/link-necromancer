@@ -329,3 +329,11 @@ core and CLI renderers.
   snapshot.
 - **End-to-end** against the seeded haunted repo through a replay-mode cache, asserting every
   planted verdict renders with the expected variant and that resurrected cards show two quotes.
+
+## Deviations
+
+Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
+
+- **Lean live scan.** Deferred: 2.3 and 2.4 (GraphQL blame; link-added date falls back to the scan date), 4.3 (completed-scan cache), 7.5 (axe and walkthrough tests), 8.2 (permalink), 9.2 (pre-warm, replaced by replay mode). Why: free-plan caps and the 4-day schedule.
+- **Added task 5.6:** a "Try the haunted demo" button that loads the recorded report with no API calls. Why: the hosted demo must work when live APIs fail or caps are hit.
+- **Export:** 8.1 only needs patch/report download. Sharing, extra formats and paid-plan configuration are out.

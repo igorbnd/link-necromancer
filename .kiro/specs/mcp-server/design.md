@@ -125,3 +125,9 @@ either retry a permanent failure forever or give up on a transient one.
   returns an explicit ungrounded result, not a low score.
 - **Agent smoke test**: Kiro configured against the server, asked to fix the links in a haunted
   fixture document, completes the task using `check_links` then `propose_edits`.
+
+## Deviations
+
+Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
+
+- **All tasks deferred.** Exception: if everything else is done by Thu 3 Dec 12:00 pm PT, build only the `check_links` tool and use it once on this repo's README.

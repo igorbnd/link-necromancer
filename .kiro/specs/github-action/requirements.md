@@ -1,5 +1,7 @@
 # GitHub Action — requirements
 
+> **(deferred)** Out of scope for the hackathon build; roadmap only. See `planning/00-START-HERE.md` §4.
+
 ## Introduction
 
 `apps/action` packages the CLI as a GitHub Action so a repository can check its links on a schedule

@@ -191,3 +191,9 @@ warning (requirement 3.4) catches it at runtime when a user misses it.
 - **Bundle freshness check** in CI comparing a fresh build of `dist/` against the committed one.
 - **Live workflow test** in a scratch repository: a PR adding a known dead link gets the expected
   comment and annotation; a scheduled run on the haunted repo opens one fix PR.
+
+## Deviations
+
+Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
+
+- **All tasks deferred.** Why: roadmap item; four days left. Mentioned in the README and submission as roadmap.
