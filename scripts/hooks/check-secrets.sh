@@ -40,10 +40,12 @@ RULES=(
   'jwt|eyJ[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\.'
 )
 
+# bash 3.2 (macOS) has no `mapfile`, so read the list with a portable loop.
+files=()
 if [ "$MODE" = "--all" ]; then
-  mapfile -t files < <(git ls-files 2>/dev/null)
+  while IFS= read -r p; do files+=("$p"); done < <(git ls-files 2>/dev/null)
 else
-  mapfile -t files < <(
+  while IFS= read -r p; do files+=("$p"); done < <(
     {
       git diff --name-only --diff-filter=ACMR 2>/dev/null
       git diff --cached --name-only --diff-filter=ACMR 2>/dev/null
@@ -51,9 +53,8 @@ else
     } | sort -u
   )
 fi
-
 findings=()
-for f in "${files[@]}"; do
+for f in ${files[@]+"${files[@]}"}; do
   [ -f "$f" ] || continue
   case "$f" in
     .git/*|*/node_modules/*|node_modules/*) continue ;;
