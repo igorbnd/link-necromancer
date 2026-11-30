@@ -31,3 +31,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **PBT finding (generator, not code):** the first run of the code-block property failed with a counterexample where `    https://code.example/x` followed `- item`. CommonMark treats an indented line after a list item as a list continuation paragraph, so the link is legitimately a doc link. Fix: the generator separates blocks with an HTML comment that closes any open list. The extractor was right.
 - **Decision:** `Git` interface returns porcelain text; parsing lives in core so it is testable without git.
 - **Surprising:** the WHATWG URL parser rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, so the private-IP filter needed a hex form. A table test row caught it.
+## 2026-11-30: core-pipeline task 7 (probe)
+- **Features:** spec tasks, testing steering (no network in tests).
+- Built the fetch-based probe client (manual redirects, chain, body cap with stream cancel, timeout), error classifier (code chain, then message fallback for Workers), retry with backoff and Retry-After, per-host and global limiter, `extractMain` on htmlparser2, and a cache wrapper with the 24 h TTL. 99 new tests, all on a scripted fake `fetch`; fake timers for the limiter.
+- **Decision:** the client blocks private and local targets on every redirect hop. Not in the spec text; cheap, and the dashboard will fetch user-supplied repos. Recorded in Deviations.
+- **Decision:** `Retry-After` travels beside the result (`Attempt`), not inside `ProbeResult`, so the cached payload stays the documented shape.
+- **Test bug caught:** limiter starvation test compared absolute fake-clock time to a constant; fixed by anchoring to `t0`.

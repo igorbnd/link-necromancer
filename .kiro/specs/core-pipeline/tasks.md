@@ -68,18 +68,18 @@ validates so each stage has a target to hit.
   - _Requirements: 3.1, 3.2, 3.4, 3.5_
 - [x] 6.10 Verify extraction against the haunted repo: correct count, correct spans, code-block and code-comment cases behaving per config
 
-- [ ] 7. Probe
-- [ ] 7.1 Implement `probe/client.ts` on `fetch` so it runs on both Node and Workers: GET, `redirect: 'manual'` with the chain followed in our own code, body cap via the stream reader, main-content parse
+- [x] 7. Probe
+- [x] 7.1 Implement `probe/client.ts` on `fetch` so it runs on both Node and Workers: GET, `redirect: 'manual'` with the chain followed in our own code, body cap via the stream reader, main-content parse
   - _Requirements: 4.1, 4.2, 12.5_
-- [ ] 7.2 Implement the error classifier mapping Node and undici codes to the six categories, with a table test
+- [x] 7.2 Implement the error classifier mapping Node and undici codes to the six categories, with a table test
   - _Requirements: 4.3_
-- [ ] 7.3 Implement `probe/limiter.ts`: per-host limit plus global concurrency cap (simplified; no registrable-domain bucket)
+- [x] 7.3 Implement `probe/limiter.ts`: per-host limit plus global concurrency cap (simplified; no registrable-domain bucket)
   - _Requirements: 4.4_
-- [ ] 7.4 Implement `probe/retry.ts`: exponential backoff with jitter, `Retry-After` support, 3 attempts
+- [x] 7.4 Implement `probe/retry.ts`: exponential backoff with jitter, `Retry-After` support, 3 attempts
   - _Requirements: 4.5_
-- [ ] 7.5 Set the descriptive User-Agent; wrap the client in the cache with a 24 h TTL
+- [x] 7.5 Set the descriptive User-Agent; wrap the client in the cache with a 24 h TTL
   - _Requirements: 4.6, 4.7_
-- [ ] 7.6 Implement `text/extract-main.ts`: title, h1–h3, boilerplate-stripped main text capped at 20k chars
+- [x] 7.6 Implement `text/extract-main.ts`: title, h1–h3, boilerplate-stripped main text capped at 20k chars
 
 - [ ] 8. Wayback archive provider
 - [ ] 8.1 Implement `providers/archive-wayback.ts`: CDX query filtered to status 200 and HTML, nearest-timestamp selection relative to the link's added date, availability-API fallback

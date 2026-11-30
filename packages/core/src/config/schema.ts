@@ -67,6 +67,15 @@ export const ProbeConfig = z.object({
   globalConcurrency: z.int().min(1).default(16),
   /** Retries on 429, 5xx and network failure. Never on other 4xx. */
   retries: z.int().min(0).max(10).default(3),
+  /** First retry delay. Doubles each attempt, then jitter picks within [d/2, d]. */
+  retryBaseDelayMs: z.int().min(0).default(500),
+  /** Upper bound for any single wait, including a server's `Retry-After`. */
+  retryMaxDelayMs: z
+    .int()
+    .min(0)
+    .default(30 * SECOND),
+  /** Main text kept per page after boilerplate stripping (requirement: capped at 20k chars). */
+  maxMainTextChars: z.int().min(100).default(20_000),
   cacheTtlMs: z
     .int()
     .min(0)
