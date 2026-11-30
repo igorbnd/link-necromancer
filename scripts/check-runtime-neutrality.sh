@@ -42,6 +42,45 @@ while IFS= read -r file; do
   )
 done < <(find "$SRC" -name '*.ts' -not -name '*.test.ts' | sort)
 
+# Stronger check than the grep above, when a build is present: walk the actual import graph
+# from the package entry point and fail if any node: import is reachable. The grep catches a
+# direct import; this catches one pulled in transitively through an innocent-looking module,
+# which is how node:fs really ends up in a Workers bundle.
+if [ -f "packages/core/dist/index.js" ] && command -v python3 >/dev/null 2>&1; then
+  if ! reach=$(python3 - "packages/core/dist" <<'PY'
+import os, re, sys
+root = sys.argv[1]
+seen, stack, bad = set(), ['index.js'], []
+while stack:
+    f = stack.pop()
+    if f in seen:
+        continue
+    seen.add(f)
+    p = os.path.join(root, f)
+    if not os.path.exists(p):
+        continue
+    src = open(p).read()
+    for m in re.findall(r"from '([^']+)'", src) + re.findall(r"import '([^']+)'", src):
+        if m.startswith('node:'):
+            bad.append(f"  {f} -> {m}")
+        elif m.startswith('.'):
+            stack.append(os.path.normpath(os.path.join(os.path.dirname(f), m)))
+if bad:
+    print("\n".join(sorted(set(bad))))
+    sys.exit(1)
+PY
+  ); then
+    {
+      echo "A Node built-in is reachable from the packages/core entry point:"
+      echo "$reach"
+      echo
+      echo "The entry point must not re-export a host-specific adapter. Let the host import"
+      echo "providers/cache-store-node.ts (or -workers.ts) directly instead."
+    } >&2
+    exit 1
+  fi
+fi
+
 if [ "${#findings[@]}" -ne 0 ]; then
   {
     echo "packages/core must stay runtime-neutral (core requirement 12). Found:"

@@ -26,14 +26,14 @@ validates so each stage has a target to hit.
 - [x] 2.3 Write the credential redactor and wire it into a shared logger
   - _Requirements: 11.4_
 
-- [ ] 3. Content-addressed provider cache
-- [ ] 3.1 Implement `providers/cache.ts` as a decorator: key = hash(provider, method, canonical args, date bucket), hashed with Web Crypto `crypto.subtle`
+- [x] 3. Content-addressed provider cache
+- [x] 3.1 Implement `providers/cache.ts` as a decorator: key = hash(provider, method, canonical args, date bucket), hashed with Web Crypto `crypto.subtle`
   - Define a `CacheStore` interface (get, set, has) so the cache logic holds no storage calls
   - Ship three backends: in-memory, on-disk under `.necro-cache/` (Node adapter), and KV (Workers adapter)
   - _Requirements: 10.7, 12.2, 12.6_
-- [ ] 3.2 Add `live`, `prefer-cache` and `replay` modes, where `replay` throws on a miss
+- [x] 3.2 Add `live`, `prefer-cache` and `replay` modes, where `replay` throws on a miss
   - _Requirements: 10.8_
-- [ ] 3.3 Unit tests for key stability across argument ordering and for replay-miss failure
+- [x] 3.3 Unit tests for key stability across argument ordering and for replay-miss failure
 
 - [ ] 4. URL normalization and anchors
 - [ ] 4.1 Implement `url/normalize.ts` per requirement 2.1–2.3, splitting fragment from document URL
