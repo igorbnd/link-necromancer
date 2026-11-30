@@ -140,14 +140,14 @@ validates so each stage has a target to hit.
 - [x] 13.2 **Property test: totality and `ALIVE` never produces a change.** Every `(Condition, Verification)` pair yields exactly one verdict and one action; `ALIVE` implies no edit
   - _Requirements: 8.8_
 
-- [ ] 14. Deliver
-- [ ] 14.1 Implement `deliver/edits.ts`: edit construction from `LinkResult`, descending-order splice, `expected`-bytes staleness guard, overlap rejection
+- [x] 14. Deliver
+- [x] 14.1 Implement `deliver/edits.ts`: edit construction from `LinkResult`, descending-order splice, `expected`-bytes staleness guard, overlap rejection
   - _Requirements: 8.1, 8.2, 8.3_
-- [ ] 14.2 **Property tests:** only URL bytes change; inverting restores the file byte for byte; applying twice equals applying once
+- [x] 14.2 **Property tests:** only URL bytes change; inverting restores the file byte for byte; applying twice equals applying once
   - _Requirements: 8.4, 8.5, 8.6_
-- [ ] 14.4 Implement the schema-versioned JSON report, with secrets and raw bodies excluded
+- [x] 14.4 Implement the schema-versioned JSON report, with secrets and raw bodies excluded
   - _Requirements: 9.1, 9.4_
-- [ ] 14.5 Implement the Markdown report: summary table, section per verdict, evidence block per fix with both quotes and the archive timestamp, separate "needs a human" section
+- [x] 14.5 Implement the Markdown report: summary table, section per verdict, evidence block per fix with both quotes and the archive timestamp, separate "needs a human" section
   - _Requirements: 9.2, 9.3_
 - [ ] 15. Orchestration
 - [ ] 15.1 Implement `scan()`: stage sequencing, bounded per-link concurrency, provider injection

@@ -224,6 +224,8 @@ export interface RunReport {
   readonly results: readonly LinkResult[];
   readonly counts: Readonly<Record<Verdict, number>>;
   readonly fileErrors: readonly FileError[];
+  /** Run-level notices, e.g. a shallow clone truncating link dates. */
+  readonly warnings?: readonly string[];
   readonly degraded: DegradedMode;
   readonly truncated?: Truncation;
   readonly stats: RunStats;
