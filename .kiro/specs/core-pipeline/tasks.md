@@ -101,43 +101,43 @@ validates so each stage has a target to hit.
 - [x] 9.5 Implement the degraded path: no LLM and inconclusive → `CONTENT_DRIFT` with `needsHuman`
   - _Requirements: 5.6, 10.5_
 
-- [ ] 10. LLM provider
-- [ ] 10.1 Implement `providers/llm-openai.ts` against the OpenAI SDK with base URL `https://api.tokenfactory.nebius.com/v1/`
+- [x] 10. LLM provider
+- [x] 10.1 Implement `providers/llm-openai.ts` against the OpenAI SDK with base URL `https://api.tokenfactory.nebius.com/v1/`
   - _Requirements: 10.3_
-- [ ] 10.2 Validate both model IDs against `GET /v1/models` on first use; on mismatch fail with the available IDs listed
+- [x] 10.2 Validate both model IDs against `GET /v1/models` on first use; on mismatch fail with the available IDs listed
   - _Requirements: 10.4_
-- [ ] 10.3 Implement structured output with `json_schema`, falling back to `json_object` plus Zod and one repair retry
+- [x] 10.3 Implement structured output with `json_schema`, falling back to `json_object` plus Zod and one repair retry
   - _Requirements: 7.1, 7.6_
-- [ ] 10.4 Implement `classify()` with the small model and the five-label output
+- [x] 10.4 Implement `classify()` with the small model and the five-label output
   - _Requirements: 5.5_
-- [ ] 11. Resurrect
-- [ ] 11.1 Implement `providers/search-tavily.ts`: search with domain restriction and extract, both cached
+- [x] 11. Resurrect
+- [x] 11.1 Implement `providers/search-tavily.ts`: search with domain restriction and extract, both cached
   - _Requirements: 6.2, 6.4_
-- [ ] 11.2 Implement `resurrect/query.ts`: query from archived title and headings, falling back to link text and enclosing heading
+- [x] 11.2 Implement `resurrect/query.ts`: query from archived title and headings, falling back to link text and enclosing heading
   - _Requirements: 6.2, 6.6_
-- [ ] 11.3 Implement `resurrect/candidates.ts`: three sources, host-restricted then unrestricted search, dedupe, exclude original, cap at 5
+- [x] 11.3 Implement `resurrect/candidates.ts`: three sources, host-restricted then unrestricted search, dedupe, exclude original, cap at 5
   - _Requirements: 6.1, 6.3_
-- [ ] 11.4 Implement the degraded path when no search key is present
+- [x] 11.4 Implement the degraded path when no search key is present
   - _Requirements: 6.5, 10.6_
 
-- [ ] 12. Verify
-- [ ] 12.1 Write the adversarial verifier prompt and its JSON schema
+- [x] 12. Verify
+- [x] 12.1 Write the adversarial verifier prompt and its JSON schema
   - _Requirements: 7.1_
-- [ ] 12.2 Implement `verify/ground.ts`: normalized quote lookup in both source texts
+- [x] 12.2 Implement `verify/ground.ts`: normalized quote lookup in both source texts
   - _Requirements: 7.2_
-- [ ] 12.3 Implement candidate scoring and selection with the threshold and rejection reasons
+- [x] 12.3 Implement candidate scoring and selection with the threshold and rejection reasons
   - _Requirements: 7.3, 7.4_
-- [ ] 12.4 Implement anchor repair: exact slug, then case-insensitive, then validated model suggestion, else drop and flag as lost
+- [x] 12.4 Implement anchor repair: exact slug, then case-insensitive, then validated model suggestion, else drop and flag as lost
   - _Requirements: 7.5_
-- [ ] 12.5 Implement the no-LLM path: similarity-only score capped below the confidence threshold, routed to "needs a human"
+- [x] 12.5 Implement the no-LLM path: similarity-only score capped below the confidence threshold, routed to "needs a human"
   - _Requirements: 7.7_
-- [ ] 12.6 **Negative evidence test:** a fabricated quote produces no fix and `rejected: 'ungrounded-quote'`
+- [x] 12.6 **Negative evidence test:** a fabricated quote produces no fix and `rejected: 'ungrounded-quote'`
   - _Requirements: 7.2, 7.3, success criteria_
 
-- [ ] 13. Adjudicate
-- [ ] 13.1 Implement the pure precedence function, including the `archiveFallback` switch
+- [x] 13. Adjudicate
+- [x] 13.1 Implement the pure precedence function, including the `archiveFallback` switch
   - _Requirements: verdict precedence_
-- [ ] 13.2 **Property test: totality and `ALIVE` never produces a change.** Every `(Condition, Verification)` pair yields exactly one verdict and one action; `ALIVE` implies no edit
+- [x] 13.2 **Property test: totality and `ALIVE` never produces a change.** Every `(Condition, Verification)` pair yields exactly one verdict and one action; `ALIVE` implies no edit
   - _Requirements: 8.8_
 
 - [ ] 14. Deliver

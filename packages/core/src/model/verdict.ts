@@ -88,6 +88,18 @@ export function isBroken(cause: Cause): boolean {
   return cause !== 'OK';
 }
 
+/**
+ * True when an archive snapshot is an acceptable replacement for the link (precedence rule 2).
+ *
+ * `CONTENT_DRIFT` is excluded: the page still loads and says something else, so swapping in an
+ * old snapshot would rewrite a link that works. Drift is flagged for a human instead, which is
+ * what makes the `DRIFTED` verdict reachable at all, since a drift verdict always has a snapshot
+ * behind it (the similarity comparison needs one).
+ */
+export function canFallBackToArchive(cause: Cause): boolean {
+  return cause !== 'OK' && cause !== 'CONTENT_DRIFT';
+}
+
 export function isCause(value: unknown): value is Cause {
   return typeof value === 'string' && (CAUSES as readonly string[]).includes(value);
 }

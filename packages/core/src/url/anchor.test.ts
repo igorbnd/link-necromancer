@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { headingSlugs, pageAnchors, slugify } from './anchor.js';
+import { headingSlugs, pageAnchors, repairAnchor, slugify } from './anchor.js';
 
 describe('slugify', () => {
   it('lowercases, drops punctuation and hyphenates spaces', () => {
@@ -45,5 +45,33 @@ describe('pageAnchors', () => {
 
   it('handles a missing page', () => {
     expect(pageAnchors(undefined)).toEqual([]);
+  });
+});
+
+describe('repairAnchor', () => {
+  const page = { headings: ['Configuration reference', 'Site options', 'Deprecated options', 'Site options'] };
+  it('keeps an exact match unchanged', () => {
+    expect(repairAnchor('site-options', page)).toEqual({ original: 'site-options', lost: false });
+    expect(repairAnchor('site-options-1', page)).toEqual({ original: 'site-options-1', lost: false });
+  });
+  it('matches case-insensitively and repairs to the real slug', () => {
+    expect(repairAnchor('Site-Options', page)).toEqual({ original: 'Site-Options', repaired: 'site-options', lost: false });
+  });
+  it('accepts a model suggestion that is a heading or a slug of the page', () => {
+    expect(repairAnchor('legacy-options', page, 'Deprecated options')).toEqual({ original: 'legacy-options', repaired: 'deprecated-options', lost: false });
+    expect(repairAnchor('legacy-options', page, '#deprecated-options')).toMatchObject({ repaired: 'deprecated-options' });
+  });
+  it('never trusts a suggestion the page does not contain', () => {
+    expect(repairAnchor('legacy-options', page, 'Totally invented heading')).toEqual({ original: 'legacy-options', lost: true });
+  });
+  it('prefers the exact match over a suggestion', () => {
+    expect(repairAnchor('site-options', page, 'Deprecated options')).toEqual({ original: 'site-options', lost: false });
+  });
+  it('loses the fragment on a page with no headings or no page', () => {
+    expect(repairAnchor('x', { headings: [] })).toEqual({ original: 'x', lost: true });
+    expect(repairAnchor('x', undefined, 'x')).toEqual({ original: 'x', lost: true });
+  });
+  it('ignores a blank suggestion', () => {
+    expect(repairAnchor('x', page, '   ')).toEqual({ original: 'x', lost: true });
   });
 });
