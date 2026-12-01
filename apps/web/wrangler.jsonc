@@ -1,0 +1,39 @@
+{
+  // One Worker serves the SPA (Static Assets), the API (Hono) and the scan Workflow.
+  // `wrangler dev` runs all of it locally with no account. Only deploying needs one.
+  "name": "link-necromancer",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-01-15",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "assets": {
+    "directory": "dist-client",
+    "not_found_handling": "single-page-application",
+    // Only /api/* reaches the Worker first; everything else is served as a static file.
+    "run_worker_first": ["/api/*"]
+  },
+
+  "kv_namespaces": [
+    // Job state, reports, stored file snapshots, the shared provider cache and rate limits.
+    // Create with `wrangler kv namespace create SCAN_KV` and paste the id here.
+    { "binding": "SCAN_KV", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+  ],
+
+  "workflows": [
+    { "name": "link-necromancer-scan", "binding": "SCAN_WORKFLOW", "class_name": "ScanWorkflow" }
+  ],
+
+  // Non-secret configuration. Secrets are never listed here:
+  //   wrangler secret put GITHUB_TOKEN | NEBIUS_API_KEY | TAVILY_API_KEY
+  // Locally they come from .dev.vars (git-ignored).
+  "vars": {
+    // "free" or "paid". One value drives every cap (see src/worker/scan-job.ts, CAPS).
+    "PLAN": "free",
+    // Model IDs are configuration, validated against GET /v1/models on first use.
+    "CLASSIFIER_MODEL": "",
+    "VERIFIER_MODEL": ""
+  }
+
+  // Paid plan only: uncomment and set PLAN to "paid". No-ops on the free plan.
+  // "limits": { "cpu_ms": 300000, "subrequests": 10000 }
+}

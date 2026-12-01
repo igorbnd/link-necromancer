@@ -26,3 +26,9 @@ GRAVEYARD.md
 
 .DS_Store
 *.log
+
+# Local Worker secrets.
+.dev.vars
+.wrangler/
+apps/web/dist-client/
+!.dev.vars.example

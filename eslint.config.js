@@ -8,6 +8,8 @@ export default tseslint.config(
     ignores: [
       '**/dist/**',
       '**/dist-tsc/**',
+      '**/dist-client/**',
+      '**/.wrangler/**',
       '**/.next/**',
       '**/coverage/**',
       '**/node_modules/**',

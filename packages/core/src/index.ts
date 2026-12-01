@@ -162,7 +162,7 @@ export {
   safeDestination,
 } from './deliver/edits.js';
 export type { ApplyOptions, ApplyResult, FileOutcome } from './deliver/edits.js';
-export { REPORT_SCHEMA_VERSION, serializeReport, toJsonReport } from './deliver/report-json.js';
+export { jsonLink, REPORT_SCHEMA_VERSION, serializeReport, toJsonReport } from './deliver/report-json.js';
 export type { JsonLink, JsonReport } from './deliver/report-json.js';
 export { toMarkdownReport } from './deliver/report-md.js';
 export { createWaybackArchive, ArchiveUnavailableError } from './providers/archive-wayback.js';
@@ -174,3 +174,7 @@ export {
 } from './providers/llm-openai.js';
 export { PROVIDER_NAMES } from './providers/types.js';
 export type { Archive, HttpClient, Llm, Search } from './providers/types.js';
+export { renderUnifiedDiff, unifiedDiff } from './deliver/diff.js';
+export type { FileChange } from './deliver/diff.js';
+export { similarity } from './autopsy/similarity.js';
+export type { SimilarityOptions, SimilarityBreakdown } from './autopsy/similarity.js';

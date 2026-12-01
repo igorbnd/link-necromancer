@@ -1,0 +1,118 @@
+/* Colours come from theme.ts (injected as CSS variables), so the contrast test and the page agree. */
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+a { color: var(--archived); text-underline-offset: 2px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+h1, h2, h3 { line-height: 1.25; }
+main, .site-header { max-width: 72rem; margin: 0 auto; padding: 1rem; }
+.site-header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.site-header h1 { margin: 0; font-size: 1.4rem; }
+.site-header p { margin: 0; color: var(--muted); }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: 0.5rem 1rem; z-index: 10; }
+.skip-link:focus { left: 0; }
+
+/* Every control shows where focus is. */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.button, button.chip, .link-button {
+  font: inherit; cursor: pointer; border-radius: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1rem;
+  border: 1px solid var(--border); background: var(--surface-raised); color: var(--text);
+  text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+}
+.button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.button:disabled, button.chip:disabled { opacity: 0.6; cursor: not-allowed; }
+.link-button { border: 0; background: none; color: var(--archived); text-decoration: underline; min-height: 2.75rem; padding: 0 0.5rem; }
+
+.submit form { display: grid; gap: 0.5rem; max-width: 40rem; }
+.submit label { font-weight: 600; }
+input[type='text'], select {
+  font: inherit; padding: 0.6rem 0.75rem; min-height: 2.75rem; border-radius: 0.5rem;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%;
+}
+input[type='checkbox'] { width: 1.1rem; height: 1.1rem; margin-right: 0.25rem; }
+.demo-callout { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; margin: 1rem 0; max-width: 40rem; }
+.demo-callout p { margin-top: 0; }
+.fine, .hint { color: var(--muted); font-size: 0.9rem; max-width: 40rem; }
+.error { border: 1px solid var(--danger); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 1rem 0; max-width: 40rem; }
+.error strong, .error h2 { color: var(--danger); }
+
+.notice { border: 1px solid var(--border); background: var(--surface); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 1rem 0; }
+.notice-degraded { border-left: 6px solid var(--drifted); }
+.notice-partial { border-left: 6px solid var(--archived); }
+.demo-banner { background: var(--surface-raised); border-radius: 0.5rem; padding: 0.75rem 1rem; }
+
+.summary { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0; }
+button.chip[aria-pressed='true'] { outline: 2px solid var(--text); outline-offset: 1px; background: var(--surface); }
+.chip-alive { color: var(--alive); } .chip-resurrected { color: var(--resurrected); } .chip-archived { color: var(--archived); }
+.chip-drifted { color: var(--drifted); } .chip-parked { color: var(--parked); } .chip-soft404 { color: var(--soft404); }
+.chip-unresolved { color: var(--unresolved); }
+.controls { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; margin-bottom: 0.5rem; }
+.controls fieldset { border: 1px solid var(--border); border-radius: 0.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+.controls label { display: inline-flex; align-items: center; gap: 0.25rem; }
+.controls select { width: auto; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); margin: 1rem 0; }
+.headstone {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 1.25rem 1.25rem 0.5rem 0.5rem;
+  padding: 1rem; border-top-width: 4px; min-width: 0;
+}
+.headstone header { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.headstone .icon { font-size: 2rem; line-height: 1; }
+.headstone .url { font-size: 1rem; margin: 0.5rem 0 0.25rem; overflow-wrap: anywhere; }
+.headstone .where, .headstone .reason, .headstone .anchor { color: var(--muted); margin: 0.25rem 0; overflow-wrap: anywhere; }
+.headstone .successor { margin: 0.5rem 0; overflow-wrap: anywhere; }
+.headstone-alive { border-top-color: var(--alive); } .headstone-resurrected { border-top-color: var(--resurrected); }
+.headstone-archived { border-top-color: var(--archived); border-style: double; border-width: 4px; }
+.headstone-drifted { border-top-color: var(--drifted); border-top-style: dashed; }
+.headstone-parked { border-top-color: var(--parked); } .headstone-soft404 { border-top-color: var(--soft404); border-top-style: dotted; }
+.headstone-unresolved { border-top-color: var(--unresolved); }
+
+.badges { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.badge { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; border: 1px solid var(--border); border-radius: 999px; padding: 0.15rem 0.6rem; background: var(--surface-raised); }
+.badge-verdict { color: var(--text); }
+.badge-cause { color: var(--muted); font-weight: 500; }
+.badge-human { color: var(--drifted); border-color: var(--drifted); }
+.headstone details { margin-top: 0.5rem; }
+.headstone summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; }
+.evidence figure { margin: 0.75rem 0; }
+.evidence figcaption { color: var(--muted); font-size: 0.85rem; }
+.evidence blockquote { margin: 0.25rem 0 0; padding: 0.5rem 0.75rem; border-left: 4px solid var(--resurrected); background: var(--surface-raised); overflow-wrap: anywhere; }
+.empty { text-align: center; padding: 2rem 1rem; }
+.empty .big { font-size: 3rem; margin: 0; }
+.export { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
+
+.progress ol { list-style: none; padding: 0; }
+.progress li { padding: 0.5rem 0; }
+.progress li[data-state='waiting'] { color: var(--muted); }
+
+/* The ghost rises once. With reduced motion there is no animation at all: the state just is. */
+.resurrection { display: inline-flex; align-items: center; gap: 0.5rem; }
+.ghost { display: inline-block; }
+.replay { font: inherit; font-size: 0.8rem; min-height: 2.75rem; min-width: 2.75rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface-raised); color: var(--text); cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .ghost-rise { animation: rise 1.6s ease-out 1 both; }
+  @keyframes rise {
+    0% { transform: translateY(1.2rem) scale(0.7); opacity: 0; filter: blur(4px); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 30rem) {
+  main, .site-header { padding: 0.75rem; }
+  .grid { grid-template-columns: 1fr; }
+}
