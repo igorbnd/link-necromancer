@@ -120,4 +120,10 @@ export interface Git {
   isShallow(): Promise<boolean>;
   /** Files changed between `base` and HEAD (`git diff --name-only <base>...HEAD`), or undefined on failure. */
   changedFiles(base: string): Promise<readonly string[] | undefined>;
+  /**
+   * Files with uncommitted changes (`git status --porcelain`: modified, staged, deleted, renamed
+   * and untracked), as paths relative to the working-tree root, or undefined when the directory
+   * is not a git working tree. Optional so read-only hosts need not implement it.
+   */
+  dirtyFiles?(): Promise<readonly string[] | undefined>;
 }

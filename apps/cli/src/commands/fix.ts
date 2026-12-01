@@ -7,11 +7,14 @@
  *
  * Not yet built, and refused with exit 2 rather than ignored (a silent write would break the
  * promise of `--dry-run` and `--patch`): `--dry-run` (3.3), `--patch` (3.4), `--pr` (task 4).
- * The dirty-tree guard (3.2) is not built either, so `--allow-dirty` is accepted and has no
- * effect yet.
+ * The dirty-tree guard (`fix/dirty-guard.ts`, requirement 6.1) runs after the scan and before any
+ * write: a file that is both dirty in git and about to be edited refuses the run with exit 2,
+ * unless `--allow-dirty`. Outside a git working tree there is no guard, and the run says so.
  */
 import { ConfigError } from '@necro/core';
-import type { ResolvedConfig, RunReport } from '@necro/core';
+import type { Git, ResolvedConfig, RunReport } from '@necro/core';
+import { nodeGit } from '@necro/core/node';
+import { NOT_A_REPO_NOTICE, checkDirtyTree, renderDirtyRefusal } from '../fix/dirty-guard.js';
 import { applyToTree, nodeTreeIo, selectEdits } from '../fix/apply.js';
 import type { FixResult, TreeIo } from '../fix/apply.js';
 import { FlagError, parseFixFlags } from '../flags.js';
@@ -24,6 +27,8 @@ import type { ScanCommandDeps } from './scan.js';
 export interface FixCommandDeps extends ScanCommandDeps {
   /** Injected for tests; defaults to the real file system. */
   readonly treeIo?: TreeIo;
+  /** Injected for tests; defaults to the Node git adapter over the scanned root. */
+  readonly git?: Pick<Git, 'dirtyFiles'>;
 }
 
 export function renderFixResult(result: FixResult, options: { readonly edits: number }): string {
@@ -78,6 +83,16 @@ export async function runFix(
 
   try {
     const edits = selectEdits(captured.report, captured.config.verify.confidenceThreshold);
+    const guard = await checkDirtyTree({
+      git: deps.git ?? nodeGit(captured.root),
+      editFiles: edits.map((e) => e.file),
+      allowDirty: flags.allowDirty,
+    });
+    if (guard.kind === 'blocked') {
+      deps.stderr(`${renderDirtyRefusal(guard.overlap)}\n`);
+      return { exitCode: ExitCode.ConfigError };
+    }
+    if (guard.kind === 'not-a-repo') deps.stderr(`${NOT_A_REPO_NOTICE}\n`);
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
     const toStderr = usesStdout(resolveReportTargets(flags));
     const out = toStderr ? deps.stderr : (deps.stdout ?? deps.stderr);
