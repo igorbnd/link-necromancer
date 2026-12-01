@@ -73,7 +73,7 @@
       "verdict": "RESURRECTED",
       "cause": "HTTP_ERROR",
       "repairedAnchor": "#deprecated-options",
-      "note": "The fixture sources do not name the new anchor. '#deprecated-options' is the chosen value; task 5.3 must record a successor page whose heading yields this anchor. The fix keeps the URL path and replaces only the fragment."
+      "note": "The fixture sources do not name the new anchor. '#deprecated-options' is the chosen value; task 5.3 must record a successor page whose heading yields this anchor. The successor page lives at a new path (/configuration/reference), so the fix changes the path and repairs the fragment."
     }
   ],
   "variants": [
