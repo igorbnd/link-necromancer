@@ -29,7 +29,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 3.1, 3.2, 3.6_
 
 - [ ] 3. `necro fix`
-- [~] 3.1 Implement `fix/apply.ts`: apply the core edit set to the working tree with path containment checks
+- [x] 3.1 Implement `fix/apply.ts`: apply the core edit set to the working tree with path containment checks
   - _Requirements: 1.2, 6.2_
 - [~] 3.2 Implement the dirty-tree guard intersecting `git status --porcelain` with the files to be edited, bypassed by `--allow-dirty`
   - _Requirements: 6.1_

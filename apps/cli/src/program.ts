@@ -1,8 +1,9 @@
 import { Command, CommanderError } from 'commander';
+import { runFix } from './commands/fix.js';
+import type { FixCommandDeps } from './commands/fix.js';
 import { runScan } from './commands/scan.js';
-import type { ScanCommandDeps } from './commands/scan.js';
 import { ExitCode } from './exit.js';
-import { addSharedFlags } from './flags.js';
+import { addFixFlags, addSharedFlags } from './flags.js';
 
 export interface Io {
   readonly stdout: (text: string) => void;
@@ -20,8 +21,15 @@ const defaultIo: Io = {
  */
 export type CommandOverrides = Partial<
   Pick<
-    ScanCommandDeps,
-    'env' | 'cwd' | 'buildProviders' | 'onReport' | 'writeFile' | 'stdoutIsTTY' | 'stderrIsTTY'
+    FixCommandDeps,
+    | 'env'
+    | 'cwd'
+    | 'buildProviders'
+    | 'onReport'
+    | 'writeFile'
+    | 'stdoutIsTTY'
+    | 'stderrIsTTY'
+    | 'treeIo'
   >
 >;
 
@@ -46,6 +54,23 @@ export function buildProgram(
     .argument('[path]', 'directory to scan (default: current directory)');
   addSharedFlags(scan).action(async (path: string | undefined, opts: unknown) => {
     const result = await runScan(path, opts, {
+      env: process.env,
+      cwd: process.cwd(),
+      ...overrides,
+      stdout: io.stdout,
+      stdoutIsTTY: process.stdout.isTTY,
+      stderrIsTTY: process.stderr.isTTY,
+      stderr: io.stderr,
+    });
+    setResult(result.exitCode);
+  });
+
+  const fix = program
+    .command('fix')
+    .description('Scan, then apply verified fixes to the working tree.')
+    .argument('[path]', 'directory to fix (default: current directory)');
+  addFixFlags(addSharedFlags(fix)).action(async (path: string | undefined, opts: unknown) => {
+    const result = await runFix(path, opts, {
       env: process.env,
       cwd: process.cwd(),
       ...overrides,

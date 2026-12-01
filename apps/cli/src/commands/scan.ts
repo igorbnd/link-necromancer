@@ -10,7 +10,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ConfigError, Redactor, credentialValues, resolveConfig, scan } from '@necro/core';
-import type { Env, RunReport } from '@necro/core';
+import type { Env, ResolvedConfig, RunReport } from '@necro/core';
 import { FlagError, flagsToConfigOptions, parseSharedFlags } from '../flags.js';
 import type { SharedFlags } from '../flags.js';
 import { ExitCode, resolveExitCode } from '../exit.js';
@@ -42,7 +42,11 @@ export interface ScanCommandDeps {
   /** Injected for tests. Defaults to the real provider set. */
   readonly buildProviders?: (options: BuildProvidersOptions) => Providers;
   /** Receives the finished report. Renderers and report writers attach here in tasks 2.2-2.7. */
-  readonly onReport?: (report: RunReport, flags: SharedFlags) => void;
+  readonly onReport?: (
+    report: RunReport,
+    flags: SharedFlags,
+    context: { readonly config: ResolvedConfig; readonly root: string },
+  ) => void;
 }
 
 const configError = (deps: ScanCommandDeps, message: string): CommandResult => {
@@ -132,7 +136,7 @@ export async function runScan(
     } finally {
       progress.close();
     }
-    deps.onReport?.(report, flags);
+    deps.onReport?.(report, flags, { config, root });
 
     human(`${renderSummary(report, { color: flags.color && !toStderr })}\n`);
     const evidence = renderEvidence(report);
