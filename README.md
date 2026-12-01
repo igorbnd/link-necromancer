@@ -7,9 +7,20 @@ Link checkers tell you a URL returned 404. They don't tell you where the page mo
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
 entirely different page than the one you linked.
 
-> **Status: scaffolding.** The specs are complete and the workspace builds. The pipeline itself is
-> not implemented yet. See [`.kiro/specs/`](.kiro/specs/) for the five specs and
-> [`.kiro/specs/core-pipeline/tasks.md`](.kiro/specs/core-pipeline/tasks.md) for progress.
+**Try it:** <https://link-necromancer.bondarenko-12.workers.dev>. Press **Try the haunted demo**
+for a recorded run with no waiting, or paste a public GitHub repository for a live scan (the free
+plan scans the first 10 unique links; the CLI scans everything).
+
+```bash
+pnpm install
+pnpm necro:demo                          # the seeded haunted repo, replayed, no API keys needed
+pnpm necro scan path/to/repo             # live; keys in .env (see .env.example)
+pnpm necro fix path/to/repo --pr         # apply the proven fixes and open one PR with the evidence
+```
+
+**Status:** the pipeline, the CLI and the dashboard work end to end. The GitHub Action and the MCP
+server are on the roadmap ([`.kiro/specs/`](.kiro/specs/)). The dashboard's security limits are in
+[`apps/web/README.md`](apps/web/README.md#ssrf-on-workers-what-is-and-is-not-covered).
 
 ## Two invariants
 

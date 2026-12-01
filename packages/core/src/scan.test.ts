@@ -156,6 +156,47 @@ describe('scan', () => {
     ]);
   });
 
+  it('skips extraction when links are passed in, reading no file', async () => {
+    const first = await run(deps({ files: md(3) }));
+    let reads = 0;
+    const fs = { list: async () => ['d00.md'], read: async () => { reads++; return new Uint8Array(); } };
+    const r = await scan({ ...deps(), fs }, { config: NecroConfig.parse({}), degraded, links: first.results.map((x) => x.link) });
+    expect(reads).toBe(0);
+    expect(r.results.map((x) => x.link.rawUrl)).toEqual(first.results.map((x) => x.link.rawUrl));
+  });
+
+  it('spends nothing on resurrection for a link the probe could not judge', async () => {
+    let archived = 0;
+    const http: HttpClient = { get: async (u) => probeOf({ docUrl: u, ok: false, status: 403 }) };
+    const counting: Archive = { nearest: async () => (archived++, null), fetchSnapshot: async () => null };
+    const r = await run(deps({ http, archive: counting }));
+    expect(r.results.every((x) => x.verdict === 'UNRESOLVED' && x.needsHuman)).toBe(true);
+    expect(archived).toBe(0);
+  });
+
+  describe('onlyUrls', () => {
+    it('scans only the chosen URLs, whichever file they sit in', async () => {
+      const gets: string[] = [];
+      const http: HttpClient = { get: async (u) => (gets.push(u), okProbe(u)) };
+      const r = await scan(deps({ http, files: md(5) }), {
+        config: NecroConfig.parse({}),
+        degraded,
+        onlyUrls: new Set(['https://a1.example/p', 'https://a3.example/p']),
+      });
+      expect(gets.sort()).toEqual(['https://a1.example/p', 'https://a3.example/p']);
+      expect(r.results.map((x) => x.link.file)).toEqual(['d01.md', 'd03.md']);
+    });
+    it('applies the link cap to the chosen URLs, not the whole repository', async () => {
+      const r = await scan(deps({ files: md(6) }), {
+        config: NecroConfig.parse({ limits: { maxLinks: 2 } }),
+        degraded,
+        onlyUrls: new Set(['https://a4.example/p', 'https://a5.example/p']),
+      });
+      expect(r.truncated).toBeUndefined();
+      expect(r.results).toHaveLength(2);
+    });
+  });
+
   describe('limits (task 15.3)', () => {
     it('caps unique links, says so, and keeps the first in order', async () => {
       const r = await run(deps({ files: md(10) }), { limits: { maxLinks: 3 } });

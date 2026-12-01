@@ -42,22 +42,33 @@ interface ByteReader {
   cancel(): Promise<void>;
 }
 
-async function readCapped(res: Response, max: number): Promise<Body> {
+/**
+ * Read at most `max` bytes. Cancelling the rest is fire-and-forget: on Workers, cancelling a body
+ * that runs through a TransformStream can wait for the whole upstream body, which turned a
+ * 4 MB page into a Workflow step that hung until its 5 minute timeout. The read itself is bounded
+ * by `signal`, so a server that stops sending cannot hold the probe either.
+ */
+async function readCapped(res: Response, max: number, signal?: AbortSignal): Promise<Body> {
   if (!res.body) return { bytes: new Uint8Array(), truncated: false };
   // `Response.body` is typed loosely without the DOM lib; this is the part of the reader we use.
   const reader = (res.body as unknown as { getReader(): ByteReader }).getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
   let truncated = false;
+  const aborted = new Promise<never>((_, reject) => {
+    if (signal?.aborted) reject(new DOMException('Body read timed out', 'TimeoutError'));
+    signal?.addEventListener('abort', () => reject(new DOMException('Body read timed out', 'TimeoutError')), { once: true });
+  });
+  aborted.catch(() => undefined);
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = await Promise.race([reader.read(), aborted]);
     if (done || !value) break;
     const room = max - total;
     if (value.byteLength > room) {
       chunks.push(value.subarray(0, room));
       total += room;
       truncated = true;
-      await reader.cancel().catch(() => undefined);
+      void reader.cancel().catch(() => undefined);
       break;
     }
     chunks.push(value);
@@ -127,7 +138,7 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
 
         const location = res.headers.get('location');
         if (REDIRECT.has(res.status) && location) {
-          await res.body?.cancel().catch(() => undefined);
+          void res.body?.cancel().catch(() => undefined);
           let next: string;
           try {
             next = new URL(location, url).href;
@@ -145,7 +156,11 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
 
         const contentType = res.headers.get('content-type') ?? undefined;
         const ok = res.status >= 200 && res.status < 300;
-        const body = await readCapped(res, maxBytes);
+        const body = await readCapped(res, maxBytes, controller.signal);
+        // Close the connection behind a truncated body. Cancelling the reader alone can leave it
+        // open on Workers, and an invocation has only six: the rest of the scan then queues behind
+        // bodies nobody is reading until every fetch fails.
+        if (body.truncated) controller.abort();
         const page =
           ok && (contentType === undefined || HTML.test(contentType))
             ? extractMain(decodeBody(body.bytes, contentType), { maxChars: cfg.maxMainTextChars })
@@ -200,12 +215,22 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
  * The cached probe client (task 7.5): results keyed by `http.get(docUrl)` with the configured TTL.
  * The pipeline calls `get(docUrl)` with no options, so the key depends on the URL alone.
  */
+/**
+ * A probe answer worth remembering. `other` and `blocked` failures describe our own run (a guard,
+ * a connection or subrequest limit), not the link, so caching one would replay a transient fault
+ * as the link's state for the whole TTL. The first live deploy did exactly that.
+ */
+export function isCacheableProbe(value: unknown): boolean {
+  const kind = (value as ProbeResult | null)?.networkError;
+  return kind !== 'other' && kind !== 'blocked';
+}
+
 export function cachedHttpClient(
   client: HttpClient,
   cache: ProviderCache,
   config: Pick<ResolvedConfig['probe'], 'cacheTtlMs'>,
 ): HttpClient {
   return withCache(PROVIDER_NAMES.http, client, cache, ['get'], {
-    get: { ttlMs: config.cacheTtlMs },
+    get: { ttlMs: config.cacheTtlMs, shouldStore: isCacheableProbe },
   });
 }

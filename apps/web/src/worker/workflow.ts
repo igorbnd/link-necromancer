@@ -44,6 +44,10 @@ export class ScanWorkflow extends WorkflowEntrypoint<WorkerBindings, { id: strin
       const batches = await step.do('plan', RETRY, async () => (await stepPlan(env, id)).batches?.length ?? 0);
       stage = 'scan';
       for (let i = 0; i < batches; i++) {
+        // On the free plan an invocation gets 50 external subrequests, and consecutive steps can
+        // share one invocation. A sleep lets the instance hibernate, so each batch starts in a
+        // fresh invocation with a fresh budget (graveyard-dashboard task 1.4).
+        if (i > 0) await step.sleep(`pause-${i}`, '1 second');
         await step.do(`scan-${i}`, RETRY, async () => {
           await stepBatch(env, id, i);
           return i;

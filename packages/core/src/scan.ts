@@ -29,7 +29,7 @@ import type {
   Truncation,
   Verification,
 } from './model/types.js';
-import { VERDICTS, type Verdict } from './model/verdict.js';
+import { isInconclusive, VERDICTS, type Verdict } from './model/verdict.js';
 import type { Archive, FileSystem, Git, HttpClient, Llm, Search } from './providers/types.js';
 import { findCandidates } from './resurrect/candidates.js';
 import { verifyAll } from './verify/index.js';
@@ -68,6 +68,16 @@ export interface ScanOptions {
   /** Shown in the report. Defaults to `.`. */
   readonly root?: string;
   readonly changedOnly?: { readonly base: string };
+  /**
+   * Scan only links whose normalized document URL is in this set. A host that has to split a scan
+   * across invocations (the dashboard's Workflow steps) uses it to give each step a fixed share.
+   */
+  readonly onlyUrls?: ReadonlySet<string>;
+  /**
+   * Links already extracted by an earlier `exhume()` call. When given, files are not read or
+   * parsed again: a host that splits a scan into steps parses once, not once per step.
+   */
+  readonly links?: readonly LinkRef[];
   /** Links processed at once. Defaults to the probe global concurrency. */
   readonly concurrency?: number;
 }
@@ -112,7 +122,9 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
   };
   emit({ kind: 'stage', stage: 'exhume' });
 
-  const found: ExhumeResult = await exhume(
+  const found: ExhumeResult = options.links
+    ? { links: options.links, fileErrors: [], skipped: [], warnings: [], filesScanned: 0 }
+    : await exhume(
     { fs: deps.fs, ...(deps.git ? { git: deps.git } : {}) },
     config,
     {
@@ -128,15 +140,17 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
 
   // Task 15.3: cap by unique document URL, in the order links first appear.
   let truncated: Truncation | undefined = found.truncated;
-  let links: readonly LinkRef[] = found.links;
+  let links: readonly LinkRef[] = options.onlyUrls
+    ? found.links.filter((l) => options.onlyUrls?.has(l.docUrl))
+    : found.links;
   const maxLinks = config.limits.maxLinks;
   if (maxLinks !== undefined) {
     const keep = new Set<string>();
-    for (const l of found.links) {
+    for (const l of links) {
       if (keep.size < maxLinks) keep.add(l.docUrl);
     }
-    if (new Set(found.links.map((l) => l.docUrl)).size > keep.size) truncated = 'max-links';
-    links = found.links.filter((l) => keep.has(l.docUrl));
+    if (new Set(links.map((l) => l.docUrl)).size > keep.size) truncated = 'max-links';
+    links = links.filter((l) => keep.has(l.docUrl));
   }
 
   emit({ kind: 'stage', stage: 'links' });
@@ -181,7 +195,10 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
       let verifications: Verification[] = [];
       let best: Verification | undefined;
 
-      if (condition.cause !== 'OK') {
+      // Nothing to resurrect when the link may well be fine: an inconclusive probe is flagged
+      // as it is, which also spends none of a constrained host's subrequest budget.
+      const inconclusive = isInconclusive(condition.cause, condition.signals);
+      if (condition.cause !== 'OK' && !inconclusive) {
         stage = 'archive';
         const base = await baseline();
         if (base.error) notes.push(`archive: ${base.error}`);

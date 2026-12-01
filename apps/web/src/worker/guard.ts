@@ -108,18 +108,30 @@ export function guardedFetch(inner: FetchFn, budget: ByteBudget): FetchFn {
     const res = await inner(input, init);
     if (!res.body) return res;
 
-    const counter = new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        budget.used += chunk.byteLength;
+    // Count bytes with a pull-based stream rather than `pipeThrough`, so cancelling the counted
+    // body cancels the upstream body directly and never waits for it to drain.
+    const upstream = res.body.getReader();
+    const counted = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const { done, value } = await upstream.read();
+        if (done) {
+          controller.close();
+          return;
+        }
+        budget.used += value.byteLength;
         if (budget.used > budget.maxBytes) {
           budget.exceeded = true;
+          void upstream.cancel().catch(() => undefined);
           controller.error(new ByteBudgetError());
           return;
         }
-        controller.enqueue(chunk);
+        controller.enqueue(value);
+      },
+      cancel(reason) {
+        void upstream.cancel(reason).catch(() => undefined);
       },
     });
-    return new Response(res.body.pipeThrough(counter), {
+    return new Response(counted, {
       status: res.status,
       statusText: res.statusText,
       headers: res.headers,

@@ -133,6 +133,12 @@ export interface CallOptions {
    * recorded fixture stays findable forever rather than expiring with the calendar.
    */
   readonly bucket?: DateBucket;
+  /**
+   * Decides whether a computed answer is stored. Return false for an answer that describes a
+   * passing condition rather than the world, such as a probe that failed for a reason of our own,
+   * so the next run asks again instead of replaying the failure for the whole TTL.
+   */
+  readonly shouldStore?: (value: unknown) => boolean;
 }
 
 export class ProviderCache {
@@ -216,6 +222,10 @@ export class ProviderCache {
     this.onEvent?.({ kind: 'miss', provider, method, key });
 
     const value = await compute();
+    if (options.shouldStore && !options.shouldStore(value)) {
+      this.onEvent?.({ kind: 'bypass', provider, method, key, detail: 'not stored' });
+      return value;
+    }
 
     await this.store.set(
       key,

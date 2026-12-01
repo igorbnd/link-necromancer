@@ -69,3 +69,16 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Decision:** a `@necro/core/report` subpath cut the SPA bundle from 737 KB to 256 KB.
 - **Tooling surprise:** several long shell commands with multiple heredocs again returned nothing and did not run. Writing files with the file tool avoided it.
 - **Waiting on the human:** `wrangler login`, KV namespace creation and secrets, then deploy (9.1), the free-plan subrequest spike (1.4) and the acceptance checks (9.3 to 9.5).
+## 2026-12-01: dashboard deployed to the free plan, and what live traffic found
+- **Features:** wrangler deploy, Workflows, KV, live scans against real repositories (`sindresorhus/is`, `sindresorhus/ky`).
+- **Live URL:** <https://link-necromancer.bondarenko-12.workers.dev>.
+- **Spike answer (task 1.4):** the free 50-subrequest limit is per invocation, and consecutive Workflow steps can share one invocation. A one-second `step.sleep` between batches gives each batch a fresh invocation. A cold 10-link scan now completes on the free plan, so no paid plan is needed.
+- Every finding below came from live traffic. None showed up in the replay suite, because recorded fixtures cannot produce platform limits or bot protection:
+  1. Wrapping all providers in the SSRF guard broke the model, search and archive calls ("Connection error"), because the guard requires `redirect: 'manual'`. Only page probes go through the guard now.
+  2. A 4 MB page hung a step for 5 minutes. Cancelling a body through a `TransformStream` waits for the whole upstream on Workers. Fix: bounded body read, abort on truncation, pull-based byte counting.
+  3. **Invariant near-miss:** probes that failed because of our own limits came out `NETWORK_ERROR` and then `ARCHIVED`, which would have rewritten working links. Then npm's 403 for Workers did the same. New rule, property-tested: inconclusive outcomes (`other`, `blocked`, 401, 403, 429) are flagged for a human and never rewritten.
+  4. Those transient failures were also being cached in KV for 24 h. The cache now has a `shouldStore` predicate.
+  5. At the 64 KB free-plan read cap, MDN pages are only their navigation, so they all looked `DRIFTED`. A truncated body is no longer evidence of drift.
+  6. "Worker exceeded CPU time limit" happened because each step re-parsed the README. Links are now extracted once in the plan step and passed to `scan()`.
+- **Lesson for the write-up:** the replay suite proved the pipeline's logic, and the live deploy proved its assumptions about the world wrong. Both found real bugs. Live traffic produced the most dangerous one, a working link about to be rewritten, which the haunted repo could not have planted.
+- **Waiting on the human:** task 9.5 (keyboard-only and reduced-motion pass on the live page).

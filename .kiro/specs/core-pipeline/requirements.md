@@ -63,6 +63,11 @@ ambiguous. This spec resolves it with a strict precedence, evaluated top to bott
 6. `cause` is `HTTP_ERROR` or `NETWORK_ERROR` → `UNRESOLVED`
 7. Otherwise → `ALIVE`
 
+**Rule 0, added after the first live deploy:** a link whose probe was inconclusive (a network
+failure of kind `other` or `blocked`, or HTTP 401, 403 or 429) is `UNRESOLVED` and flagged for a
+human, before any other rule. These answers mean "our own limit", "bot protection" or "rate
+limited", not "gone", and rewriting a working link is the costlier mistake.
+
 Two clarifications, settled while building the adjudicator (task 13):
 
 - **"Dead or zombie" for rule 2 excludes `CONTENT_DRIFT`.** A drifted page still loads and says

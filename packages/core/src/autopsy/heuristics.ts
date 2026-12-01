@@ -140,17 +140,21 @@ export interface Tier1 {
   readonly cause?: 'PARKED' | 'SOFT_404';
 }
 
-export function detectSignals(
-  v: PageView,
-  opts: { thinContentFloorChars: number; fingerprints?: readonly string[] },
-): Signal[] {
+export interface SignalOptions {
+  readonly thinContentFloorChars: number;
+  readonly fingerprints?: readonly string[];
+  /** Set when the page text is a prefix of the page, where link density says nothing. */
+  readonly ignoreAdOnly?: boolean;
+}
+
+export function detectSignals(v: PageView, opts: SignalOptions): Signal[] {
   const fired: [Signal, boolean][] = [
     ['soft404-title', soft404Title(v)],
     ['soft404-status-text', soft404StatusText(v)],
     ['redirect-to-root', redirectToRoot(v)],
     ['parked-provider', parkedProvider(v, opts.fingerprints)],
     ['thin-content', thinContent(v, opts.thinContentFloorChars)],
-    ['ad-only', adOnly(v)],
+    ['ad-only', opts.ignoreAdOnly !== true && adOnly(v)],
   ];
   return fired.filter(([, on]) => on).map(([s]) => s);
 }
@@ -160,10 +164,7 @@ export function detectSignals(
  * redirect-to-root signal together with thin or ad-only content is `SOFT_404`. Anything else
  * escalates.
  */
-export function tier1(
-  v: PageView,
-  opts: { thinContentFloorChars: number; fingerprints?: readonly string[] },
-): Tier1 {
+export function tier1(v: PageView, opts: SignalOptions): Tier1 {
   const signals = detectSignals(v, opts);
   const has = (s: Signal): boolean => signals.includes(s);
   if (has('parked-provider')) return { signals, cause: 'PARKED' };

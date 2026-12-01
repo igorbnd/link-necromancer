@@ -140,6 +140,28 @@ describe('guardedFetch', () => {
   });
 });
 
+describe('guardedFetch body cancel', () => {
+  it('cancels the upstream body directly, without waiting for it', async () => {
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(c) {
+        c.enqueue(new Uint8Array(1024));
+      },
+      cancel() {
+        cancelled = true;
+        return new Promise<void>(() => undefined);
+      },
+    });
+    const f = guardedFetch(() => Promise.resolve(new Response(stream)), createBudget(1_000_000));
+    const res = await f('https://example.com/', { redirect: 'manual' });
+    const reader = res.body!.getReader();
+    await reader.read();
+    void reader.cancel();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(cancelled).toBe(true);
+  });
+});
+
 describe('redirects through the core probe client', () => {
   const cfg = NecroConfig.parse({ probe: { retries: 0 } }).probe;
   const client = (routes: Record<string, () => Response>) => {

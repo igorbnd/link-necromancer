@@ -64,10 +64,16 @@ describe('decideBySimilarity', () => {
   ] as const)('%s -> %s', (score, expected) => expect(decideBySimilarity(score, t)).toBe(expected));
 });
 
+describe('inconclusive network failures', () => {
+  it.each(['other', 'blocked'] as const)('%s is flagged for a human', async (kind) => {
+    const c = await autopsy({}, link, probeOf({ ok: false, networkError: kind }), config, baseline({}));
+    expect(c).toMatchObject({ cause: 'NETWORK_ERROR', needsHuman: true, signals: [`network-${kind}`] });
+  });
+});
+
 describe('autopsy decision table', () => {
   it.each([
     ['dns', { ok: false, networkError: 'dns' as const }, 'NETWORK_ERROR', 'network'],
-    ['blocked', { ok: false, networkError: 'blocked' as const }, 'NETWORK_ERROR', 'network'],
     ['404', { ok: false, status: 404 }, 'HTTP_ERROR', 'status'],
     ['500', { ok: false, status: 500 }, 'HTTP_ERROR', 'status'],
     ['3xx no location', { ok: false, status: 301 }, 'HTTP_ERROR', 'status'],
@@ -207,4 +213,32 @@ describe('isGoodSnapshot', () => {
     ['archived parking page', snap(pageOf('x - This domain is for sale', [], LOREM)), false],
   ])('%s', (_n, s, expected) => expect(isGoodSnapshot(s, opts)).toBe(expected));
   it('rejects undefined', () => expect(isGoodSnapshot(undefined, opts)).toBe(false));
+});
+
+describe('a body cut at the read cap (found by the first live deploy)', () => {
+  // MDN-style: the first 64 KB of a long page is navigation, so the text is thin and link-heavy.
+  const nav = pageOf('Docs | Gravel', ['Intro'], 'Skip to content Menu Search', { linkTextChars: 25 });
+
+  it('does not call a long page soft-404 or drifted because its prefix is thin', async () => {
+    const c = await autopsy({}, link, probeOf({ page: nav, bodyTruncated: true }), config, baseline({ snapshot: snap() }));
+    expect(c.cause).toBe('OK');
+    expect(c.signals).toContain('body-truncated');
+    expect(c.signals).not.toContain('thin-content');
+  });
+
+  it('the same thin page, fully read, is still judged on its content', async () => {
+    const c = await autopsy({}, link, probeOf({ page: nav, bodyTruncated: false }), config, baseline({ snapshot: snap() }));
+    expect(c.cause).toBe('CONTENT_DRIFT');
+  });
+
+  it('still catches a parked page in a truncated body', async () => {
+    const parked = pageOf('x - This domain is for sale', [], 'Buy this domain through sedoparking.');
+    const c = await autopsy({}, link, probeOf({ page: parked, bodyTruncated: true }), config, baseline({}));
+    expect(c.cause).toBe('PARKED');
+  });
+
+  it('still confirms similar content as OK', async () => {
+    const c = await autopsy({}, link, probeOf({ page: SAME, bodyTruncated: true }), config, baseline({ snapshot: snap() }));
+    expect(c).toMatchObject({ cause: 'OK', decidedBy: 'similarity' });
+  });
 });

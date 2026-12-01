@@ -49,7 +49,8 @@ export async function autopsy(
       cause: 'NETWORK_ERROR',
       decidedBy: 'network',
       signals: [`network-${probe.networkError}`],
-      needsHuman: false,
+      // `other` and `blocked` say nothing about whether the link is dead (see INCONCLUSIVE_NETWORK_SIGNALS).
+      needsHuman: probe.networkError === 'other' || probe.networkError === 'blocked',
     };
   }
   if (!probe.ok) {
@@ -61,7 +62,9 @@ export async function autopsy(
     };
   }
 
-  // Tier 1.
+  // Tier 1. When the body was cut at the read cap, the page text is only its beginning: a "thin"
+  // or "link-only" page may just be a long page's navigation. Those two signals are not evidence.
+  const truncated = probe.bodyTruncated;
   const t1 = tier1(
     {
       url: link.docUrl,
@@ -69,7 +72,7 @@ export async function autopsy(
       redirectChain: probe.redirectChain,
       ...(probe.page ? { page: probe.page } : {}),
     },
-    cfg,
+    truncated ? { ...cfg, thinContentFloorChars: 0, ignoreAdOnly: true } : cfg,
   );
   if (t1.cause) {
     return { cause: t1.cause, decidedBy: 'heuristics', signals: t1.signals, needsHuman: false };
@@ -97,6 +100,17 @@ export async function autopsy(
   });
   const decision = decideBySimilarity(sim.score, cfg);
   const base = { signals, similarity: sim.score, snapshot } as const;
+  if (truncated && decision !== 'OK') {
+    // A partial page compares badly with a whole one. Drift cannot be shown from a prefix, and
+    // calling a working page drifted is the costlier mistake, so it stays alive and says why.
+    return {
+      cause: 'OK',
+      decidedBy: 'heuristics',
+      ...base,
+      signals: [...signals, 'body-truncated'],
+      needsHuman: false,
+    };
+  }
   if (decision !== 'escalate') {
     return { cause: decision, decidedBy: 'similarity', ...base, needsHuman: false };
   }

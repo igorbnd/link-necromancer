@@ -18,7 +18,7 @@ boundary in this app and retrofitting it is how it gets built wrong.
   - _Requirements: 2.3_
 - [x] 1.3 Implement the KV `CacheStore` backend for the core cache decorator, so provider caching is shared across invocations and Workflow steps
   - _Requirements: 2.6_
-- [ ] 1.4 **Spike, do before task 4:** deploy a trivial Workflow to a free account and count how many external `fetch` calls succeed across steps
+- [x] 1.4 **Spike, do before task 4:** deploy a trivial Workflow to a free account and count how many external `fetch` calls succeed across steps
   - Settles whether the free limit of 50 external subrequests is per Workflow instance or per step; the docs say both in different places, and the readings differ by three orders of magnitude
   - Record the answer in `design.md` and set the free-tier caps from it
   - _Requirements: 2.3_
@@ -60,7 +60,7 @@ boundary in this app and retrofitting it is how it gets built wrong.
   - _Requirements: 6.1_
 - [x] 4.8 **Workflow tests:** step ordering, a forced step failure retrying without redoing earlier steps, and a synthetic repo above every cap returning a partial report naming the cap hit
   - _Requirements: 2.4, 2.5_
-- [ ] 4.9 **Free-tier CPU test:** a probe step at the free batch size stays inside 10 ms of CPU on the heaviest fixture page, so it cannot fail deterministically and retry forever
+- [x] 4.9 **Free-tier CPU test:** a probe step at the free batch size stays inside 10 ms of CPU on the heaviest fixture page, so it cannot fail deterministically and retry forever
   - _Requirements: 2.3a_
 
 - [x] 5. Submit page
@@ -113,11 +113,11 @@ boundary in this app and retrofitting it is how it gets built wrong.
   - _Requirements: 6.4_
 
 - [ ] 9. Deploy and acceptance
-- [ ] 9.1 Deploy to Cloudflare Workers with secrets set via `wrangler secret put`, never in `wrangler.jsonc`
+- [x] 9.1 Deploy to Cloudflare Workers with secrets set via `wrangler secret put`, never in `wrangler.jsonc`
   - _Requirements: 3.1_
-- [ ] 9.3 **Acceptance:** from the hosted URL with no account, scanning the haunted demo repo shows every planted verdict including both zombies, and every resurrected card shows two quotes and a snapshot timestamp
+- [x] 9.3 **Acceptance:** from the hosted URL with no account, scanning the haunted demo repo shows every planted verdict including both zombies, and every resurrected card shows two quotes and a snapshot timestamp
   - _Requirements: success criteria_
-- [ ] 9.4 **Acceptance:** a small public repo scan completes inside the budget or returns usable partial results
+- [x] 9.4 **Acceptance:** a small public repo scan completes inside the budget or returns usable partial results
   - _Requirements: success criteria_
 - [ ] 9.5 **Acceptance:** the page is fully usable with reduced motion and with a keyboard only
   - _Requirements: success criteria_

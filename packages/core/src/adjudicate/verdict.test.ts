@@ -136,6 +136,27 @@ describe('the named cases from the spec', () => {
   });
 });
 
+describe('inconclusive probes (found by the first live deploy)', () => {
+  const failed = (signal: string): Condition => ({ ...cond('NETWORK_ERROR', goodSnap), signals: [signal] });
+  it.each(['network-other', 'network-blocked'])('%s is never rewritten, even with a good snapshot and a verified successor', (sig) => {
+    expect(adjudicate(failed(sig), SUCCESSORS.verified, config)).toEqual({ verdict: 'UNRESOLVED', action: 'flag' });
+  });
+  it.each(['network-dns', 'network-tls', 'network-timeout', 'network-connection-reset', 'network-too-many-redirects'])(
+    '%s is evidence and still falls back to the archive',
+    (sig) => expect(adjudicate(failed(sig), undefined, config).verdict).toBe('ARCHIVED'),
+  );
+});
+
+describe('inconclusive HTTP statuses (found by the first live deploy: npm answers a Worker with 403)', () => {
+  const answered = (status: number): Condition => ({ ...cond('HTTP_ERROR', goodSnap), signals: [`http-${status}`] });
+  it.each([401, 403, 429])('%i is flagged for a human, never rewritten', (status) => {
+    expect(adjudicate(answered(status), SUCCESSORS.verified, config)).toEqual({ verdict: 'UNRESOLVED', action: 'flag' });
+  });
+  it.each([404, 410, 500, 503])('%i is evidence and still falls back to the archive', (status) => {
+    expect(adjudicate(answered(status), undefined, config).verdict).toBe('ARCHIVED');
+  });
+});
+
 describe('isVerifiedSuccessor', () => {
   it('rechecks the evidence itself, not only the caller', () => {
     expect(isVerifiedSuccessor(SUCCESSORS.verified, 0.85)).toBe(true);

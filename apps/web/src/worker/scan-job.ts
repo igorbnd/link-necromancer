@@ -39,6 +39,7 @@ import type {
   Edit,
   JsonLink,
   JsonReport,
+  LinkRef,
   Llm,
   ResolvedConfig,
   RunStats,
@@ -79,6 +80,14 @@ export interface JobEnv {
   readonly classifierModel?: string;
   readonly verifierModel?: string;
   readonly now?: () => number;
+  /** Breadcrumbs for `wrangler tail`. Never given a secret or file contents. */
+  readonly trace?: (message: string) => void;
+}
+
+/** One step's share: the unique URLs to probe and the files that contain them. */
+export interface Batch {
+  readonly urls: readonly string[];
+  readonly files: readonly string[];
 }
 
 export const STAGES = ['plan', 'scan', 'finalize'] as const;
@@ -96,8 +105,8 @@ export interface JobMeta {
   readonly status: 'queued' | 'running' | 'done' | 'failed';
   readonly stage?: StageName;
   readonly error?: { readonly stage: string; readonly message: string };
-  /** Files per batch, set by `plan`. */
-  readonly batches?: readonly (readonly string[])[];
+  /** The share of the scan each Workflow step takes, set by `plan`. */
+  readonly batches?: readonly Batch[];
   readonly batchesDone?: number;
   /** Why the scan covers less than the whole repository, in words for the UI. */
   readonly partial?: readonly string[];
@@ -111,6 +120,7 @@ const key = {
   meta: (id: string) => `job:${id}`,
   src: (id: string, path: string) => `src:${id}:${path}`,
   part: (id: string, i: number) => `part:${id}:${i}`,
+  links: (id: string) => `links:${id}`,
   report: (id: string) => `report:${id}`,
 };
 
@@ -136,7 +146,8 @@ export function jobConfig(env: JobEnv, caps: Caps, maxLinks: number = caps.maxLi
   const hasModels = env.classifierModel !== undefined && env.verifierModel !== undefined;
   return NecroConfig.parse({
     probe: { maxBodyBytes: caps.maxBodyBytes, retries: 1, timeoutMs: 8000, perHostConcurrency: 1, perHostMinIntervalMs: 250, globalConcurrency: 4 },
-    limits: { maxLinks, maxFiles: caps.maxFiles },
+    // A step that runs long is cut cleanly rather than hitting the 5 minute Workflow step timeout.
+    limits: { maxLinks, maxFiles: caps.maxFiles, budgetMs: 120_000 },
     cacheMode: 'prefer-cache',
     ...(hasModels
       ? { llm: { classifierModel: env.classifierModel, verifierModel: env.verifierModel } }
@@ -180,24 +191,30 @@ export async function createJob(
   return meta;
 }
 
-/** Group files into batches holding at most `batchLinks` unique URLs each (task 4.4). */
+/**
+ * Split the unique URLs, in order, into batches of at most `batchLinks` (task 4.4). The free plan
+ * allows 50 external subrequests per Workflow step, and a link costs several, so the batch size is
+ * a hard limit on URLs, not on files: one file with ten links must become five steps, not one.
+ */
 export function planBatches(
   linksByFile: ReadonlyMap<string, readonly string[]>,
   batchLinks: number,
-): string[][] {
-  const batches: string[][] = [];
-  let current: string[] = [];
-  let urls = new Set<string>();
-  for (const [file, links] of linksByFile) {
-    if (current.length > 0 && urls.size + links.filter((u) => !urls.has(u)).length > batchLinks) {
-      batches.push(current);
-      current = [];
-      urls = new Set();
+): Batch[] {
+  const filesByUrl = new Map<string, string[]>();
+  for (const [file, urls] of linksByFile) {
+    for (const u of urls) {
+      const files = filesByUrl.get(u) ?? [];
+      if (!files.includes(file)) files.push(file);
+      filesByUrl.set(u, files);
     }
-    current.push(file);
-    for (const u of links) urls.add(u);
   }
-  if (current.length > 0) batches.push(current);
+  const unique = [...filesByUrl.keys()];
+  const batches: Batch[] = [];
+  for (let i = 0; i < unique.length; i += batchLinks) {
+    const urls = unique.slice(i, i + batchLinks);
+    const files = [...new Set(urls.flatMap((u) => filesByUrl.get(u) ?? []))].sort();
+    batches.push({ urls, files });
+  }
   return batches;
 }
 
@@ -259,6 +276,9 @@ export async function stepPlan(env: JobEnv, id: string): Promise<JobMeta> {
     linksByFile.set(l.file, [...(linksByFile.get(l.file) ?? []), l.docUrl]);
   }
   const batches = planBatches(linksByFile, caps.batchLinks);
+  // Keep the extracted links, so a batch step never parses Markdown again. On the free plan a
+  // step has 10 ms of CPU, and re-parsing a large README in every step exceeded it.
+  await writeJson(env.kv, key.links(id), found.links.filter((l) => kept.has(l.docUrl)));
 
   const partial: string[] = [];
   if (gfs.treeTruncated) partial.push('GitHub truncated the repository tree, so only part of it was listed.');
@@ -289,10 +309,14 @@ interface Part {
 export function buildJobDeps(env: JobEnv, config: ResolvedConfig, fs: FileSystem): { deps: ScanDeps; cache: ProviderCache } {
   const caps = CAPS[env.plan];
   const budget = createBudget(caps.maxBytes);
-  const doFetch = guardedFetch(env.fetch, budget);
+  // Only requests to the pages a repository links to go through the guard. The providers talk to
+  // fixed, trusted hosts (Wayback, Tavily, the model API) and do not set `redirect: 'manual'`,
+  // which the guard demands, so they use the plain fetch.
+  const probeFetch = guardedFetch(env.fetch, budget);
+  const doFetch = env.fetch;
   const cache = new ProviderCache({ store: kvCacheStore(env.kv), mode: 'prefer-cache' });
   const limiter = createLimiter(config.probe);
-  const rawHttp = createHttpClient({ fetch: doFetch, config: config.probe, limiter });
+  const rawHttp = createHttpClient({ fetch: probeFetch, config: config.probe, limiter });
   const http = cachedHttpClient(rawHttp, cache, config.probe);
   const archive = withCache<Archive>(
     PROVIDER_NAMES.archive,
@@ -338,18 +362,20 @@ export function buildJobDeps(env: JobEnv, config: ResolvedConfig, fs: FileSystem
 
 export async function stepBatch(env: JobEnv, id: string, index: number, depsOverride?: ScanDeps): Promise<void> {
   const meta = await getMeta(env, id);
-  const files = meta?.batches?.[index];
-  if (!meta || !files) throw new Error(`No batch ${index} for scan job ${id}`);
+  const batch = meta?.batches?.[index];
+  if (!meta || !batch) throw new Error(`No batch ${index} for scan job ${id}`);
   await patchMeta(env, id, { status: 'running', stage: 'scan' });
 
   const caps = CAPS[meta.plan];
   const config = jobConfig(env, caps);
-  const fs = kvFileSystem(env, id, files);
+  const fs = kvFileSystem(env, id, batch.files);
   const { deps } = depsOverride ? { deps: depsOverride } : buildJobDeps(env, config, fs);
   const report = await scan(depsOverride ? { ...depsOverride, fs } : deps, {
     config,
     degraded: jobDegradation(env, config),
     root: `${meta.owner}/${meta.repo}`,
+    onlyUrls: new Set(batch.urls),
+    links: ((await readJson<LinkRef[]>(env.kv, key.links(id))) ?? []).filter((l) => batch.urls.includes(l.docUrl)),
   });
 
   const part: Part = {

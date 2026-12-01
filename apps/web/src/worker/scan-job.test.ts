@@ -62,14 +62,30 @@ const md = (n: number, prefix = 'p') =>
 
 describe('planBatches', () => {
   const m = (o: Record<string, string[]>) => new Map(Object.entries(o));
-  it('fills batches up to the link budget, keeping files whole', () => {
-    expect(planBatches(m({ a: ['1', '2'], b: ['3'], c: ['4', '5'], d: ['6'] }), 3)).toEqual([['a', 'b'], ['c', 'd']]);
+  it('splits the unique URLs, in order, into batches of at most the budget', () => {
+    expect(planBatches(m({ a: ['1', '2'], b: ['3'], c: ['4', '5'] }), 2)).toEqual([
+      { urls: ['1', '2'], files: ['a'] },
+      { urls: ['3', '4'], files: ['b', 'c'] },
+      { urls: ['5'], files: ['c'] },
+    ]);
   });
-  it('never splits a file, even one over the budget', () => {
-    expect(planBatches(m({ a: ['1', '2', '3', '4'], b: ['5'] }), 2)).toEqual([['a'], ['b']]);
+  it('splits one file with many links across several steps (the free plan allows 50 subrequests per step)', () => {
+    const batches = planBatches(m({ a: ['1', '2', '3', '4', '5'] }), 2);
+    expect(batches.map((b) => b.urls)).toEqual([['1', '2'], ['3', '4'], ['5']]);
+    expect(batches.every((b) => b.files.join() === 'a')).toBe(true);
   });
-  it('counts a repeated URL once per batch', () => {
-    expect(planBatches(m({ a: ['1', '2'], b: ['1', '2'], c: ['3'] }), 2)).toEqual([['a', 'b'], ['c']]);
+  it('counts a repeated URL once, and lists every file that holds it', () => {
+    expect(planBatches(m({ a: ['1', '2'], b: ['1', '2'], c: ['3'] }), 2)).toEqual([
+      { urls: ['1', '2'], files: ['a', 'b'] },
+      { urls: ['3'], files: ['c'] },
+    ]);
+  });
+  it('never exceeds the budget in any batch', () => {
+    for (const n of [1, 2, 3, 7]) {
+      const batches = planBatches(m({ a: Array.from({ length: 23 }, (_, i) => `u${i}`) }), n);
+      expect(batches.every((b) => b.urls.length <= n)).toBe(true);
+      expect(batches.flatMap((b) => b.urls)).toHaveLength(23);
+    }
   });
   it('is empty with no links', () => expect(planBatches(new Map(), 5)).toEqual([]));
 });
@@ -96,7 +112,8 @@ describe('job lifecycle', () => {
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     const meta = await stepPlan(e, 'j');
     expect(meta).toMatchObject({ stage: 'scan', linksFound: 6, batchesDone: 0 });
-    expect(meta.batches).toEqual([['README.md'], ['docs/guide.md']]);
+    expect(meta.batches?.map((b) => b.files)).toEqual([['README.md'], ['README.md', 'docs/guide.md'], ['docs/guide.md']]);
+    expect(meta.batches?.map((b) => b.urls.length)).toEqual([2, 2, 2]);
     expect(meta.partial).toBeUndefined();
     expect(await e.kv.get('src:j:README.md')).toContain('https://a0.example.com/page');
   });
@@ -128,6 +145,7 @@ describe('job lifecycle', () => {
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     const meta = await stepPlan(e, 'j');
     expect(meta.batches).toHaveLength(2);
+    expect(meta.batches?.map((b) => b.urls.length)).toEqual([2, 2]);
 
     const http: HttpClient = { get: async (u) => (u.includes('b0.') ? probe(u, { ok: false, status: 404, page: undefined }) : probe(u)) };
     await stepBatch(e, 'j', 0, deps(http));

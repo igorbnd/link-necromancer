@@ -100,6 +100,29 @@ export function canFallBackToArchive(cause: Cause): boolean {
   return cause !== 'OK' && cause !== 'CONTENT_DRIFT';
 }
 
+/**
+ * Network failure kinds that are not evidence a link is dead: the request failed for a reason of
+ * our own (a guard refused it, the host ran out of connections or subrequests) or one we cannot
+ * name. A link that failed this way is flagged for a human, never rewritten.
+ */
+export const INCONCLUSIVE_NETWORK_SIGNALS: readonly string[] = ['network-other', 'network-blocked'];
+
+/**
+ * HTTP statuses that say "not for you, not now", not "gone": authentication walls, bot
+ * protection (npm answers a Worker with 403) and rate limits. The page usually still exists, so a
+ * link answered this way is flagged for a human, never rewritten. A false fix here would rewrite
+ * a working link, which costs more than leaving a dead one.
+ */
+export const INCONCLUSIVE_HTTP_SIGNALS: readonly string[] = ['http-401', 'http-403', 'http-429'];
+
+/** True when the autopsy's evidence cannot support rewriting the link. */
+export function isInconclusive(cause: Cause, signals: readonly string[]): boolean {
+  return (
+    (cause === 'NETWORK_ERROR' && signals.some((s) => INCONCLUSIVE_NETWORK_SIGNALS.includes(s))) ||
+    (cause === 'HTTP_ERROR' && signals.some((s) => INCONCLUSIVE_HTTP_SIGNALS.includes(s)))
+  );
+}
+
 export function isCause(value: unknown): value is Cause {
   return typeof value === 'string' && (CAUSES as readonly string[]).includes(value);
 }

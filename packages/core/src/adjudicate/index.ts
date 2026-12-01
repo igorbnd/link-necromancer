@@ -16,7 +16,13 @@
 import { isGoodSnapshot } from '../autopsy/snapshot.js';
 import type { ResolvedConfig } from '../config/schema.js';
 import type { Condition, Verification } from '../model/types.js';
-import { ACTION_FOR, canFallBackToArchive, type Action, type Verdict } from '../model/verdict.js';
+import {
+  ACTION_FOR,
+  canFallBackToArchive,
+  isInconclusive,
+  type Action,
+  type Verdict,
+} from '../model/verdict.js';
 
 export interface Adjudication {
   readonly verdict: Verdict;
@@ -40,6 +46,8 @@ export function decideVerdict(
   best: Verification | undefined,
   config: Pick<ResolvedConfig, 'verify' | 'autopsy' | 'deliver'>,
 ): Verdict {
+  // A probe that failed for an unknown reason, or one of our own, proves nothing about the link.
+  if (isInconclusive(condition.cause, condition.signals)) return 'UNRESOLVED';
   if (condition.cause !== 'OK' && isVerifiedSuccessor(best, config.verify.confidenceThreshold)) {
     return 'RESURRECTED';
   }
