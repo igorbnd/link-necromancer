@@ -117,7 +117,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Second fix:** 401, 403 and 429 answers are no longer cached. A cached bot wall would replay on every rescan for 24 h. Four such entries were cleared from KV.
 - **Rescan:** the YouTube link now reads "Could not check: the site sent our checker to a bot check (www.google.com) instead of the page. The link is probably fine." Nothing was changed. The same scan also caught `igorbond.info/posts/podlikar` as a real zombie: it returns 200 but redirects to a Sedo domain-for-sale page.
 - **Residual:** a Worker cannot get past YouTube's wall, because the requests come from Cloudflare IP ranges. The CLI, running from a normal network, sees the page.
+
 ## 2026-12-02: CI had been red since 30 Nov, and nobody looked
+
 - Every push since `planning: recovery runbook` failed CI, while the local `typecheck`, `lint` and `test` runs were green. The local loop skipped two CI steps (`format:check` and the CLI smoke test), and no one checked the Actions tab. Four separate causes:
   1. **Prettier:** 56 files had never been formatted. Two of them, the recorded reports and the CLI's golden PR body, are compared byte for byte by tests, so they went into `.prettierignore` instead of being reformatted.
   2. **pnpm 12 `ERR_PNPM_IGNORED_BUILDS`:** adding wrangler and Vite brought esbuild and workerd, whose install scripts pnpm blocks. It wrote placeholder values into `pnpm-workspace.yaml`. Both are now allowed explicitly (MIT and Apache-2.0).
