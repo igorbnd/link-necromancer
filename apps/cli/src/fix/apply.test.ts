@@ -112,7 +112,7 @@ describe('necro fix command', () => {
   });
   const io = { stdout: () => undefined, stderr: () => undefined };
 
-  it('refuses flags it cannot honour yet instead of writing', async () => {
+  it('refuses --pr without GITHUB_TOKEN and writes nothing', async () => {
     await writeFile(join(root, 'a.md'), text);
     for (const flag of [['--pr']]) {
       const code = await run(['fix', root, ...flag], io, { env: {} });

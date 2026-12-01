@@ -6,7 +6,10 @@
  * edits come from core, so they are byte-exact with an expected-bytes guard.
  *
  * `--dry-run` prints the diff, `--patch <file>` writes it to a file; neither touches the tree.
- * Not yet built, and refused with exit 2 rather than ignored: `--pr` (task 4).
+ * `--pr` opens a GitHub PR through the Octokit blob/tree/commit/ref sequence (`github/pr-writer.ts`).
+ * Decision (task 4.4): `--pr` also applies the fixes to the working tree, as a plain `fix` does,
+ * unless `--dry-run` (which wins: no write, no PR). The PR is opened first, so a failed PR leaves
+ * the tree untouched and the run can simply be retried. `--pr` with `--patch` is refused (exit 2).
  * The dirty-tree guard (`fix/dirty-guard.ts`, requirement 6.1) runs after the scan and before any
  * write: a file that is both dirty in git and about to be edited refuses the run with exit 2,
  * unless `--allow-dirty`. Outside a git working tree there is no guard, and the run says so.
@@ -19,6 +22,14 @@ import { renderUnifiedDiff } from '../fix/diff.js';
 import { writePatch } from '../fix/patch.js';
 import { applyToTree, nodeTreeIo, planTree, selectEdits } from '../fix/apply.js';
 import type { FixResult, TreeIo } from '../fix/apply.js';
+import { createGitHubClient } from '../github/client.js';
+import type { GitHubClient } from '../github/client.js';
+import { readGitInfo } from '../github/git-info.js';
+import type { GitInfo } from '../github/git-info.js';
+import { resolveBranch, utcDate } from '../github/branch.js';
+import { openPullRequest } from '../github/pr-writer.js';
+import { resolveRepo } from '../github/remote.js';
+import { checkToken, missingTokenError, readToken } from '../github/token.js';
 import { FlagError, parseFixFlags } from '../flags.js';
 import { ExitCode } from '../exit.js';
 import type { CommandResult } from '../exit.js';
@@ -31,6 +42,17 @@ export interface FixCommandDeps extends ScanCommandDeps {
   readonly treeIo?: TreeIo;
   /** Injected for tests; defaults to the Node git adapter over the scanned root. */
   readonly git?: Pick<Git, 'dirtyFiles'>;
+  /** Injected for tests; defaults to the real Octokit. */
+  readonly githubClient?: (token: string) => GitHubClient;
+  /** Injected for tests; defaults to `git remote get-url origin` and `rev-parse --show-prefix`. */
+  readonly gitInfo?: (root: string) => Promise<GitInfo>;
+  /** Injected for tests; defaults to the system clock. */
+  readonly now?: () => Date;
+}
+
+/** Placeholder until `github/pr-body.ts` (task 4.7) renders the real template. */
+export function placeholderPrBody(edits: number): string {
+  return `Link Necromancer replaced ${edits} dead link${edits === 1 ? '' : 's'}. The evidence table is not rendered yet.\n`;
 }
 
 export function renderFixResult(result: FixResult, options: { readonly edits: number }): string {
@@ -59,9 +81,18 @@ export async function runFix(
     }
     throw error;
   }
+  let token: string | undefined;
   if (flags.pr) {
-    deps.stderr('necro: --pr not implemented yet; nothing was changed\n');
-    return { exitCode: ExitCode.ConfigError };
+    if (flags.patch !== undefined) {
+      deps.stderr('necro: --pr and --patch cannot be combined; choose one\n');
+      return { exitCode: ExitCode.ConfigError };
+    }
+    // Fail before the scan: a missing token should not cost a full run.
+    token = readToken(deps.env);
+    if (token === undefined && !flags.dryRun) {
+      deps.stderr(`${missingTokenError().message}\n`);
+      return { exitCode: ExitCode.ConfigError };
+    }
   }
 
   let captured: { report: RunReport; config: ResolvedConfig; root: string } | undefined;
@@ -83,6 +114,8 @@ export async function runFix(
     const toStderr = usesStdout(resolveReportTargets(flags));
     const out = toStderr ? deps.stderr : (deps.stdout ?? deps.stderr);
     if (flags.dryRun) {
+      if (flags.pr)
+        deps.stderr('necro: --dry-run given with --pr; no pull request will be opened\n');
       // No guard: nothing is written, so a dirty file cannot be clobbered.
       const plan = await planTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
       const diff = renderUnifiedDiff(plan.changes);
@@ -122,6 +155,12 @@ export async function runFix(
       return { exitCode: ExitCode.ConfigError };
     }
     if (guard.kind === 'not-a-repo') deps.stderr(`${NOT_A_REPO_NOTICE}\n`);
+    if (flags.pr && token !== undefined) {
+      const pr = await runPr({ flags, token, root: captured.root, edits, deps });
+      if (pr.kind === 'refused') return { exitCode: pr.exitCode };
+      if (pr.kind === 'skipped') out(pr.message);
+      else out(`Opened pull request #${pr.number}: ${pr.url}\n`);
+    }
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
     out(`${renderFixResult(result, { edits: edits.length })}\n`);
     const failed = result.outcomes.some((o) => o.status === 'write-failed');
@@ -134,4 +173,70 @@ export async function runFix(
     deps.stderr(`necro: internal error: ${error instanceof Error ? error.message : 'unknown'}\n`);
     return { exitCode: ExitCode.InternalError };
   }
+}
+
+type PrOutcome =
+  | { readonly kind: 'refused'; readonly exitCode: 2 | 3 }
+  | { readonly kind: 'skipped'; readonly message: string }
+  | { readonly kind: 'opened'; readonly url: string; readonly number: number };
+
+/** Token, repo, branch, then the writer. Every failure is printed here and returned as a result. */
+async function runPr(options: {
+  readonly flags: ReturnType<typeof parseFixFlags>;
+  readonly token: string;
+  readonly root: string;
+  readonly edits: ReturnType<typeof selectEdits>;
+  readonly deps: FixCommandDeps;
+}): Promise<PrOutcome> {
+  const { flags, token, root, edits, deps } = options;
+  const client = (deps.githubClient ?? createGitHubClient)(token);
+  const info = await (deps.gitInfo ?? readGitInfo)(root);
+
+  const repo = await resolveRepo({ remoteUrl: info.originUrl, client });
+  if (!repo.ok) {
+    deps.stderr(`${repo.message}\n`);
+    return { kind: 'refused', exitCode: ExitCode.ConfigError };
+  }
+  const checked = await checkToken({ env: deps.env, owner: repo.owner, repo: repo.repo, client });
+  if (!checked.ok) {
+    deps.stderr(`${checked.message}\n`);
+    return { kind: 'refused', exitCode: ExitCode.ConfigError };
+  }
+  for (const caveat of checked.caveats) deps.stderr(`necro: note: ${caveat}\n`);
+
+  const base = flags.base ?? repo.defaultBranch;
+  const branch = resolveBranch({
+    edits,
+    date: utcDate((deps.now ?? (() => new Date()))()),
+    base,
+    override: flags.branch,
+  });
+  if (!branch.ok) {
+    deps.stderr(`necro: ${branch.message}\n`);
+    return { kind: 'refused', exitCode: ExitCode.ConfigError };
+  }
+
+  const plan = await planTree({ root, edits }, deps.treeIo ?? nodeTreeIo);
+  for (const o of plan.outcomes) {
+    deps.stderr(`necro: ${o.status} ${o.file}${o.note ? `: ${o.note}` : ''}\n`);
+  }
+  if (plan.changes.length === 0) {
+    return { kind: 'skipped', message: 'No fixes to propose; no pull request was opened.\n' };
+  }
+  const n = edits.length;
+  const written = await openPullRequest(client, {
+    owner: repo.owner,
+    repo: repo.repo,
+    base,
+    branch: branch.branch,
+    files: plan.changes.map((c) => ({ path: `${info.prefix}${c.file}`, content: c.after })),
+    commitMessage: `necro: resurrect ${n} dead link${n === 1 ? '' : 's'}`,
+    title: flags.prTitle,
+    body: placeholderPrBody(n),
+  });
+  if (!written.ok) {
+    deps.stderr(`${written.message}\n`);
+    return { kind: 'refused', exitCode: ExitCode.InternalError };
+  }
+  return { kind: 'opened', url: written.url, number: written.number };
 }

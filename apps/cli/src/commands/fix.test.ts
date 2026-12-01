@@ -17,6 +17,11 @@ import {
 import { ExitCode } from '../exit.js';
 import { run } from '../program.js';
 import type { BuildProvidersOptions } from '../providers.js';
+import type { GitHubClient } from '../github/client.js';
+import { TOKEN_ENV_VAR } from '../github/token.js';
+
+/** A marker the tests assert never reaches any output. Not a credential. */
+const FAKE_TOKEN = 'fake-marker-not-a-real-value';
 
 const replay = (o: BuildProvidersOptions) => replayDeps(o.root);
 
@@ -137,5 +142,134 @@ describe('necro fix on the haunted repo (replay)', () => {
     );
     expect(code2).toBe(ExitCode.Ok);
     expect(await snapshot(work)).not.toEqual(before);
+  });
+
+  /* eslint-disable @typescript-eslint/require-await -- fake async client */
+  describe('--pr', () => {
+    /** Fake GitHub whose base tree is the real `git ls-files -s` of the working copy. */
+    function fakeGitHub(opts: { failBlob?: boolean } = {}) {
+      const names: string[] = [];
+      const blobs: string[] = [];
+      let prArgs: Record<string, unknown> | undefined;
+      const client = {
+        repos: {
+          get: async () => {
+            names.push('repos.get');
+            return {
+              headers: { 'x-oauth-scopes': 'repo' },
+              data: { default_branch: 'main', private: true },
+            };
+          },
+        },
+        git: {
+          getRef: async () => ({ data: { object: { sha: 'c0' } } }),
+          getCommit: async () => ({ data: { tree: { sha: 't0' } } }),
+          getTree: async () => ({
+            data: {
+              truncated: false,
+              tree: git(work, 'ls-files', '-s')
+                .trim()
+                .split('\n')
+                .map((l) => {
+                  const [mode, , rest] = l.split(' ');
+                  return { mode, type: 'blob', path: (rest ?? '').split('\t')[1] };
+                }),
+            },
+          }),
+          createBlob: async (a: { content: string }) => {
+            names.push('createBlob');
+            if (opts.failBlob) throw Object.assign(new Error('x'), { status: 500 });
+            blobs.push(a.content);
+            return { data: { sha: `b${blobs.length}` } };
+          },
+          createTree: async () => ({ data: { sha: 't1' } }),
+          createCommit: async () => {
+            names.push('createCommit');
+            return { data: { sha: 'c1' } };
+          },
+          createRef: async () => {
+            names.push('createRef');
+            return { data: {} };
+          },
+        },
+        pulls: {
+          create: async (a: Record<string, unknown>) => {
+            names.push('pulls.create');
+            prArgs = a;
+            return { data: { html_url: 'https://github.com/o/r/pull/9', number: 9 } };
+          },
+        },
+      } as unknown as GitHubClient;
+      return { client, names, blobs, prArgs: () => prArgs };
+    }
+    const prDeps = (client: GitHubClient) => ({
+      ...common(),
+      env: { [TOKEN_ENV_VAR]: FAKE_TOKEN },
+      githubClient: () => client,
+      gitInfo: async () => ({ originUrl: 'git@github.com:o/r.git', prefix: '' }),
+      now: () => new Date('2026-12-01T00:00:00Z'),
+    });
+
+    it('opens one PR with the post-fix bytes, then also applies the fixes locally', async () => {
+      const fake = fakeGitHub();
+      const before = await snapshot(work);
+      const c = capture();
+      const code = await run(
+        ['fix', work, '--cache', 'replay', '--pr', '--pr-title', 'Raise the dead'],
+        c.io,
+        prDeps(fake.client),
+      );
+      expect(code).toBe(ExitCode.Ok);
+      expect(c.out.join('')).toContain('Opened pull request #9: https://github.com/o/r/pull/9');
+      expect(fake.names.filter((n) => n === 'createCommit')).toHaveLength(1);
+      expect(fake.names.filter((n) => n === 'pulls.create')).toHaveLength(1);
+      expect(fake.prArgs()).toMatchObject({
+        title: 'Raise the dead',
+        base: 'main',
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        head: expect.stringMatching(/^necro\/fix-2026-12-01-[0-9a-f]{10}$/),
+      });
+      // Every uploaded blob is exactly a file now on disk.
+      const after = await snapshot(work);
+      expect(after).not.toEqual(before);
+      const onDisk = new Set(after.values());
+      expect(fake.blobs.length).toBeGreaterThan(0);
+      for (const b of fake.blobs) expect(onDisk.has(b)).toBe(true);
+      expect(JSON.stringify([c.out, c.err])).not.toContain(FAKE_TOKEN);
+    });
+
+    it('--dry-run with --pr makes no GitHub call and writes nothing', async () => {
+      const fake = fakeGitHub();
+      const before = await snapshot(work);
+      const c = capture();
+      const code = await run(
+        ['fix', work, '--cache', 'replay', '--pr', '--dry-run'],
+        c.io,
+        prDeps(fake.client),
+      );
+      expect(code).toBe(ExitCode.Ok);
+      expect(fake.names).toEqual([]);
+      expect(await snapshot(work)).toEqual(before);
+    });
+
+    it('a failed PR exits 3 and leaves the working tree untouched', async () => {
+      const fake = fakeGitHub({ failBlob: true });
+      const before = await snapshot(work);
+      const c = capture();
+      const code = await run(['fix', work, '--cache', 'replay', '--pr'], c.io, prDeps(fake.client));
+      expect(code).toBe(ExitCode.InternalError);
+      expect(c.err.join('')).toContain('(blob)');
+      expect(await snapshot(work)).toEqual(before);
+    });
+
+    it('--pr with --patch is refused before any scan', async () => {
+      const c = capture();
+      const code = await run(
+        ['fix', work, '--pr', '--patch', 'x.patch'],
+        c.io,
+        prDeps(fakeGitHub().client),
+      );
+      expect(code).toBe(ExitCode.ConfigError);
+    });
   });
 });

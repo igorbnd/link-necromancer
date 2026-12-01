@@ -30,6 +30,9 @@ export type CommandOverrides = Partial<
     | 'stdoutIsTTY'
     | 'stderrIsTTY'
     | 'treeIo'
+    | 'githubClient'
+    | 'gitInfo'
+    | 'now'
   >
 >;
 
