@@ -41,9 +41,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: success criteria_
 
 - [ ] 4. GitHub PR writer
-- [~] 4.1 Implement `github/remote.ts`: parse `origin`, resolve owner, repo and default branch; exit 2 for non-GitHub remotes
+- [x] 4.1 Implement `github/remote.ts`: parse `origin`, resolve owner, repo and default branch; exit 2 for non-GitHub remotes
   - _Requirements: 4.2_
-- [~] 4.2 Implement token presence and scope checking with a clear exit-2 message
+- [x] 4.2 Implement token presence and scope checking with a clear exit-2 message
   - _Requirements: 4.1_
 - [~] 4.3 Implement the branch name as `necro/fix-<date>-<edit-set-hash>`, with `--branch` override and a base-branch guard
   - _Requirements: 4.3, 4.5_
