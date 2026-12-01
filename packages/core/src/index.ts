@@ -145,7 +145,7 @@ export type { Limiter, LimiterOptions } from './probe/limiter.js';
 export { backoffDelay, isRetryable, parseRetryAfter, withRetry } from './probe/retry.js';
 export { DEFAULT_MAX_MAIN_TEXT_CHARS, extractMain } from './text/extract-main.js';
 export { scan, collectEdits } from './scan.js';
-export type { ScanDeps, ScanOptions } from './scan.js';
+export type { ScanDeps, ScanOptions, ScanProgressEvent } from './scan.js';
 export { adjudicate, decideVerdict, isVerifiedSuccessor } from './adjudicate/index.js';
 export { autopsy, decideBySimilarity } from './autopsy/index.js';
 export { isGoodSnapshot } from './autopsy/snapshot.js';

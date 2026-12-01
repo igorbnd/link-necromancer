@@ -297,7 +297,7 @@ error when a model ID is wrong.
 
 ### 11. Observability and limits
 
-11.1. THE system SHALL emit structured progress events per stage per link, suitable for a CLI progress bar or an SSE stream. (deferred)
+11.1. THE system SHALL emit structured progress events per stage per link, suitable for a CLI progress bar or an SSE stream. (minimal form built in necro-cli 2.5: optional `onProgress` on `ScanOptions`; per-stage per-link events remain deferred)
 
 11.2. THE system SHALL accept a maximum-links cap and a wall-clock budget, and WHEN either is hit SHALL finish cleanly with the links completed so far marked as such.
 

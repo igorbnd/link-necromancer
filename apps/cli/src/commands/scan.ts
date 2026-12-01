@@ -3,12 +3,13 @@
  *
  * Scan reads and reports. It never constructs a fix applier: this module imports nothing from
  * `fix/` and derives no edit set and calls no write method, so writing is structurally
- * impossible rather than guarded by a flag. Rendering and report files arrive in tasks 2.2-2.7;
+ * impossible rather than guarded by a flag. It renders progress, summary and evidence, and writes
+ * the report files (`--json`, `--markdown`). Degraded notice and --fail-on are tasks 2.6-2.7;
  * this task wires flags to `core.scan()` and the outcome to `resolveExitCode`.
  */
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { ConfigError, resolveConfig, scan } from '@necro/core';
+import { ConfigError, Redactor, credentialValues, resolveConfig, scan } from '@necro/core';
 import type { Env, RunReport } from '@necro/core';
 import { FlagError, flagsToConfigOptions, parseSharedFlags } from '../flags.js';
 import type { SharedFlags } from '../flags.js';
@@ -16,11 +17,27 @@ import { ExitCode, resolveExitCode } from '../exit.js';
 import type { CommandResult } from '../exit.js';
 import { buildProviders } from '../providers.js';
 import type { BuildProvidersOptions, Providers } from '../providers.js';
+import { renderEvidence } from '../render/evidence.js';
+import { progressWriter, selectProgress } from '../render/progress.js';
+import { renderSummary } from '../render/summary.js';
+import {
+  resolveReportTargets,
+  usesStdout,
+  validateTargets,
+  writeReports,
+} from '../report-files.js';
+import type { WriteReportsDeps } from '../report-files.js';
 
 export interface ScanCommandDeps {
   readonly env: Env;
   readonly cwd: string;
   readonly stderr: (text: string) => void;
+  readonly stdout?: (text: string) => void;
+  /** Whether stdout and stderr are terminals. Progress is live only on a TTY. */
+  readonly stdoutIsTTY?: boolean;
+  readonly stderrIsTTY?: boolean;
+  /** Injected for tests; defaults to the real file writer. */
+  readonly writeFile?: WriteReportsDeps['writeFile'];
   /** Injected for tests. Defaults to the real provider set. */
   readonly buildProviders?: (options: BuildProvidersOptions) => Providers;
   /** Receives the finished report. Renderers and report writers attach here in tasks 2.2-2.7. */
@@ -57,6 +74,10 @@ export async function runScan(
   try {
     const flags = parseSharedFlags(rawFlags);
 
+    const targets = resolveReportTargets(flags);
+    const targetError = validateTargets(targets);
+    if (targetError) return configError(deps, targetError);
+
     const isDir = await stat(root).then(
       (s) => s.isDirectory(),
       () => false,
@@ -77,14 +98,52 @@ export async function runScan(
       root,
     });
 
-    const changedOnly = typeof flags.changedOnly === 'string' ? flags.changedOnly : undefined;
-    const report = await scan(scanDeps, {
-      config,
-      degraded,
-      root,
-      ...(flags.changedOnly !== undefined ? { changedOnly: { base: changedOnly ?? 'HEAD' } } : {}),
+    // A report on stdout keeps stdout parseable: progress and human output go to stderr.
+    const stdout = deps.stdout ?? (() => undefined);
+    const toStderr = usesStdout(targets);
+    const human = progressWriter({
+      reportTargets: [targets.json, targets.markdown],
+      stdout,
+      stderr: deps.stderr,
     });
+    const progress = selectProgress({
+      isTTY: (toStderr ? deps.stderrIsTTY : deps.stdoutIsTTY) ?? false,
+      quiet: flags.quiet,
+      write: human,
+    });
+
+    const changedOnly = typeof flags.changedOnly === 'string' ? flags.changedOnly : undefined;
+    let report: RunReport;
+    try {
+      report = await scan(scanDeps, {
+        config,
+        degraded,
+        root,
+        onProgress: progress.onEvent,
+        ...(flags.changedOnly !== undefined
+          ? { changedOnly: { base: changedOnly ?? 'HEAD' } }
+          : {}),
+      });
+      progress.onEvent({ kind: 'finish' });
+    } finally {
+      progress.close();
+    }
     deps.onReport?.(report, flags);
+
+    human(`${renderSummary(report, { color: flags.color && !toStderr })}\n`);
+    const evidence = renderEvidence(report);
+    if (evidence.length > 0) human(`${evidence}\n`);
+
+    const redactor = new Redactor();
+    redactor.addAll(credentialValues(credentials));
+    const { errors } = await writeReports(
+      { report, config, targets, redactor },
+      { cwd: deps.cwd, stdout, ...(deps.writeFile ? { writeFile: deps.writeFile } : {}) },
+    );
+    if (errors.length > 0) {
+      for (const e of errors) deps.stderr(`necro: ${e}\n`);
+      return { exitCode: ExitCode.ConfigError };
+    }
 
     return {
       exitCode: resolveExitCode({

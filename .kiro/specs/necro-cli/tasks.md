@@ -21,7 +21,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 2.3_
 - [x] 2.4 Implement `render/evidence.ts`: quote pair plus archive timestamp per fix
   - _Requirements: 2.4_
-- [~] 2.5 Implement report writing for `--json` and `--markdown`, including the `-` stdout case that moves human output to stderr
+- [x] 2.5 Implement report writing for `--json` and `--markdown`, including the `-` stdout case that moves human output to stderr
   - _Requirements: 2.5, 2.6_
 - [~] 2.6 Implement the degraded-mode notice naming the missing credential and the lost capability
   - _Requirements: 2.7_

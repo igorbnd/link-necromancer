@@ -49,7 +49,19 @@ export interface ScanDeps {
   readonly cacheStats?: () => { readonly hits: number; readonly misses: number };
 }
 
+/** Coarse progress for a host's progress bar. Pure notification: it never changes a result. */
+export type ScanProgressEvent =
+  | { readonly kind: 'stage'; readonly stage: string }
+  | {
+      readonly kind: 'progress';
+      readonly stage: string;
+      readonly done: number;
+      readonly total: number;
+    };
+
 export interface ScanOptions {
+  /** Called as the run moves through stages and finishes links. Optional; absent means silent. */
+  readonly onProgress?: (event: ScanProgressEvent) => void;
   readonly config: ResolvedConfig;
   /** Which capabilities are missing, from `describeDegradation`. Stated in the report. */
   readonly degraded: DegradedMode;
@@ -91,6 +103,15 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
   // A wrong model ID fails the run here, with the available IDs, not link by link (req 10.4).
   await deps.llm?.ensureReady?.();
 
+  const emit = (event: ScanProgressEvent): void => {
+    try {
+      options.onProgress?.(event);
+    } catch {
+      // A broken progress listener never affects the scan.
+    }
+  };
+  emit({ kind: 'stage', stage: 'exhume' });
+
   const found: ExhumeResult = await exhume(
     { fs: deps.fs, ...(deps.git ? { git: deps.git } : {}) },
     config,
@@ -118,6 +139,7 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
     links = found.links.filter((l) => keep.has(l.docUrl));
   }
 
+  emit({ kind: 'stage', stage: 'links' });
   const probes = new Map<string, Promise<ProbeResult>>();
   const probeOnce = (url: string): Promise<ProbeResult> => {
     let p = probes.get(url);
@@ -226,8 +248,10 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
   }
 
   const concurrency = options.concurrency ?? config.probe.globalConcurrency;
+  let finished = 0;
   const processed = await pool(links, concurrency, stop, async (link, i) => {
     results[i] = await processLink(link);
+    emit({ kind: 'progress', stage: 'links', done: ++finished, total: links.length });
   });
   if (outOfBudget && processed < links.length) truncated = 'budget';
 

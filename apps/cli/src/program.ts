@@ -19,7 +19,10 @@ const defaultIo: Io = {
  * each one records its result through `setResult` instead of exiting.
  */
 export type CommandOverrides = Partial<
-  Pick<ScanCommandDeps, 'env' | 'cwd' | 'buildProviders' | 'onReport'>
+  Pick<
+    ScanCommandDeps,
+    'env' | 'cwd' | 'buildProviders' | 'onReport' | 'writeFile' | 'stdoutIsTTY' | 'stderrIsTTY'
+  >
 >;
 
 export function buildProgram(
@@ -46,6 +49,9 @@ export function buildProgram(
       env: process.env,
       cwd: process.cwd(),
       ...overrides,
+      stdout: io.stdout,
+      stdoutIsTTY: process.stdout.isTTY,
+      stderrIsTTY: process.stderr.isTTY,
       stderr: io.stderr,
     });
     setResult(result.exitCode);
