@@ -15,6 +15,9 @@ fixtures/haunted-repo/repo/
 # Reports are run artifacts.
 necro-report.json
 GRAVEYARD.md
+# Except the recorded haunted report: the dashboard demo and record-report.test.ts read it.
+!fixtures/reports/haunted/necro-report.json
+!fixtures/reports/haunted/GRAVEYARD.md
 
 # Credentials never belong in the repo. See .kiro/steering/tech.md.
 .env

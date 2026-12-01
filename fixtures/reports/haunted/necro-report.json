@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "link-necromancer",
+    "version": "0.1.0"
+  },
+  "startedAt": "2026-01-15T12:00:00.000Z",
+  "root": "fixtures/haunted-repo/repo",
+  "config": {
+    "extraction": {
+      "include": [],
+      "exclude": [],
+      "respectGitignore": true,
+      "codeComments": false
+    },
+    "normalize": {
+      "trackingParams": [
+        "utm_source",
+        "utm_medium",
+        "utm_campaign",
+        "utm_term",
+        "utm_content",
+        "fbclid",
+        "gclid",
+        "mc_cid",
+        "mc_eid",
+        "ref"
+      ]
+    },
+    "probe": {
+      "maxRedirects": 10,
+      "maxBodyBytes": 524288,
+      "timeoutMs": 15000,
+      "perHostConcurrency": 2,
+      "perHostMinIntervalMs": 500,
+      "globalConcurrency": 16,
+      "retries": 3,
+      "retryBaseDelayMs": 500,
+      "retryMaxDelayMs": 30000,
+      "maxMainTextChars": 20000,
+      "cacheTtlMs": 86400000,
+      "userAgent": "link-necromancer/0.1 (+https://github.com/igorbnd/link-necromancer)"
+    },
+    "autopsy": {
+      "thinContentFloorChars": 200,
+      "aliveAt": 0.65,
+      "driftedBelow": 0.35,
+      "weights": {
+        "shingles": 0.6,
+        "title": 0.25,
+        "headings": 0.15
+      },
+      "shingleSize": 5
+    },
+    "resurrect": {
+      "maxCandidates": 5,
+      "preferSameDomain": true
+    },
+    "verify": {
+      "confidenceThreshold": 0.85,
+      "excerptChars": 3000,
+      "repairRetries": 1
+    },
+    "deliver": {
+      "archiveFallback": true,
+      "jsonReportPath": "necro-report.json",
+      "markdownReportPath": "GRAVEYARD.md",
+      "maxBranchSuffix": 20
+    },
+    "limits": {},
+    "cacheMode": "prefer-cache",
+    "cacheDir": ".necro-cache",
+    "failOn": []
+  },
+  "summary": {
+    "counts": {
+      "ALIVE": 1,
+      "RESURRECTED": 2,
+      "ARCHIVED": 4,
+      "DRIFTED": 1,
+      "PARKED": 0,
+      "SOFT_404": 0,
+      "UNRESOLVED": 2
+    },
+    "fixes": 6,
+    "needsHuman": 3
+  },
+  "degraded": {
+    "llm": false,
+    "search": false,
+    "reasons": []
+  },
+  "warnings": [],
+  "fileErrors": [],
+  "stats": {
+    "linksFound": 10,
+    "linksProbed": 10,
+    "cacheHits": 55,
+    "cacheMisses": 0,
+    "elapsedMs": 0,
+    "tokens": {
+      "prompt": 0,
+      "completion": 0
+    }
+  },
+  "links": [
+    {
+      "id": "2bc1d232787729ea",
+      "file": "README.md",
+      "line": 7,
+      "column": 37,
+      "url": "http://wiki.gravel-legacy.invalid/start",
+      "docUrl": "http://wiki.gravel-legacy.invalid/start",
+      "linkText": "Gravel wiki",
+      "addedAt": "2019-03-12T10:00:00.000Z",
+      "cause": "NETWORK_ERROR",
+      "verdict": "ARCHIVED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "network",
+      "signals": [
+        "network-dns"
+      ],
+      "probe": {
+        "redirectChain": [],
+        "networkError": "dns"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20190320083000/http://wiki.gravel-legacy.invalid/start",
+        "timestamp": "20190320083000",
+        "status": 200
+      },
+      "verifications": [],
+      "fix": {
+        "edit": {
+          "file": "README.md",
+          "byteStart": 264,
+          "byteEnd": 303,
+          "expected": "http://wiki.gravel-legacy.invalid/start",
+          "replacement": "https://web.archive.org/web/20190320083000/http://wiki.gravel-legacy.invalid/start"
+        },
+        "archive": {
+          "url": "https://web.archive.org/web/20190320083000/http://wiki.gravel-legacy.invalid/start",
+          "timestamp": "20190320083000",
+          "excerpt": "Welcome to the Gravel wiki. This is the community-maintained companion to the official documentation. Start with the install notes if you are setting up Gravel for the first time, then browse the plugin list for extensions written by other…"
+        }
+      }
+    },
+    {
+      "id": "c77d0772642f9352",
+      "file": "docs/api/overview.md",
+      "line": 6,
+      "column": 17,
+      "url": "https://docs.example.com/old/api-reference",
+      "docUrl": "https://docs.example.com/old/api-reference",
+      "linkText": "API reference",
+      "addedAt": "2021-09-15T09:15:00.000Z",
+      "cause": "HTTP_ERROR",
+      "verdict": "RESURRECTED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "status",
+      "signals": [
+        "http-404"
+      ],
+      "probe": {
+        "status": 404,
+        "finalUrl": "https://docs.example.com/old/api-reference",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20210922140500/https://docs.example.com/old/api-reference",
+        "timestamp": "20210922140500",
+        "status": 200
+      },
+      "verifications": [
+        {
+          "url": "https://docs.example.com/api/reference",
+          "source": "search",
+          "score": 0.96,
+          "reason": "Same title, same headings plus one added section, and the passage on stability appears in both texts.",
+          "evidence": {
+            "oldQuote": "Every function in this reference is stable across minor versions",
+            "newQuote": "Every function in this reference is stable across minor versions",
+            "grounded": true,
+            "oldSource": {
+              "kind": "archive",
+              "url": "https://web.archive.org/web/20210922140500/https://docs.example.com/old/api-reference",
+              "timestamp": "20210922140500"
+            },
+            "newSource": {
+              "url": "https://docs.example.com/api/reference"
+            }
+          }
+        }
+      ],
+      "fix": {
+        "edit": {
+          "file": "docs/api/overview.md",
+          "byteStart": 168,
+          "byteEnd": 210,
+          "expected": "https://docs.example.com/old/api-reference",
+          "replacement": "https://docs.example.com/api/reference"
+        },
+        "successor": {
+          "url": "https://docs.example.com/api/reference",
+          "source": "search",
+          "score": 0.96,
+          "reason": "Same title, same headings plus one added section, and the passage on stability appears in both texts.",
+          "evidence": {
+            "oldQuote": "Every function in this reference is stable across minor versions",
+            "newQuote": "Every function in this reference is stable across minor versions",
+            "grounded": true,
+            "oldSource": {
+              "kind": "archive",
+              "url": "https://web.archive.org/web/20210922140500/https://docs.example.com/old/api-reference",
+              "timestamp": "20210922140500"
+            },
+            "newSource": {
+              "url": "https://docs.example.com/api/reference"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "4bcbd2053fb0c46b",
+      "file": "docs/config.md",
+      "line": 6,
+      "column": 18,
+      "url": "https://docs.example.com/config/reference#legacy-options",
+      "docUrl": "https://docs.example.com/config/reference",
+      "fragment": "legacy-options",
+      "linkText": "legacy options",
+      "addedAt": "2021-09-15T09:15:00.000Z",
+      "cause": "HTTP_ERROR",
+      "verdict": "RESURRECTED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "status",
+      "signals": [
+        "http-404"
+      ],
+      "probe": {
+        "status": 404,
+        "finalUrl": "https://docs.example.com/config/reference",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20210929101500/https://docs.example.com/config/reference",
+        "timestamp": "20210929101500",
+        "status": 200
+      },
+      "verifications": [
+        {
+          "url": "https://docs.example.com/configuration/reference",
+          "source": "search",
+          "score": 0.94,
+          "reason": "Same page under a new path. The section called Legacy options was renamed Deprecated options and its text is unchanged.",
+          "evidence": {
+            "oldQuote": "are keys from older releases that still work but will be removed in the next major version",
+            "newQuote": "are keys from older releases that still work but will be removed in the next major version",
+            "grounded": true,
+            "oldSource": {
+              "kind": "archive",
+              "url": "https://web.archive.org/web/20210929101500/https://docs.example.com/config/reference",
+              "timestamp": "20210929101500"
+            },
+            "newSource": {
+              "url": "https://docs.example.com/configuration/reference"
+            }
+          },
+          "anchor": {
+            "original": "legacy-options",
+            "repaired": "deprecated-options",
+            "lost": false
+          }
+        }
+      ],
+      "fix": {
+        "edit": {
+          "file": "docs/config.md",
+          "byteStart": 246,
+          "byteEnd": 302,
+          "expected": "https://docs.example.com/config/reference#legacy-options",
+          "replacement": "https://docs.example.com/configuration/reference#deprecated-options"
+        },
+        "successor": {
+          "url": "https://docs.example.com/configuration/reference",
+          "source": "search",
+          "score": 0.94,
+          "reason": "Same page under a new path. The section called Legacy options was renamed Deprecated options and its text is unchanged.",
+          "evidence": {
+            "oldQuote": "are keys from older releases that still work but will be removed in the next major version",
+            "newQuote": "are keys from older releases that still work but will be removed in the next major version",
+            "grounded": true,
+            "oldSource": {
+              "kind": "archive",
+              "url": "https://web.archive.org/web/20210929101500/https://docs.example.com/config/reference",
+              "timestamp": "20210929101500"
+            },
+            "newSource": {
+              "url": "https://docs.example.com/configuration/reference"
+            }
+          },
+          "anchor": {
+            "original": "legacy-options",
+            "repaired": "deprecated-options",
+            "lost": false
+          }
+        }
+      }
+    },
+    {
+      "id": "43423a57b243edd4",
+      "file": "docs/guides/ci.md",
+      "line": 6,
+      "column": 41,
+      "url": "https://blog.example.com/posts/ci-pipelines-explained",
+      "docUrl": "https://blog.example.com/posts/ci-pipelines-explained",
+      "linkText": "CI pipelines explained",
+      "addedAt": "2020-06-04T14:30:00.000Z",
+      "cause": "CONTENT_DRIFT",
+      "verdict": "DRIFTED",
+      "action": "flag",
+      "needsHuman": true,
+      "decidedBy": "similarity",
+      "signals": [],
+      "similarity": 0.020833333333333332,
+      "probe": {
+        "status": 200,
+        "finalUrl": "https://blog.example.com/posts/ci-pipelines-explained",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20200611123000/https://blog.example.com/posts/ci-pipelines-explained",
+        "timestamp": "20200611123000",
+        "status": 200
+      },
+      "verifications": [
+        {
+          "url": "https://blog.example.com/posts/faster-builds-remote-caching",
+          "source": "search",
+          "score": 0.41,
+          "reason": "Both posts are about build speed, but the candidate covers remote caching only and omits matrix builds and artifacts.",
+          "rejected": "below-threshold",
+          "evidence": {
+            "oldQuote": "cache your dependencies between runs",
+            "newQuote": "A remote cache stores the output of each build step",
+            "grounded": true,
+            "oldSource": {
+              "kind": "archive",
+              "url": "https://web.archive.org/web/20200611123000/https://blog.example.com/posts/ci-pipelines-explained",
+              "timestamp": "20200611123000"
+            },
+            "newSource": {
+              "url": "https://blog.example.com/posts/faster-builds-remote-caching"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "7eb9d0b8eb674c7a",
+      "file": "docs/guides/community.md",
+      "line": 6,
+      "column": 42,
+      "url": "https://community.example.org/gravel/call-notes-2020",
+      "docUrl": "https://community.example.org/gravel/call-notes-2020",
+      "addedAt": "2020-06-04T14:30:00.000Z",
+      "cause": "HTTP_ERROR",
+      "verdict": "UNRESOLVED",
+      "action": "flag",
+      "needsHuman": true,
+      "decidedBy": "status",
+      "signals": [
+        "http-404"
+      ],
+      "probe": {
+        "status": 404,
+        "finalUrl": "https://community.example.org/gravel/call-notes-2020",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "verifications": []
+    },
+    {
+      "id": "19b117aaa6415aba",
+      "file": "docs/guides/community.md",
+      "line": 8,
+      "column": 10,
+      "url": "https://forum.example.org/gravel-users/welcome-thread",
+      "docUrl": "https://forum.example.org/gravel-users/welcome-thread",
+      "linkText": "Gravel Forum",
+      "addedAt": "2020-06-04T14:30:00.000Z",
+      "cause": "HTTP_ERROR",
+      "verdict": "UNRESOLVED",
+      "action": "flag",
+      "needsHuman": true,
+      "decidedBy": "status",
+      "signals": [
+        "http-404"
+      ],
+      "probe": {
+        "status": 404,
+        "finalUrl": "https://forum.example.org/gravel-users/welcome-thread",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "verifications": []
+    },
+    {
+      "id": "d9a18884530dec08",
+      "file": "docs/guides/domains.md",
+      "line": 7,
+      "column": 74,
+      "url": "https://parked.example.com/gravel/custom-domains",
+      "docUrl": "https://parked.example.com/gravel/custom-domains",
+      "linkText": "custom domain setup",
+      "addedAt": "2021-09-15T09:15:00.000Z",
+      "cause": "PARKED",
+      "verdict": "ARCHIVED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "heuristics",
+      "signals": [
+        "parked-provider",
+        "thin-content"
+      ],
+      "probe": {
+        "status": 200,
+        "finalUrl": "https://parked.example.com/lander?domain=parked.example.com&provider=sedoparking",
+        "redirectChain": [
+          "https://parked.example.com/gravel/custom-domains",
+          "https://parked.example.com/lander?domain=parked.example.com&provider=sedoparking"
+        ],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20211002081000/https://parked.example.com/gravel/custom-domains",
+        "timestamp": "20211002081000",
+        "status": 200
+      },
+      "verifications": [],
+      "fix": {
+        "edit": {
+          "file": "docs/guides/domains.md",
+          "byteStart": 249,
+          "byteEnd": 297,
+          "expected": "https://parked.example.com/gravel/custom-domains",
+          "replacement": "https://web.archive.org/web/20211002081000/https://parked.example.com/gravel/custom-domains"
+        },
+        "archive": {
+          "url": "https://web.archive.org/web/20211002081000/https://parked.example.com/gravel/custom-domains",
+          "timestamp": "20211002081000",
+          "excerpt": "This walkthrough shows how to serve a Gravel site from your own domain. Create a CNAME record that points your domain at the host that serves your build output, then add the domain to the deploy settings. Wait for DNS to propagate, which…"
+        }
+      }
+    },
+    {
+      "id": "05d003d235609b1b",
+      "file": "docs/guides/domains.md",
+      "line": 11,
+      "column": 55,
+      "url": "https://certs.example.com/guides/tls-renewal",
+      "docUrl": "https://certs.example.com/guides/tls-renewal",
+      "linkText": "TLS renewal guide",
+      "addedAt": "2021-09-15T09:15:00.000Z",
+      "cause": "SOFT_404",
+      "verdict": "ARCHIVED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "heuristics",
+      "signals": [
+        "soft404-title",
+        "soft404-status-text",
+        "thin-content"
+      ],
+      "probe": {
+        "status": 200,
+        "finalUrl": "https://certs.example.com/guides/tls-renewal",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20211004170300/https://certs.example.com/guides/tls-renewal",
+        "timestamp": "20211004170300",
+        "status": 200
+      },
+      "verifications": [],
+      "fix": {
+        "edit": {
+          "file": "docs/guides/domains.md",
+          "byteStart": 446,
+          "byteEnd": 490,
+          "expected": "https://certs.example.com/guides/tls-renewal",
+          "replacement": "https://web.archive.org/web/20211004170300/https://certs.example.com/guides/tls-renewal"
+        },
+        "archive": {
+          "url": "https://web.archive.org/web/20211004170300/https://certs.example.com/guides/tls-renewal",
+          "timestamp": "20211004170300",
+          "excerpt": "Certificates issued for your site expire after ninety days, so renewal has to be automatic. Check the expiry date of the installed certificate with your hosting dashboard, then enable the renewal job so that a new certificate is requested…"
+        }
+      }
+    },
+    {
+      "id": "e06ea0c72ace0e93",
+      "file": "docs/guides/getting-started.md",
+      "line": 5,
+      "column": 42,
+      "url": "https://docs.example.com/guide/getting-started",
+      "docUrl": "https://docs.example.com/guide/getting-started",
+      "linkText": "quickstart",
+      "addedAt": "2023-02-20T16:45:00.000Z",
+      "cause": "OK",
+      "verdict": "ALIVE",
+      "action": "none",
+      "needsHuman": false,
+      "decidedBy": "similarity",
+      "signals": [],
+      "similarity": 0.9340659340659341,
+      "probe": {
+        "status": 200,
+        "finalUrl": "https://docs.example.com/guide/getting-started",
+        "redirectChain": [],
+        "contentType": "text/html; charset=utf-8"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20230305091200/https://docs.example.com/guide/getting-started",
+        "timestamp": "20230305091200",
+        "status": 200
+      },
+      "verifications": []
+    },
+    {
+      "id": "94949a9f495cd4d2",
+      "file": "docs/migration/legacy-wiki.md",
+      "line": 6,
+      "column": 17,
+      "url": "http://wiki.gravel-legacy.invalid/install-notes",
+      "docUrl": "http://wiki.gravel-legacy.invalid/install-notes",
+      "linkText": "install notes",
+      "addedAt": "2019-03-12T10:00:00.000Z",
+      "cause": "NETWORK_ERROR",
+      "verdict": "ARCHIVED",
+      "action": "replace",
+      "needsHuman": false,
+      "decidedBy": "network",
+      "signals": [
+        "network-dns"
+      ],
+      "probe": {
+        "redirectChain": [],
+        "networkError": "dns"
+      },
+      "snapshot": {
+        "url": "https://web.archive.org/web/20190402101500/http://wiki.gravel-legacy.invalid/install-notes",
+        "timestamp": "20190402101500",
+        "status": 200
+      },
+      "verifications": [],
+      "fix": {
+        "edit": {
+          "file": "docs/migration/legacy-wiki.md",
+          "byteStart": 201,
+          "byteEnd": 248,
+          "expected": "http://wiki.gravel-legacy.invalid/install-notes",
+          "replacement": "https://web.archive.org/web/20190402101500/http://wiki.gravel-legacy.invalid/install-notes"
+        },
+        "archive": {
+          "url": "https://web.archive.org/web/20190402101500/http://wiki.gravel-legacy.invalid/install-notes",
+          "timestamp": "20190402101500",
+          "excerpt": "These notes describe how to install Gravel from source on Linux and macOS. You need a recent Node runtime and a C compiler for the image plugin. Download the release tarball, unpack it, and run the install script from the unpacked…"
+        }
+      }
+    }
+  ]
+}
