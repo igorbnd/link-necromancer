@@ -1,19 +1,19 @@
 # Progress
-**Phase:** graveyard-dashboard built; waiting on a Cloudflare login to deploy. **Next:** deploy, the free-plan spike, acceptance (tasks 1.4, 9.x).
+**Phase:** dashboard deployed on the free plan. **Next:** 9.5 (human browser check), then the submission kit (runbook 5.4).
 ## Done
 - core-pipeline tasks 1-16 (all non-deferred). Haunted acceptance, negative-evidence, degraded and calibration tests pass in replay.
 - necro-cli (all non-deferred tasks): scan, fix, `--pr`, redaction, acceptance. `pnpm necro:demo` works with no keys.
-- graveyard-dashboard tasks 1-8 except 1.4: URL guard, GitHub file system, KV cache, rate limit, scan job, Hono API, Workflow, SPA with the "Try the haunted demo" button, export bar. 1,615 tests green. A live scan of a public repo ran end to end under `wrangler dev` with no account.
-- Recorded haunted report: `fixtures/reports/haunted/` (bundled into the SPA for the demo button).
-- R0: logs, recovery steering, MCP config, evidence-reviewer agent, log-usage steering, `.env` loading.
+- graveyard-dashboard tasks 1-9.4: deployed, haunted demo button, live scans complete on the free plan. 1,654 tests green.
+- Live scans of `sindresorhus/is` and `sindresorhus/ky` complete inside the free caps with no false fix. They found six bugs replay could not (see the usage log, 1 Dec "dashboard deployed").
+- Free-plan spike (1.4): the 50-subrequest limit is per invocation; a sleep between Workflow steps resets it.
 ## Next
-- **Human, once:** `pnpm exec wrangler login`, then `wrangler kv namespace create SCAN_KV` (paste the id into `apps/web/wrangler.jsonc`), then `wrangler secret put GITHUB_TOKEN`, `NEBIUS_API_KEY`, `TAVILY_API_KEY`. Commands are in `apps/web/README.md`.
-- Then: deploy (9.1), the free-plan subrequest spike (1.4, settles the free caps), acceptance on the hosted URL (9.3 to 9.5), URL into the README and this file.
-- If the free plan is too small for a live scan: ship replay-only (the demo button already works) and ask before paying.
+- **Human:** 9.5 on the live URL: Tab through the page with no mouse (submit, demo, filters, evidence, replay), and once with the OS "reduce motion" setting on (the ghost should appear without rising and the Replay button should be gone).
+- Submission kit in `docs/submission/` (runbook 5.4).
+- Optional, if ahead on Thu 12:00 PT: MCP `check_links` (runbook §4 exception).
 ## Blockers
-- Cloudflare login (interactive). Nothing else.
+- None.
 ## Live URLs
-- None yet.
+- Dashboard: https://link-necromancer.bondarenko-12.workers.dev
 ## Schedule check
 - 30 Nov evening: on schedule.
-- 1 Dec: core-pipeline, necro-cli and the dashboard code are done. The runbook had the dashboard replay demo on Thu 3 Dec morning and deploy that afternoon, so about two days ahead. The remaining risk is the deploy and the free-plan limits, not code.
+- 1 Dec: core-pipeline, necro-cli and the dashboard are done and deployed. The runbook targeted deploy for Thu 3 Dec afternoon, so about two days ahead.
