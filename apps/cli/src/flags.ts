@@ -10,8 +10,8 @@
  * the documented defaults) by handing the converted value to `resolveConfig`, which validates it.
  */
 
-import { CacheMode } from '@necro/core';
-import type { NecroConfigInput } from '@necro/core';
+import { CacheMode, VERDICTS } from '@necro/core';
+import type { NecroConfigInput, Verdict } from '@necro/core';
 import { InvalidArgumentError, Option } from 'commander';
 import type { Command } from 'commander';
 import { z } from 'zod';
@@ -49,6 +49,21 @@ export function collect(raw: string, previous: readonly string[] | undefined): s
   return [...(previous ?? []), raw];
 }
 
+/**
+ * Accumulates `--fail-on` values, accepting spaces or commas between verdicts, and rejects any
+ * value outside the core verdict vocabulary (3.6). Case-sensitive: the vocabulary is upper case.
+ */
+export function collectVerdicts(raw: string, previous: readonly string[] | undefined): string[] {
+  const parts = raw.split(',').filter((p) => p.length > 0);
+  for (const part of parts) {
+    if (!(VERDICTS as readonly string[]).includes(part)) {
+      throw new InvalidArgumentError(
+        `unknown verdict ${JSON.stringify(part)}; expected one of ${VERDICTS.join(', ')}`,
+      );
+    }
+  }
+  return [...(previous ?? []), ...parts];
+}
 // ---------------------------------------------------------------------------
 // Validated option shapes.
 // ---------------------------------------------------------------------------
@@ -67,6 +82,8 @@ export const SharedFlags = z.object({
   exclude: z.array(z.string().min(1)).optional(),
   codeComments: z.boolean().optional(),
   cache: CacheMode.optional(),
+  /** Absent means the config default, which is the empty set for scan and fix (3.2). */
+  failOn: z.array(z.enum(VERDICTS)).min(1).optional(),
   concurrency: z.int().min(1).optional(),
   json: OptionalValue.optional(),
   markdown: OptionalValue.optional(),
@@ -110,6 +127,11 @@ export function addSharedFlags(cmd: Command): Command {
       new Option('--cache <mode>', 'provider cache behaviour')
         .choices(CacheMode.options)
         .argParser(parseCacheMode),
+    )
+    .option(
+      '--fail-on <verdict...>',
+      `exit 1 when any of these verdicts is found (${VERDICTS.join(', ')})`,
+      collectVerdicts,
     )
     .option('--concurrency <n>', 'global probe concurrency', parsePositiveInt)
     .option('--json [file]', 'write necro-report.json, or to file, or to stdout with -')
@@ -174,6 +196,7 @@ export function flagsToConfigOptions(flags: SharedFlags): NecroConfigInput {
   if (flags.threshold !== undefined) options.verify = { confidenceThreshold: flags.threshold };
   if (flags.concurrency !== undefined) options.probe = { globalConcurrency: flags.concurrency };
   if (flags.cache !== undefined) options.cacheMode = flags.cache;
+  if (flags.failOn !== undefined) options.failOn = [...new Set<Verdict>(flags.failOn)];
 
   const limits: NonNullable<NecroConfigInput['limits']> = {};
   if (flags.maxLinks !== undefined) limits.maxLinks = flags.maxLinks;

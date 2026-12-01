@@ -4,8 +4,8 @@
  * Scan reads and reports. It never constructs a fix applier: this module imports nothing from
  * `fix/` and derives no edit set and calls no write method, so writing is structurally
  * impossible rather than guarded by a flag. It renders progress, summary and evidence, and writes
- * the report files (`--json`, `--markdown`). It prints the degraded notice (2.7). --fail-on is task 2.7 of the tasks list;
- * this task wires flags to `core.scan()` and the outcome to `resolveExitCode`.
+ * the report files (`--json`, `--markdown`). It prints the degraded notice (2.7). The exit code comes from `resolveExitCode`, with
+ * `failOn` taken from the resolved config (`--fail-on` over file over `NECRO_FAIL_ON`; 3.1, 3.2, 3.6).
  */
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';

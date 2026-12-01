@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addFixFlags,
   addSharedFlags,
+  collectVerdicts,
   FlagError,
   flagsToConfigOptions,
   parseFixFlags,
@@ -128,6 +129,23 @@ describe('shared flags', () => {
   });
 });
 
+describe('collectVerdicts', () => {
+  it('accepts spaces and commas, and rejects anything outside the vocabulary', () => {
+    expect(collectVerdicts('ARCHIVED,PARKED', ['DRIFTED'])).toEqual([
+      'DRIFTED',
+      'ARCHIVED',
+      'PARKED',
+    ]);
+    expect(() => collectVerdicts('archived', undefined)).toThrow(/unknown verdict/);
+    expect(() => collectVerdicts('ALIVE,NOPE', undefined)).toThrow(/NOPE/);
+  });
+  it('maps to config failOn only when passed', () => {
+    expect(flagsToConfigOptions(parseSharedFlags({})).failOn).toBeUndefined();
+    expect(flagsToConfigOptions(parseSharedFlags({ failOn: ['PARKED', 'PARKED'] })).failOn).toEqual(
+      ['PARKED'],
+    );
+  });
+});
 describe('fix-only flags', () => {
   it('parses dry-run, pr, branch, base, pr-title, patch and allow-dirty', () => {
     const raw = parse(

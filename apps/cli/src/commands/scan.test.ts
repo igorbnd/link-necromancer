@@ -68,6 +68,53 @@ describe('necro scan', () => {
     );
   });
 
+  it('applies --fail-on: matched exits 1, unmatched exits 0, default empty exits 0', async () => {
+    const common = { buildProviders: failing, env: {} };
+    expect(await run(['scan', dir], io, common)).toBe(ExitCode.Ok);
+    expect(await run(['scan', dir, '--fail-on', 'UNRESOLVED'], io, common)).toBe(
+      ExitCode.FailOnMatched,
+    );
+    expect(await run(['scan', dir, '--fail-on', 'ALIVE,DRIFTED'], io, common)).toBe(ExitCode.Ok);
+    expect(await run(['scan', dir, '--fail-on', 'DRIFTED', 'UNRESOLVED'], io, common)).toBe(
+      ExitCode.FailOnMatched,
+    );
+  });
+  it('--fail-on overrides NECRO_FAIL_ON', async () => {
+    const env = { NECRO_FAIL_ON: 'UNRESOLVED' };
+    const code = await run(['scan', dir, '--fail-on', 'DRIFTED'], io, {
+      buildProviders: failing,
+      env,
+    });
+    expect(code).toBe(ExitCode.Ok);
+  });
+  it('--fail-on still decides the exit code with --json -, and stdout stays a report', async () => {
+    const out: string[] = [];
+    const code = await run(
+      ['scan', dir, '--json', '-', '--fail-on', 'UNRESOLVED'],
+      { stdout: (t) => out.push(t), stderr: () => undefined },
+      { buildProviders: failing, env: {} },
+    );
+    expect(code).toBe(ExitCode.FailOnMatched);
+    expect(() => JSON.parse(out.join('')) as unknown).not.toThrow();
+  });
+  it('exits 4 over a matched --fail-on when truncated', async () => {
+    await writeFile(join(dir, 'b.md'), '[y](https://dead.example.com/b)\n');
+    const code = await run(['scan', dir, '--max-links', '1', '--fail-on', 'UNRESOLVED'], io, {
+      buildProviders: failing,
+      env: {},
+    });
+    expect(code).toBe(ExitCode.Truncated);
+  });
+  it('exits 2 for an unknown --fail-on verdict', async () => {
+    const err: string[] = [];
+    const code = await run(
+      ['scan', dir, '--fail-on', 'BOGUS'],
+      { stdout: () => undefined, stderr: (t) => err.push(t) },
+      { buildProviders: failing, env: {} },
+    );
+    expect(code).toBe(ExitCode.ConfigError);
+    expect(err.join('')).toContain('BOGUS');
+  });
   it('exits 2 for a missing directory and for an out-of-range flag', async () => {
     expect(await run(['scan', join(dir, 'nope')], io, { env: {} })).toBe(ExitCode.ConfigError);
     expect(await run(['scan', dir, '--threshold', '2'], io, { env: {} })).toBe(

@@ -23,9 +23,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 2.4_
 - [x] 2.5 Implement report writing for `--json` and `--markdown`, including the `-` stdout case that moves human output to stderr
   - _Requirements: 2.5, 2.6_
-- [~] 2.6 Implement the degraded-mode notice naming the missing credential and the lost capability
+- [x] 2.6 Implement the degraded-mode notice naming the missing credential and the lost capability
   - _Requirements: 2.7_
-- [~] 2.7 Implement `--fail-on` and the exit-code decision
+- [x] 2.7 Implement `--fail-on` and the exit-code decision
   - _Requirements: 3.1, 3.2, 3.6_
 
 - [ ] 3. `necro fix`

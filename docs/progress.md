@@ -25,6 +25,7 @@
 ## Next
 
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).
+- necro-cli 2.7 done: `--fail-on <verdict...>` (scan and fix flag group), validated against core `VERDICTS` (unknown value is exit 2), overrides file and `NECRO_FAIL_ON`, default empty set. Tests cover exits 0/1/2/4 and `--json -`.
 - necro-cli: open `.kiro/specs/necro-cli/tasks.md`, Run all tasks.
 
 ## Blockers
