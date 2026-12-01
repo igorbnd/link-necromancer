@@ -9,6 +9,8 @@ export default defineConfig({
       // Resolve workspace packages to their TypeScript sources, so tests and the
       // PostFileSave hook run without a build step first. The build still emits dist/
       // for publishing; tests simply never depend on it being current.
+      // The more specific alias first: Vite matches aliases in order, by prefix.
+      '@necro/core/node': resolve('./packages/core/src/node.ts'),
       '@necro/core': resolve('./packages/core/src/index.ts'),
     },
   },

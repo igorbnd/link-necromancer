@@ -154,12 +154,23 @@ export { verifyAll, verifyCandidate, selectBest } from './verify/index.js';
 export { isGrounded, normalizeForGrounding } from './verify/ground.js';
 export { repairAnchor } from './url/anchor.js';
 export type { AnchorOutcome } from './url/anchor.js';
-export { applyEdits, editFor, invertEdits, replacementFor, safeDestination } from './deliver/edits.js';
+export {
+  applyEdits,
+  editFor,
+  invertEdits,
+  replacementFor,
+  safeDestination,
+} from './deliver/edits.js';
 export type { ApplyOptions, ApplyResult, FileOutcome } from './deliver/edits.js';
 export { REPORT_SCHEMA_VERSION, serializeReport, toJsonReport } from './deliver/report-json.js';
 export type { JsonLink, JsonReport } from './deliver/report-json.js';
 export { toMarkdownReport } from './deliver/report-md.js';
 export { createWaybackArchive, ArchiveUnavailableError } from './providers/archive-wayback.js';
 export { createTavilySearch, SearchUnavailableError } from './providers/search-tavily.js';
-export { createOpenAiLlm, MalformedResponseError, ModelValidationError } from './providers/llm-openai.js';
+export {
+  createOpenAiLlm,
+  MalformedResponseError,
+  ModelValidationError,
+} from './providers/llm-openai.js';
+export { PROVIDER_NAMES } from './providers/types.js';
 export type { Archive, HttpClient, Llm, Search } from './providers/types.js';
