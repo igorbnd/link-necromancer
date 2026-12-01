@@ -5,8 +5,8 @@
  * and evidence), then applies the core edit set to the working tree through `fix/apply.ts`. The
  * edits come from core, so they are byte-exact with an expected-bytes guard.
  *
- * Not yet built, and refused with exit 2 rather than ignored (a silent write would break the
- * promise of `--dry-run` and `--patch`): `--patch` (3.4), `--pr` (task 4).
+ * `--dry-run` prints the diff, `--patch <file>` writes it to a file; neither touches the tree.
+ * Not yet built, and refused with exit 2 rather than ignored: `--pr` (task 4).
  * The dirty-tree guard (`fix/dirty-guard.ts`, requirement 6.1) runs after the scan and before any
  * write: a file that is both dirty in git and about to be edited refuses the run with exit 2,
  * unless `--allow-dirty`. Outside a git working tree there is no guard, and the run says so.
@@ -16,6 +16,7 @@ import type { Git, ResolvedConfig, RunReport } from '@necro/core';
 import { nodeGit } from '@necro/core/node';
 import { NOT_A_REPO_NOTICE, checkDirtyTree, renderDirtyRefusal } from '../fix/dirty-guard.js';
 import { renderUnifiedDiff } from '../fix/diff.js';
+import { writePatch } from '../fix/patch.js';
 import { applyToTree, nodeTreeIo, planTree, selectEdits } from '../fix/apply.js';
 import type { FixResult, TreeIo } from '../fix/apply.js';
 import { FlagError, parseFixFlags } from '../flags.js';
@@ -58,12 +59,8 @@ export async function runFix(
     }
     throw error;
   }
-  const unsupported = [
-    flags.patch !== undefined ? '--patch' : undefined,
-    flags.pr ? '--pr' : undefined,
-  ].filter((f): f is string => f !== undefined);
-  if (unsupported.length > 0) {
-    deps.stderr(`necro: ${unsupported.join(', ')} not implemented yet; nothing was changed\n`);
+  if (flags.pr) {
+    deps.stderr('necro: --pr not implemented yet; nothing was changed\n');
     return { exitCode: ExitCode.ConfigError };
   }
 
@@ -95,6 +92,23 @@ export async function runFix(
       }
       out(
         `Dry run: ${edits.length} fix${edits.length === 1 ? '' : 'es'} would change ${plan.changes.length} file${plan.changes.length === 1 ? '' : 's'}. Nothing was written.\n`,
+      );
+      return scanned;
+    }
+    if (flags.patch !== undefined) {
+      // Like --dry-run: nothing in the tree is written, so no dirty guard. `git apply` is the
+      // check at apply time.
+      const patch = await writePatch(
+        { root: captured.root, edits, target: flags.patch },
+        { cwd: deps.cwd, ...(deps.treeIo ? { treeIo: deps.treeIo } : {}) },
+      );
+      for (const o of patch.outcomes) {
+        deps.stderr(`necro: ${o.status} ${o.file}${o.note ? `: ${o.note}` : ''}\n`);
+      }
+      out(
+        patch.written
+          ? `Wrote patch for ${patch.files.length} file${patch.files.length === 1 ? '' : 's'} to ${patch.written}. The working tree was not changed; apply with: git apply ${flags.patch}\n`
+          : 'No changes to write; no patch file was created. The working tree was not changed.\n',
       );
       return scanned;
     }
