@@ -28,7 +28,7 @@ import type { GitHubClient } from '../github/client.js';
 import { readGitInfo } from '../github/git-info.js';
 import type { GitInfo } from '../github/git-info.js';
 import { editSetHash, resolveBranch, utcDate } from '../github/branch.js';
-import { renderPrBody } from '../github/pr-body.js';
+import { renderNeedsHumanSection, renderPrBody } from '../github/pr-body.js';
 import { openPullRequest } from '../github/pr-writer.js';
 import { resolveRepo } from '../github/remote.js';
 import { checkToken, missingTokenError, readToken } from '../github/token.js';
@@ -152,7 +152,13 @@ export async function runFix(
       return { exitCode: ExitCode.ConfigError };
     }
     if (guard.kind === 'not-a-repo') deps.stderr(`${NOT_A_REPO_NOTICE}\n`);
-    if (flags.pr && token !== undefined) {
+    if (flags.pr && edits.length === 0) {
+      // Requirement 4.9: nothing clears the threshold, so no token check, no GitHub call, no
+      // branch, no PR. Print what needs a person instead.
+      out(
+        `No fixes clear the confidence threshold; no branch or pull request was created.\n\n${renderNeedsHumanSection(captured.report.results, edits, captured.config.verify.confidenceThreshold)}\n`,
+      );
+    } else if (flags.pr && token !== undefined) {
       const pr = await runPr({
         flags,
         token,

@@ -5,7 +5,7 @@
  * Pure: returns a string and touches no stream. The verdict and cause names come from core
  * unchanged. `color: false` (from `--no-color`) yields output with no ANSI escapes.
  */
-import { VERDICTS } from '@necro/core';
+import { VERDICTS, editFor } from '@necro/core';
 import type { LinkResult, RunReport, Verdict } from '@necro/core';
 
 export interface SummaryOptions {
@@ -28,7 +28,7 @@ const paint = (color: boolean, code: string, text: string): string =>
 
 /** The URL a result proposes, if any: the edit's replacement, else the best candidate, else the snapshot. */
 function newUrl(r: LinkResult): string | undefined {
-  return r.edit?.replacement ?? r.best?.candidate.url ?? r.condition.snapshot?.url;
+  return editFor(r)?.replacement ?? r.best?.candidate.url ?? r.condition.snapshot?.url;
 }
 
 function score(r: LinkResult): string {

@@ -5,12 +5,19 @@ import { formatArchiveTimestamp, renderEvidence } from './evidence.js';
 
 function fix(over: Record<string, unknown> = {}): LinkResult {
   return {
-    link: { file: 'docs/a.md', line: 7, rawUrl: 'https://old.example/x' },
+    link: {
+      file: 'docs/a.md',
+      line: 7,
+      rawUrl: 'https://old.example/x',
+      byteStart: 0,
+      byteEnd: 21,
+    },
     condition: { cause: 'HTTP_ERROR' },
     verdict: 'RESURRECTED',
-    edit: { replacement: 'https://new.example/x' },
+    action: 'replace',
     best: {
       score: 0.94,
+      candidate: { url: 'https://new.example/x' },
       evidence: {
         oldQuote: 'stable across\nminor versions',
         newQuote: 'stable across minor versions',
@@ -36,7 +43,7 @@ describe('renderEvidence', () => {
   });
 
   it('skips results without an edit and returns empty when no fix exists', () => {
-    expect(renderEvidence(report([fix({ edit: undefined, verdict: 'DRIFTED' })]))).toBe('');
+    expect(renderEvidence(report([fix({ action: 'flag', verdict: 'DRIFTED' })]))).toBe('');
   });
 
   it('falls back to the condition snapshot and says when there is no quote pair', () => {
@@ -45,7 +52,10 @@ describe('renderEvidence', () => {
         fix({
           verdict: 'ARCHIVED',
           best: undefined,
-          condition: { cause: 'PARKED', snapshot: { timestamp: '20180101000000' } },
+          condition: {
+            cause: 'PARKED',
+            snapshot: { timestamp: '20180101000000', url: 'https://web.archive.org/web/2018id_/x' },
+          },
         }),
       ]),
     );

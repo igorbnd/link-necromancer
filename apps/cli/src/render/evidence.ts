@@ -2,10 +2,11 @@
  * Evidence block (necro-cli requirement 2.4): for every proposed fix, both evidence quotes and
  * the archive timestamp.
  *
- * Pure: returns a string and touches no stream. A proposed fix is a result carrying an edit.
+ * Pure: returns a string and touches no stream. A proposed fix is a result core derives an edit for (`editFor`); results do not store `edit`.
  * Quotes come from the verified evidence, else from the best verification. A fix with no quote
  * pair (an ARCHIVED replacement) says so rather than omitting the lines.
  */
+import { editFor } from '@necro/core';
 import type { LinkResult, RunReport } from '@necro/core';
 
 /** `20210922140500` to `2021-09-22 14:05 UTC`. Anything else is returned as given. */
@@ -29,7 +30,7 @@ export function renderFixEvidence(r: LinkResult): string {
   const oldQuote = ev && ev.oldQuote.trim() !== '' ? `"${oneLine(ev.oldQuote)}"` : NONE;
   const newQuote = ev && ev.newQuote.trim() !== '' ? `"${oneLine(ev.newQuote)}"` : NONE;
   return [
-    `${r.link.file}:${r.link.line}  ${r.link.rawUrl}  -> ${r.edit?.replacement ?? ''}`,
+    `${r.link.file}:${r.link.line}  ${r.link.rawUrl}  -> ${editFor(r)?.replacement ?? ''}`,
     `  Archive snapshot: ${archiveTimestamp(r)}`,
     `  Old page quote:   ${oldQuote}`,
     `  New page quote:   ${newQuote}`,
@@ -38,7 +39,7 @@ export function renderFixEvidence(r: LinkResult): string {
 
 /** Evidence for every proposed fix in the report, or an empty string when there are none. */
 export function renderEvidence(report: RunReport): string {
-  const fixes = report.results.filter((r) => r.edit !== undefined);
+  const fixes = report.results.filter((r) => editFor(r) !== undefined);
   if (fixes.length === 0) return '';
   return `Evidence (${fixes.length})\n${fixes.map(renderFixEvidence).join('\n\n')}\n`;
 }

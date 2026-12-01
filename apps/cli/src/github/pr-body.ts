@@ -18,8 +18,12 @@
  * Untrusted text (URLs, file paths, quotes, model reasons, model IDs) goes through `escapeText`.
  * It never emits a raw `|`, `<`, `>` or `&`, backslash-escapes markdown punctuation, and breaks
  * `@mention` and `#ref` autolinks, so a hostile page cannot close `<details>`, inject HTML, add
- * table cells, or ping anyone. Known limit: GitHub caps a PR body at 65536 characters and this
- * does not truncate (see design Deviations).
+ * table cells, or ping anyone.
+ *
+ * Size: GitHub caps a PR body at 65536 characters (`PR_BODY_MAX_CHARS`). When the body is longer,
+ * collapsed evidence blocks are dropped from the end, as many as needed, and a note says how many
+ * were omitted. The summary, both tables and the footer are always kept. Deterministic: the same
+ * input drops the same blocks. If the tables alone exceed the cap nothing more is dropped.
  */
 import type { Edit, LinkResult, ResolvedConfig, RunReport, Verdict } from '@necro/core';
 import { VERDICTS, editFor } from '@necro/core';
@@ -32,7 +36,12 @@ export interface PrBodyInput {
   readonly config: Pick<ResolvedConfig, 'llm'> & {
     readonly verify: Pick<ResolvedConfig['verify'], 'confidenceThreshold'>;
   };
+  /** Character cap for the body; defaults to GitHub's limit. Tests lower it. */
+  readonly maxChars?: number;
 }
+
+/** GitHub's hard limit on a pull request body, in characters. */
+export const PR_BODY_MAX_CHARS = 65536;
 
 const RUN_LINE_PREFIX = 'Run timestamp: ';
 
@@ -170,7 +179,58 @@ const code = (s: string): string => {
   return `${fence}${pad}${one}${pad}${fence}`;
 };
 
+/** Results that need a person: every non-ALIVE result without an applied edit. */
+export function needsHuman(
+  results: readonly LinkResult[],
+  edits: readonly Edit[],
+): readonly LinkResult[] {
+  const applied = new Set(edits.map(editKey));
+  return results.filter((r) => {
+    const e = editFor(r);
+    const isApplied = e !== undefined && applied.has(editKey(e));
+    return !isApplied && r.verdict !== 'ALIVE';
+  });
+}
+
+/** The "Needs a human" markdown section (heading, table or an all-clear line). */
+export function renderNeedsHumanSection(
+  results: readonly LinkResult[],
+  edits: readonly Edit[],
+  threshold: number,
+): string {
+  const human = needsHuman(results, edits);
+  const out = ['### Needs a human', ''];
+  if (human.length === 0) {
+    out.push('Nothing needs a human.');
+  } else {
+    out.push(
+      '| File | Line | URL | Verdict | Cause | Why |',
+      '|---|---|---|---|---|---|',
+      ...human.map((r) => needsHumanRow(r, threshold)),
+    );
+  }
+  return out.join('\n');
+}
+
 export function renderPrBody(input: PrBodyInput): string {
+  const max = input.maxChars ?? PR_BODY_MAX_CHARS;
+  const full = renderWith(input, Infinity);
+  if (full.text.length <= max || full.blocks === 0) return full.text;
+  // Largest number of evidence blocks that fits; the note adds a constant, so size is monotone.
+  let lo = 0;
+  let hi = full.blocks - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (renderWith(input, mid).text.length <= max) lo = mid;
+    else hi = mid - 1;
+  }
+  return renderWith(input, lo).text;
+}
+
+function renderWith(
+  input: PrBodyInput,
+  keep: number,
+): { readonly text: string; readonly blocks: number } {
   const { report, edits, config } = input;
   const applied = new Set(edits.map(editKey));
   // Results do not carry their edit; core derives it from the result (`editFor`), as `collectEdits`
@@ -179,8 +239,6 @@ export function renderPrBody(input: PrBodyInput): string {
     const e = editFor(r);
     return e !== undefined && applied.has(editKey(e));
   });
-  const fixSet = new Set(fixes);
-  const human = report.results.filter((r) => !fixSet.has(r) && r.verdict !== 'ALIVE');
   const threshold = config.verify.confidenceThreshold;
 
   const out: string[] = [];
@@ -206,22 +264,19 @@ export function renderPrBody(input: PrBodyInput): string {
       '|---|---|---|---|---|---|---|',
       ...fixes.map(fixRow),
       '',
-      ...fixes.flatMap((r) => [evidenceBlock(r), '']),
+      ...fixes.slice(0, keep).flatMap((r) => [evidenceBlock(r), '']),
     );
-    out.pop();
+    const omitted = fixes.length - Math.min(keep, fixes.length);
+    if (omitted > 0) {
+      out.push(
+        `_${omitted} evidence ${plural(omitted, 'block was', 'blocks were')} omitted to fit GitHub's ${PR_BODY_MAX_CHARS}-character limit on a pull request body. The full evidence is in the report: run \`necro scan --json\`._`,
+      );
+    } else {
+      out.pop();
+    }
   }
 
-  out.push('', '### Needs a human', '');
-  if (human.length === 0) {
-    out.push('Nothing needs a human.');
-  } else {
-    out.push(
-      '| File | Line | URL | Verdict | Cause | Why |',
-      '|---|---|---|---|---|---|',
-      ...human.map((r) => needsHumanRow(r, threshold)),
-    );
-  }
-
+  out.push('', renderNeedsHumanSection(report.results, edits, threshold));
   const llm = config.llm;
   const models = llm
     ? `Classifier ${code(llm.classifierModel)}, verifier ${code(llm.verifierModel)}.`
@@ -234,5 +289,5 @@ export function renderPrBody(input: PrBodyInput): string {
     `${RUN_LINE_PREFIX}${escapeText(report.startedAt)}`,
     '',
   );
-  return out.join('\n');
+  return { text: out.join('\n'), blocks: fixes.length };
 }

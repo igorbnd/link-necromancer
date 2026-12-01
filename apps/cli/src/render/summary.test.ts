@@ -6,7 +6,13 @@ import { renderSummary } from './summary.js';
 
 function result(verdict: Verdict, over: Record<string, unknown> = {}): LinkResult {
   return {
-    link: { file: 'docs/a.md', line: 7, rawUrl: 'https://old.example/x' },
+    link: {
+      file: 'docs/a.md',
+      line: 7,
+      rawUrl: 'https://old.example/x',
+      byteStart: 0,
+      byteEnd: 21,
+    },
     condition: { cause: 'HTTP_ERROR' },
     candidates: [],
     verifications: [],
@@ -29,7 +35,6 @@ describe('renderSummary', () => {
       report([
         result('RESURRECTED', {
           action: 'replace',
-          edit: { replacement: 'https://new.example/x' },
           best: { score: 0.94, candidate: { url: 'https://new.example/x' } },
         }),
         result('UNRESOLVED'),

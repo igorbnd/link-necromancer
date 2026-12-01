@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { appendFile, cp, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { editFor } from '@necro/core';
 import type { RunReport } from '@necro/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -104,6 +105,28 @@ describe('necro fix on the haunted repo (replay)', () => {
     expect(git(work, 'status', '--porcelain')).toBe('');
   });
 
+  it('necro scan output carries the evidence quotes and new URLs of every real fix', async () => {
+    const c = capture();
+    let report: RunReport | undefined;
+    const code = await run(
+      ['scan', work, '--cache', 'replay', '--no-color'],
+      c.io,
+      common((r) => (report = r)),
+    );
+    expect(code).toBe(ExitCode.Ok);
+    const fixes = (report?.results ?? []).filter((r) => editFor(r) !== undefined);
+    expect(fixes.length).toBeGreaterThan(0);
+    const text = c.out.join('');
+    const flat = (q: string): string => q.replace(/\s+/g, ' ').trim();
+    for (const r of fixes) {
+      expect(text).toContain(editFor(r)?.replacement);
+      const ev = r.best?.evidence;
+      if (ev && ev.oldQuote.trim() !== '') expect(text).toContain(`"${flat(ev.oldQuote)}"`);
+      if (ev && ev.newQuote.trim() !== '') expect(text).toContain(`"${flat(ev.newQuote)}"`);
+    }
+    expect(text).toContain(`Evidence (${fixes.length})`);
+    expect(text).toContain('Old page quote:');
+  });
   it('--dry-run with real edits prints a diff and leaves every byte identical', async () => {
     const before = await snapshot(work);
     const c = capture();
@@ -279,6 +302,47 @@ describe('necro fix on the haunted repo (replay)', () => {
       expect(await snapshot(work)).toEqual(before);
     });
 
+    it('--pr with zero applicable fixes makes no GitHub call, no branch, no PR, and lists what needs a human', async () => {
+      // First run fixes the tree; after a commit the rescan finds nothing to apply.
+      await run(['fix', work, '--cache', 'replay'], capture().io, common());
+      git(work, 'add', '-A');
+      git(work, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'necro fix');
+      const fake = fakeGitHub();
+      const before = await snapshot(work);
+      const c = capture();
+      const code = await run(['fix', work, '--cache', 'replay', '--pr'], c.io, prDeps(fake.client));
+      expect(code).toBe(ExitCode.Ok);
+      expect(fake.names).toEqual([]); // no repos.get, blob, commit, ref or PR call
+      const text = c.out.join('');
+      expect(text).toContain('no branch or pull request was created');
+      expect(text).toContain('### Needs a human');
+      expect(text).toMatch(/\| (DRIFTED|PARKED|SOFT_404|UNRESOLVED) \|/);
+      expect(await snapshot(work)).toEqual(before);
+    });
+    it('--pr with zero fixes still honours --fail-on', async () => {
+      await run(['fix', work, '--cache', 'replay'], capture().io, common());
+      git(work, 'add', '-A');
+      git(work, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'necro fix');
+      const fake = fakeGitHub();
+      const code = await run(
+        [
+          'fix',
+          work,
+          '--cache',
+          'replay',
+          '--pr',
+          '--fail-on',
+          'UNRESOLVED',
+          'DRIFTED',
+          'PARKED',
+          'SOFT_404',
+        ],
+        capture().io,
+        prDeps(fake.client),
+      );
+      expect(code).toBe(ExitCode.FailOnMatched);
+      expect(fake.names).toEqual([]);
+    });
     it('--pr with --patch is refused before any scan', async () => {
       const c = capture();
       const code = await run(

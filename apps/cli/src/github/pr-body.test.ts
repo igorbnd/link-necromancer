@@ -139,3 +139,58 @@ describe('escapeText', () => {
     expect(escapeText('a|b<c>\nd')).toBe('a&#124;b&lt;c&gt; d');
   });
 });
+
+describe('renderPrBody size cap', () => {
+  const many = (n: number): PrBodyInput => {
+    const fixes = Array.from({ length: n }, (_, i) =>
+      makeResult({
+        file: `docs/f${i}.md`,
+        rawUrl: `https://old.example.com/${i}`,
+        replacement: `https://new.example.com/${i}`,
+        oldQuote: 'q'.repeat(300),
+        newQuote: 'q'.repeat(300),
+      }),
+    );
+    const low = makeResult({ file: 'docs/low.md', line: 3, score: 0.6, withEdit: false });
+    const input = {
+      report: {
+        results: [...fixes, low],
+        counts: { RESURRECTED: n, UNRESOLVED: 0 },
+        startedAt: '2026-12-01T10:00:00.000Z',
+      },
+      edits: fixes.flatMap((r) => {
+        const e = editFor(r);
+        return e ? [e] : [];
+      }),
+      config: llmConfig,
+    };
+    return input as unknown as PrBodyInput;
+  };
+  it('drops evidence blocks from the end, keeps tables and needs-a-human, and says how many', () => {
+    const input = many(40);
+    const full = renderPrBody(input);
+    const cap = Math.floor(full.length / 2);
+    const body = renderPrBody({ ...input, maxChars: cap });
+    expect(body.length).toBeLessThanOrEqual(cap);
+    const kept = body.split('<details>').length - 1;
+    expect(kept).toBeGreaterThan(0);
+    expect(kept).toBeLessThan(40);
+    // Earliest blocks survive, latest are gone; every row of the table stays.
+    expect(body).toContain('Evidence: docs/f0.md');
+    expect(body).not.toContain('Evidence: docs/f39.md');
+    expect(body).toContain('https://new.example.com/39');
+    expect(body).toContain('### Needs a human');
+    expect(body).toContain('docs/low.md');
+    expect(body).toContain(`${40 - kept} evidence blocks were omitted`);
+    expect(body).toContain('Run timestamp: ');
+    // Deterministic, and a body that fits is untouched.
+    expect(renderPrBody({ ...input, maxChars: cap })).toBe(body);
+    expect(renderPrBody({ ...input, maxChars: full.length })).toBe(full);
+    expect(full).not.toContain('omitted');
+  });
+  it("the default cap is GitHub's 65536 characters", () => {
+    const body = renderPrBody(many(400));
+    expect(body.length).toBeLessThanOrEqual(65536);
+    expect(body).toContain('evidence blocks were omitted');
+  });
+});
