@@ -31,7 +31,7 @@ describe('parsePorcelainZ', () => {
 });
 
 describe('checkDirtyTree (fake git)', () => {
-  const git = (dirty: string[] | undefined) => ({ dirtyFiles: async () => dirty });
+  const git = (dirty: string[] | undefined) => ({ dirtyFiles: () => Promise.resolve(dirty) });
   it('blocks only on an actual overlap', async () => {
     const blocked = await checkDirtyTree({
       git: git(['a.md', 'other.txt']),
@@ -50,9 +50,9 @@ describe('checkDirtyTree (fake git)', () => {
     let asked = false;
     const r = await checkDirtyTree({
       git: {
-        dirtyFiles: async () => {
+        dirtyFiles: () => {
           asked = true;
-          return ['a.md'];
+          return Promise.resolve(['a.md']);
         },
       },
       editFiles: ['a.md'],
