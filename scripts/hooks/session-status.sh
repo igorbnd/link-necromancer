@@ -44,6 +44,13 @@ for v in NEBIUS_API_KEY TAVILY_API_KEY GITHUB_TOKEN; do
 done
 
 echo
+# Last CI run on this branch. A red pipeline once went unnoticed for two days, so it is
+# surfaced at the start of every session. Needs the GitHub CLI; skipped quietly without it.
+if command -v gh >/dev/null 2>&1; then
+  ci=$(gh run list --branch "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" --limit 1 \
+    --json conclusion,status,displayTitle -q '.[0] | "\(.status) \(.conclusion // "") - \(.displayTitle)"' 2>/dev/null)
+  [ -n "$ci" ] && echo "Last CI run: $ci" && echo
+fi
 echo "Spec task progress (checked / total):"
 shopt -s nullglob
 for f in .kiro/specs/*/tasks.md; do
