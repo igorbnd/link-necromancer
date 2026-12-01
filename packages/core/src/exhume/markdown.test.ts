@@ -46,11 +46,18 @@ describe('extractMarkdownLinks', () => {
 
   it('finds reference definitions', () => {
     const [l] = extract('[x][ref]\n\n[ref]: https://a.example/r "t"\n');
-    expect(l).toMatchObject({ rawUrl: 'https://a.example/r', context: 'md-reference', line: 3, linkText: 'x' });
+    expect(l).toMatchObject({
+      rawUrl: 'https://a.example/r',
+      context: 'md-reference',
+      line: 3,
+      linkText: 'x',
+    });
   });
 
   it('finds autolinks and bare URLs', () => {
-    const got = extract('<https://a.example/auto> and https://a.example/bare. And www.skip.example');
+    const got = extract(
+      '<https://a.example/auto> and https://a.example/bare. And www.skip.example',
+    );
     expect(got.map((l) => [l.rawUrl, l.context])).toEqual([
       ['https://a.example/auto', 'md-autolink'],
       ['https://a.example/bare', 'md-bare'],
@@ -58,7 +65,9 @@ describe('extractMarkdownLinks', () => {
   });
 
   it('keeps the raw URL exactly as written, escapes and entities included', () => {
-    expect(urls('[x](https://a.example/a\\_b?x=1&amp;y=2)')).toEqual(['https://a.example/a\\_b?x=1&amp;y=2']);
+    expect(urls('[x](https://a.example/a\\_b?x=1&amp;y=2)')).toEqual([
+      'https://a.example/a\\_b?x=1&amp;y=2',
+    ]);
   });
 
   it('never reports a URL in fenced, indented or inline code', () => {
@@ -86,7 +95,9 @@ describe('extractMarkdownLinks', () => {
     const text = 'é日😀 intro\r\nsecond [x](https://a.example/z)\r\n';
     const [l] = extract(text);
     const bytes = new TextEncoder().encode(text);
-    expect(new TextDecoder().decode(bytes.subarray(l!.byteStart, l!.byteEnd))).toBe('https://a.example/z');
+    expect(new TextDecoder().decode(bytes.subarray(l!.byteStart, l!.byteEnd))).toBe(
+      'https://a.example/z',
+    );
     expect(l).toMatchObject({ line: 2, column: 12 });
   });
 
@@ -95,8 +106,9 @@ describe('extractMarkdownLinks', () => {
     expect(() => extract('<Unclosed', true)).toThrow();
   });
   it('gives autolinks and bare URLs no link text, and records the enclosing heading', () => {
-
-    const got = extract('# Intro\n\n<https://a.example/a> https://a.example/b\n\n## Deep *one*\n\n[t](https://a.example/c)');
+    const got = extract(
+      '# Intro\n\n<https://a.example/a> https://a.example/b\n\n## Deep *one*\n\n[t](https://a.example/c)',
+    );
     expect(got.map((l) => [l.linkText, l.enclosingHeading])).toEqual([
       [undefined, 'Intro'],
       [undefined, 'Intro'],

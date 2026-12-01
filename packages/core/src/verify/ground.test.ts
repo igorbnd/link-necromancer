@@ -37,7 +37,9 @@ describe('isGrounded', () => {
   });
 
   it('matches whole words, not substrings', () => {
-    expect(isGrounded('table across minor ver', 'This is stable across minor versions')).toBe(false);
+    expect(isGrounded('table across minor ver', 'This is stable across minor versions')).toBe(
+      false,
+    );
   });
 
   it('property: any word-aligned slice of the source is grounded', () => {
@@ -60,12 +62,15 @@ describe('isGrounded', () => {
 
   it('property: swapping two different adjacent words in the quote breaks grounding', () => {
     fc.assert(
-      fc.property(fc.uniqueArray(fc.stringMatching(/^[a-z]{4,8}$/), { minLength: 6, maxLength: 12 }), (words) => {
-        const text = words.join(' ');
-        const swapped = [...words];
-        [swapped[2], swapped[3]] = [swapped[3] as string, swapped[2] as string];
-        expect(isGrounded(swapped.join(' '), text)).toBe(false);
-      }),
+      fc.property(
+        fc.uniqueArray(fc.stringMatching(/^[a-z]{4,8}$/), { minLength: 6, maxLength: 12 }),
+        (words) => {
+          const text = words.join(' ');
+          const swapped = [...words];
+          [swapped[2], swapped[3]] = [swapped[3] as string, swapped[2] as string];
+          expect(isGrounded(swapped.join(' '), text)).toBe(false);
+        },
+      ),
     );
   });
 });

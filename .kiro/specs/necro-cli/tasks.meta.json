@@ -1,0 +1,454 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Set up `apps/cli` with a `necro` bin, commander, and `bin.ts` as the only caller of `process.exit`": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083974522
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083981559
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084051639
+      }
+    ],
+    "1.2 Implement `flags.ts` with the shared flag group and coercions, plus the fix-only flags": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083974630
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084054212
+      }
+    ],
+    "1.3 Implement `exit.ts` with the `ExitCode` enum and the precedence mapping, plus a table test": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083974730
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084180962
+      }
+    ],
+    "1.4 Implement `providers.ts` to build the real provider set wrapped in the core cache, honouring `--cache`": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083974845
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084256606
+      }
+    ],
+    "2.1 Wire `scan` to `core.scan()` with no applier constructed, so writing is structurally impossible": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083974955
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084488107
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084629553
+      }
+    ],
+    "2.2 Implement the TTY progress renderer and the plain non-TTY renderer over the core event stream": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975055
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084632559
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084711964
+      }
+    ],
+    "2.3 Implement `render/summary.ts`: verdict table plus actionable items grouped by verdict with file, line, URLs and score": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975243
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084716210
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084785665
+      }
+    ],
+    "2.4 Implement `render/evidence.ts`: quote pair plus archive timestamp per fix": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975347
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084788221
+      }
+    ],
+    "2.5 Implement report writing for `--json` and `--markdown`, including the `-` stdout case that moves human output to stderr": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975455
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796084861432
+      }
+    ],
+    "2.6 Implement the degraded-mode notice naming the missing credential and the lost capability": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975545
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085039261
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085129869
+      }
+    ],
+    "2.7 Implement `--fail-on` and the exit-code decision": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975644
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085132477
+      }
+    ],
+    "3.1 Implement `fix/apply.ts`: apply the core edit set to the working tree with path containment checks": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975760
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085266631
+      }
+    ],
+    "3.2 Implement the dirty-tree guard intersecting `git status --porcelain` with the files to be edited, bypassed by `--allow-dirty`": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975844
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085446274
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085599687
+      }
+    ],
+    "3.3 Implement `--dry-run` printing the unified diff with no writes": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083975945
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085602289
+      }
+    ],
+    "3.4 Implement `fix/patch.ts` for `--patch <file>`": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976060
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085736033
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085844142
+      }
+    ],
+    "3.5 Test that `fix` run twice produces no second change": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976145
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085846983
+      }
+    ],
+    "4.1 Implement `github/remote.ts`: parse `origin`, resolve owner, repo and default branch; exit 2 for non-GitHub remotes": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976243
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796085956079
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086058722
+      }
+    ],
+    "4.2 Implement token presence and scope checking with a clear exit-2 message": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976327
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086061508
+      }
+    ],
+    "4.3 Implement the branch name as `necro/fix-<date>-<edit-set-hash>`, with `--branch` override and a base-branch guard": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976421
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086154474
+      }
+    ],
+    "4.4 Implement `github/pr-writer.ts` as the six-step blob → tree → commit → ref → PR sequence, producing one commit with no local push": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976509
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086247818
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086602045
+      }
+    ],
+    "4.5 Implement create-or-update against an existing open PR on the computed branch": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976646
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086605112
+      }
+    ],
+    "4.6 Implement the new-branch-with-suffix path when the computed branch belongs to a closed or merged PR": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976742
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796086852366
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087082083
+      }
+    ],
+    "4.7 Implement `github/pr-body.ts` per the template: summary, fix table, collapsed evidence per fix, needs-a-human section, model footer": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976827
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087085385
+      }
+    ],
+    "4.8 Skip branch and PR creation entirely when zero fixes clear the threshold, printing the needs-a-human list": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083976928
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087450572
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087664500
+      }
+    ],
+    "4.9 Print the PR URL on success": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977026
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087668408
+      }
+    ],
+    "4.10 Handle the ref race and 422 retry cases": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977110
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796087828538
+      }
+    ],
+    "4.11 Mocked-Octokit tests asserting the exact call sequence, one commit, one PR, and zero mutating calls on an unchanged rerun": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977227
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088137386
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088312731
+      }
+    ],
+    "6.2 Verify no credential appears in any output path including `--verbose` and error traces": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977324
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088315584
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088917640
+      }
+    ],
+    "6.4 **Acceptance:** `necro scan fixtures/haunted-repo` prints every planted verdict including both zombies and exits 0": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977409
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088920211
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796089459380
+      }
+    ],
+    "6.5 **Acceptance:** `necro fix --pr` against a scratch repo opens one PR with an evidence quote pair for every applied fix": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796083977515
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796089461951
+      },
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796089780542
+      }
+    ],
+    "4. GitHub PR writer": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796088312913
+      }
+    ],
+    "6. Packaging and acceptance": [
+      {
+        "executionId": "4e119bdc-50cc-4109-b34c-d2ea2e385cdd",
+        "chatSessionId": "sess_f882e956-865c-4d1b-9261-f8f5cc10a39b",
+        "timestamp": 1796089780705
+      }
+    ]
+  }
+}

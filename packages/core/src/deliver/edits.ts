@@ -38,7 +38,9 @@ export interface ApplyResult {
  * can sit: `(...)`, `<...>` and bare text. Percent-encoding them keeps the URL equivalent.
  */
 export function safeDestination(url: string): string {
-  return url.replace(/[\s()<>\\`]/g, (c) => encodeURIComponent(c).replace(/[()]/g, (p) => (p === '(' ? '%28' : '%29')));
+  return url.replace(/[\s()<>\\`]/g, (c) =>
+    encodeURIComponent(c).replace(/[()]/g, (p) => (p === '(' ? '%28' : '%29')),
+  );
 }
 
 /** The URL a result should be rewritten to, or undefined when it should not be rewritten. */
@@ -109,9 +111,21 @@ function applyToFile(
   const asc = [...edits].sort((a, b) => a.byteStart - b.byteStart || a.byteEnd - b.byteEnd);
 
   for (const e of asc) {
-    if (!Number.isInteger(e.byteStart) || !Number.isInteger(e.byteEnd) || e.byteStart < 0 || e.byteEnd < e.byteStart || e.byteEnd > buf.length) {
+    if (
+      !Number.isInteger(e.byteStart) ||
+      !Number.isInteger(e.byteEnd) ||
+      e.byteStart < 0 ||
+      e.byteEnd < e.byteStart ||
+      e.byteEnd > buf.length
+    ) {
       // A span past the end of the file can also mean the file shrank, which is also stale.
-      return { outcome: { file, status: 'invalid-span', note: `edit at ${e.byteStart}-${e.byteEnd} does not fit the file` } };
+      return {
+        outcome: {
+          file,
+          status: 'invalid-span',
+          note: `edit at ${e.byteStart}-${e.byteEnd} does not fit the file`,
+        },
+      };
     }
   }
   for (let i = 1; i < asc.length; i++) {
@@ -134,12 +148,20 @@ function applyToFile(
   if (allApplied) return { outcome: { file, status: 'already-applied' } };
 
   // 2. Every guard holds: splice.
-  if (asc.every((e) => matches(buf, e.byteStart, enc.encode(e.expected)) && enc.encode(e.expected).length === e.byteEnd - e.byteStart)) {
+  if (
+    asc.every(
+      (e) =>
+        matches(buf, e.byteStart, enc.encode(e.expected)) &&
+        enc.encode(e.expected).length === e.byteEnd - e.byteStart,
+    )
+  ) {
     return { outcome: { file, status: 'applied' }, content: splice(buf, asc) };
   }
 
   // 3. Stale.
-  return { outcome: { file, status: 'stale', note: 'the file changed since the scan; re-run the scan' } };
+  return {
+    outcome: { file, status: 'stale', note: 'the file changed since the scan; re-run the scan' },
+  };
 }
 
 export interface ApplyOptions {
@@ -190,7 +212,13 @@ export function invertEdits(edits: readonly Edit[]): Edit[] {
     for (const e of asc) {
       const start = e.byteStart + shift;
       const repLen = enc.encode(e.replacement).length;
-      out.push({ file: e.file, byteStart: start, byteEnd: start + repLen, expected: e.replacement, replacement: e.expected });
+      out.push({
+        file: e.file,
+        byteStart: start,
+        byteEnd: start + repLen,
+        expected: e.replacement,
+        replacement: e.expected,
+      });
       shift += repLen - enc.encode(e.expected).length;
     }
   }

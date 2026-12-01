@@ -24,20 +24,26 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Spec cuts (§4):** deferred tasks moved to `## Deferred (after the hackathon)` as plain bullets so "Run all tasks" skips them. Counts: core-pipeline 11 blocks deferred, necro-cli 5, dashboard 6, github-action and mcp-server all. Each `design.md` gained a "Deviations" section; deferred requirements are marked "(deferred)". Added dashboard task 5.6 (replay-demo button). A small script (not Kiro) did the mechanical move.
 - **Pending:** first run of the evidence-reviewer agent happens after core-pipeline produces the haunted-repo report (§5.1).
 - **Surprising: the secret-leak guard used `mapfile`, which macOS bash 3.2 lacks.** `check-secrets.sh` crashed on the Mac (it was written and tested on Linux in Kiro Web). Replaced with a portable read loop. Lesson: Web-authored scripts need a run on the developer's machine.
+
 ## 2026-11-30: core-pipeline tasks 4 to 6 (URL, haunted repo, exhume)
+
 - **Features:** spec tasks, property tests (fast-check), testing steering.
 - Tasks 4 and 5 were finished but uncommitted at session start; one lint error (`\-` in a regex class) blocked the commit. Committed as `7db9341`.
 - Task 6 exhume: remark + GFM + MDX AST walk that never visits `code` or `inlineCode`, an offset index (UTF-16 to byte, CRLF, lone CR, BOM, multibyte), URL filter, blame parser, discovery with globs, per-file error isolation. 94 exhume tests; haunted-repo test builds the real git history in a temp dir and checks the 10 planted links, byte spans and 2019 to 2023 blame dates.
 - **PBT finding (generator, not code):** the first run of the code-block property failed with a counterexample where `    https://code.example/x` followed `- item`. CommonMark treats an indented line after a list item as a list continuation paragraph, so the link is legitimately a doc link. Fix: the generator separates blocks with an HTML comment that closes any open list. The extractor was right.
 - **Decision:** `Git` interface returns porcelain text; parsing lives in core so it is testable without git.
 - **Surprising:** the WHATWG URL parser rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, so the private-IP filter needed a hex form. A table test row caught it.
+
 ## 2026-11-30: core-pipeline task 7 (probe)
+
 - **Features:** spec tasks, testing steering (no network in tests).
 - Built the fetch-based probe client (manual redirects, chain, body cap with stream cancel, timeout), error classifier (code chain, then message fallback for Workers), retry with backoff and Retry-After, per-host and global limiter, `extractMain` on htmlparser2, and a cache wrapper with the 24 h TTL. 99 new tests, all on a scripted fake `fetch`; fake timers for the limiter.
 - **Decision:** the client blocks private and local targets on every redirect hop. Not in the spec text; cheap, and the dashboard will fetch user-supplied repos. Recorded in Deviations.
 - **Decision:** `Retry-After` travels beside the result (`Attempt`), not inside `ProbeResult`, so the cached payload stays the documented shape.
 - **Test bug caught:** limiter starvation test compared absolute fake-clock time to a constant; fixed by anchoring to `t0`.
+
 ## 2026-12-01: core-pipeline tasks 8 to 16 (Wayback to acceptance)
+
 - **Features:** spec tasks run in sequence, property tests, table tests, replay fixtures, testing steering.
 - Built: Wayback provider, autopsy tiers, OpenAI-compatible LLM provider, Tavily provider, candidate discovery, verifier with quote grounding, pure adjudicator, byte-exact edit engine, JSON and Markdown reports, `scan()` with caps, and the haunted-repo acceptance suite. 1118 tests.
 - **The haunted-repo acceptance test passed on its first run** (all 10 planted cases, 0 cache misses). The fixtures written in Kiro Web fixed the exact call shapes (query = archived title, three search scopes, `PageDigest` of 1500 characters), and the stages were written to match them. That is the payoff of recording fixtures before the stages existed.

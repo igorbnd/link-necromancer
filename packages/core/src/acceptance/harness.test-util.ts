@@ -31,10 +31,18 @@ export interface ExpectedLink {
 }
 export interface ExpectedFile {
   readonly links: ExpectedLink[];
-  readonly variants: { id: string; baseId: string; config: NecroConfigInput['deliver']; verdict: string; cause: string }[];
+  readonly variants: {
+    id: string;
+    baseId: string;
+    config: NecroConfigInput['deliver'];
+    verdict: string;
+    cause: string;
+  }[];
   readonly notExtracted: { rawUrl: string }[];
 }
-export const expected = JSON.parse(readFileSync(join(HAUNTED, 'expected.json'), 'utf8')) as ExpectedFile;
+export const expected = JSON.parse(
+  readFileSync(join(HAUNTED, 'expected.json'), 'utf8'),
+) as ExpectedFile;
 
 export function buildHauntedRepo(): { dir: string; cleanup: () => void } {
   const dir = mkdtempSync(join(tmpdir(), 'haunted-acc-'));
@@ -54,7 +62,10 @@ export interface ReplayOverrides {
   readonly search?: Search | null;
 }
 
-export function replayDeps(dir: string, over: ReplayOverrides = {}): { deps: ScanDeps; cache: ProviderCache } {
+export function replayDeps(
+  dir: string,
+  over: ReplayOverrides = {},
+): { deps: ScanDeps; cache: ProviderCache } {
   const cache = new ProviderCache({
     store: new FileCacheStore({ dir: CACHE_DIR }),
     mode: 'replay',
@@ -75,7 +86,11 @@ export function replayDeps(dir: string, over: ReplayOverrides = {}): { deps: Sca
   );
   const llm = withCache<Llm>(
     PROVIDER_NAMES.llm,
-    { classify: never('llm.classify'), verify: never('llm.verify'), listModels: () => Promise.resolve([]) },
+    {
+      classify: never('llm.classify'),
+      verify: never('llm.verify'),
+      listModels: () => Promise.resolve([]),
+    },
     cache,
     ['classify', 'verify'],
   );

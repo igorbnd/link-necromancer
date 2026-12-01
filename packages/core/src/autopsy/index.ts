@@ -12,12 +12,7 @@
  */
 import type { ResolvedConfig } from '../config/schema.js';
 import type { Cause } from '../model/verdict.js';
-import type {
-  ArchiveSnapshot,
-  Condition,
-  LinkRef,
-  ProbeResult,
-} from '../model/types.js';
+import type { ArchiveSnapshot, Condition, LinkRef, ProbeResult } from '../model/types.js';
 import type { Llm } from '../providers/types.js';
 import type { Baseline } from './baseline.js';
 import { digestOf } from './digest.js';
@@ -96,7 +91,10 @@ export async function autopsy(
     };
   }
 
-  const sim = similarity(snapshot.page, live, { weights: cfg.weights, shingleSize: cfg.shingleSize });
+  const sim = similarity(snapshot.page, live, {
+    weights: cfg.weights,
+    shingleSize: cfg.shingleSize,
+  });
   const decision = decideBySimilarity(sim.score, cfg);
   const base = { signals, similarity: sim.score, snapshot } as const;
   if (decision !== 'escalate') {

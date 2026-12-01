@@ -39,14 +39,28 @@ const llm = (label: ClassifyLabel | 'throw'): Llm & { calls: number } => {
 
 /** A live page whose similarity to `oldPage` lands in a chosen band. */
 const SAME = pageOf('Docs | Gravel', ['Intro', 'Build'], LOREM);
-const DIFFERENT = pageOf('Pricing', ['Buy'], 'Start your free trial today and choose the plan that suits your team best. Talk to sales about volume discounts and annual billing for larger organizations and teams everywhere.');
-const MIDDLE = pageOf('Docs | Gravel', ['Intro', 'Pricing'], LOREM.split('. ').slice(0, 2).join('. ') + '. Start your free trial today and choose the plan that suits your team best. Talk to sales about volume discounts and annual billing for larger teams.');
+const DIFFERENT = pageOf(
+  'Pricing',
+  ['Buy'],
+  'Start your free trial today and choose the plan that suits your team best. Talk to sales about volume discounts and annual billing for larger organizations and teams everywhere.',
+);
+const MIDDLE = pageOf(
+  'Docs | Gravel',
+  ['Intro', 'Pricing'],
+  LOREM.split('. ').slice(0, 2).join('. ') +
+    '. Start your free trial today and choose the plan that suits your team best. Talk to sales about volume discounts and annual billing for larger teams.',
+);
 
 describe('decideBySimilarity', () => {
   const t = { aliveAt: 0.65, driftedBelow: 0.35 };
   it.each([
-    [1, 'OK'], [0.65, 'OK'], [0.6499, 'escalate'], [0.5, 'escalate'], [0.3501, 'escalate'],
-    [0.35, 'CONTENT_DRIFT'], [0, 'CONTENT_DRIFT'],
+    [1, 'OK'],
+    [0.65, 'OK'],
+    [0.6499, 'escalate'],
+    [0.5, 'escalate'],
+    [0.3501, 'escalate'],
+    [0.35, 'CONTENT_DRIFT'],
+    [0, 'CONTENT_DRIFT'],
   ] as const)('%s -> %s', (score, expected) => expect(decideBySimilarity(score, t)).toBe(expected));
 });
 
@@ -63,7 +77,11 @@ describe('autopsy decision table', () => {
   });
 
   it('tier 1: parked', async () => {
-    const page = pageOf('x.example - This domain is for sale', [], 'Buy this domain through our partner sedoparking.');
+    const page = pageOf(
+      'x.example - This domain is for sale',
+      [],
+      'Buy this domain through our partner sedoparking.',
+    );
     const c = await autopsy({}, link, probeOf({ page }), config, baseline({ snapshot: snap() }));
     expect(c).toMatchObject({ cause: 'PARKED', decidedBy: 'heuristics' });
     expect(c.signals).toContain('parked-provider');
@@ -71,14 +89,24 @@ describe('autopsy decision table', () => {
 
   it('tier 1: soft 404 never loads the baseline', async () => {
     let loaded = false;
-    const page = pageOf('Page Not Found', ['Page Not Found'], 'Sorry, the page you are looking for does not exist.');
+    const page = pageOf(
+      'Page Not Found',
+      ['Page Not Found'],
+      'Sorry, the page you are looking for does not exist.',
+    );
     const c = await autopsy({}, link, probeOf({ page }), config, async () => ((loaded = true), {}));
     expect(c).toMatchObject({ cause: 'SOFT_404', decidedBy: 'heuristics' });
     expect(loaded).toBe(false);
   });
 
   it('tier 2: similar content is OK and records the similarity and snapshot', async () => {
-    const c = await autopsy({}, link, probeOf({ page: SAME }), config, baseline({ snapshot: snap() }));
+    const c = await autopsy(
+      {},
+      link,
+      probeOf({ page: SAME }),
+      config,
+      baseline({ snapshot: snap() }),
+    );
     expect(c).toMatchObject({ cause: 'OK', decidedBy: 'similarity', needsHuman: false });
     expect(c.similarity).toBeGreaterThanOrEqual(0.65);
     expect(c.snapshot?.timestamp).toBe('20200101000000');
@@ -86,14 +114,27 @@ describe('autopsy decision table', () => {
 
   it('tier 2: different content is CONTENT_DRIFT without calling the model', async () => {
     const m = llm('same');
-    const c = await autopsy({ llm: m }, link, probeOf({ page: DIFFERENT }), config, baseline({ snapshot: snap() }));
+    const c = await autopsy(
+      { llm: m },
+      link,
+      probeOf({ page: DIFFERENT }),
+      config,
+      baseline({ snapshot: snap() }),
+    );
     expect(c).toMatchObject({ cause: 'CONTENT_DRIFT', decidedBy: 'similarity', needsHuman: false });
     expect(c.similarity).toBeLessThanOrEqual(0.35);
     expect(m.calls).toBe(0);
   });
 
   describe('ambiguous band', () => {
-    const run = (l?: Llm) => autopsy(l ? { llm: l } : {}, link, probeOf({ page: MIDDLE }), config, baseline({ snapshot: snap() }));
+    const run = (l?: Llm) =>
+      autopsy(
+        l ? { llm: l } : {},
+        link,
+        probeOf({ page: MIDDLE }),
+        config,
+        baseline({ snapshot: snap() }),
+      );
 
     it('sits between the thresholds', async () => {
       const c = await run();
@@ -102,8 +143,11 @@ describe('autopsy decision table', () => {
     });
 
     it.each([
-      ['same', 'OK', false], ['drifted', 'CONTENT_DRIFT', false], ['soft_404', 'SOFT_404', false],
-      ['parked', 'PARKED', false], ['unclear', 'CONTENT_DRIFT', true],
+      ['same', 'OK', false],
+      ['drifted', 'CONTENT_DRIFT', false],
+      ['soft_404', 'SOFT_404', false],
+      ['parked', 'PARKED', false],
+      ['unclear', 'CONTENT_DRIFT', true],
     ] as const)('classifier %s -> %s (needsHuman %s)', async (label, cause, needsHuman) => {
       const c = await run(llm(label));
       expect(c).toMatchObject({ cause, decidedBy: 'classifier', needsHuman });
@@ -133,8 +177,20 @@ describe('autopsy decision table', () => {
   });
 
   it('is deterministic', async () => {
-    const a = await autopsy({}, link, probeOf({ page: MIDDLE }), config, baseline({ snapshot: snap() }));
-    const b = await autopsy({}, link, probeOf({ page: MIDDLE }), config, baseline({ snapshot: snap() }));
+    const a = await autopsy(
+      {},
+      link,
+      probeOf({ page: MIDDLE }),
+      config,
+      baseline({ snapshot: snap() }),
+    );
+    const b = await autopsy(
+      {},
+      link,
+      probeOf({ page: MIDDLE }),
+      config,
+      baseline({ snapshot: snap() }),
+    );
     expect(a).toEqual(b);
   });
 });

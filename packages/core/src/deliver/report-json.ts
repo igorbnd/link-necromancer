@@ -39,7 +39,11 @@ export interface JsonVerification {
     readonly oldQuote: string;
     readonly newQuote: string;
     readonly grounded: boolean;
-    readonly oldSource: { readonly kind: string; readonly url?: string; readonly timestamp?: string };
+    readonly oldSource: {
+      readonly kind: string;
+      readonly url?: string;
+      readonly timestamp?: string;
+    };
     readonly newSource: { readonly url: string };
   };
   readonly anchor?: AnchorRepair;
@@ -197,7 +201,10 @@ export interface JsonReportOptions {
 
 export function toJsonReport(report: RunReport, o: JsonReportOptions): JsonReport {
   const links = report.results.map(jsonLink);
-  const counts = Object.fromEntries(VERDICTS.map((v) => [v, report.counts[v] ?? 0])) as Record<Verdict, number>;
+  const counts = Object.fromEntries(VERDICTS.map((v) => [v, report.counts[v] ?? 0])) as Record<
+    Verdict,
+    number
+  >;
   const built: JsonReport = {
     schemaVersion: REPORT_SCHEMA_VERSION,
     tool: { name: 'link-necromancer', version: o.version ?? '0.0.0' },

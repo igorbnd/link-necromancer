@@ -49,7 +49,10 @@ export function parseBlamePorcelain(output: string): Map<number, LineBlame> {
   return lines;
 }
 
-export async function blameFile(git: Git, file: string): Promise<Map<number, LineBlame> | undefined> {
+export async function blameFile(
+  git: Git,
+  file: string,
+): Promise<Map<number, LineBlame> | undefined> {
   try {
     const out = await git.blamePorcelain(file);
     return out === undefined ? undefined : parseBlamePorcelain(out);

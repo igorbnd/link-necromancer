@@ -13,7 +13,10 @@ export interface SearchQuery {
   readonly weak: boolean;
 }
 
-export function buildQuery(link: LinkRef, archived: PageContent | undefined): SearchQuery | undefined {
+export function buildQuery(
+  link: LinkRef,
+  archived: PageContent | undefined,
+): SearchQuery | undefined {
   const fromArchive = archived?.title?.trim();
   if (fromArchive) return { query: fromArchive, weak: false };
   const fromLink = link.linkText?.trim();
@@ -29,7 +32,10 @@ export function registrableDomain(host: string): string {
 }
 
 /** Search scopes in order: the host, its registrable domain when different, then everywhere. */
-export function searchScopes(docUrl: string, preferSameDomain: boolean): (readonly string[] | undefined)[] {
+export function searchScopes(
+  docUrl: string,
+  preferSameDomain: boolean,
+): (readonly string[] | undefined)[] {
   if (!preferSameDomain) return [undefined];
   let host: string;
   try {

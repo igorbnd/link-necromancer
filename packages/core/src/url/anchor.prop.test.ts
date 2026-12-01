@@ -15,7 +15,24 @@ import { headingSlugs, pageAnchors, slugify } from './anchor.js';
 const word = fc.oneof(
   fc.stringMatching(/^[A-Za-z0-9]{1,8}$/),
   fc.constantFrom('Café', 'naïve', '日本語', 'Привет', 'emoji 🎉', 'ß', 'İstanbul', 'a_b', 'x-y'),
-  fc.constantFrom('?', '!', '.', ',', ':', '(', ')', '&', '/', '#', '`', '*', '-', '_', '--', '1.2'),
+  fc.constantFrom(
+    '?',
+    '!',
+    '.',
+    ',',
+    ':',
+    '(',
+    ')',
+    '&',
+    '/',
+    '#',
+    '`',
+    '*',
+    '-',
+    '_',
+    '--',
+    '1.2',
+  ),
 );
 
 const heading = fc
@@ -24,9 +41,12 @@ const heading = fc
   .filter((s) => s.length < 60);
 
 // A small pool makes duplicates, and collisions with generated "-1" suffixes, likely.
-const pooled = fc.array(fc.constantFrom('Intro', 'intro', 'Intro 1', 'intro-1', 'API?', 'Café', ''), {
-  maxLength: 12,
-});
+const pooled = fc.array(
+  fc.constantFrom('Intro', 'intro', 'Intro 1', 'intro-1', 'API?', 'Café', ''),
+  {
+    maxLength: 12,
+  },
+);
 
 const headingList = fc.oneof(fc.array(heading, { maxLength: 15 }), pooled);
 

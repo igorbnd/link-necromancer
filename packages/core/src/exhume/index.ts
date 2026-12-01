@@ -85,7 +85,8 @@ export async function exhume(
   const discovered = await discoverFiles(deps.fs, config.extraction, only);
   const maxFiles = options.limits?.maxFiles;
   const files = maxFiles !== undefined ? discovered.slice(0, maxFiles) : discovered;
-  let truncated: ExhumeResult['truncated'] = files.length < discovered.length ? 'max-files' : undefined;
+  let truncated: ExhumeResult['truncated'] =
+    files.length < discovered.length ? 'max-files' : undefined;
   let bytesRead = 0;
   let scanned = 0;
 

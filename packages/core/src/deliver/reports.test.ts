@@ -15,48 +15,144 @@ const BODY = 'UNIQUE-BODY-MARKER ' + LOREM.repeat(3);
 const snap = {
   url: 'https://web.archive.org/web/20210922140500/https://old.example/api',
   rawUrl: 'https://web.archive.org/web/20210922140500id_/https://old.example/api',
-  timestamp: '20210922140500', status: 200, page: pageOf('API', ['API'], BODY),
+  timestamp: '20210922140500',
+  status: 200,
+  page: pageOf('API', ['API'], BODY),
 };
-const cond = (over: Partial<Condition> = {}): Condition => ({ cause: 'HTTP_ERROR', decidedBy: 'status', signals: ['http-404'], needsHuman: false, ...over });
+const cond = (over: Partial<Condition> = {}): Condition => ({
+  cause: 'HTTP_ERROR',
+  decidedBy: 'status',
+  signals: ['http-404'],
+  needsHuman: false,
+  ...over,
+});
 const quoteOld = 'Every function in this reference is stable across minor versions';
 const quoteNew = 'Every function in this reference is stable across minor versions';
 
 const bestVerification = {
-  candidate: { url: 'https://new.example/api', source: 'search' as const, page: pageOf('New', [], BODY) },
-  score: 0.96, reason: 'Same title and the same passage on stability.',
-  evidence: { oldQuote: quoteOld, newQuote: quoteNew, grounded: true, oldSource: { kind: 'archive' as const, url: snap.url, timestamp: snap.timestamp }, newSource: { url: 'https://new.example/api' } },
+  candidate: {
+    url: 'https://new.example/api',
+    source: 'search' as const,
+    page: pageOf('New', [], BODY),
+  },
+  score: 0.96,
+  reason: 'Same title and the same passage on stability.',
+  evidence: {
+    oldQuote: quoteOld,
+    newQuote: quoteNew,
+    grounded: true,
+    oldSource: { kind: 'archive' as const, url: snap.url, timestamp: snap.timestamp },
+    newSource: { url: 'https://new.example/api' },
+  },
   anchor: { original: 'legacy', repaired: 'deprecated', lost: false },
 };
 const resurrected: LinkResult = {
-  link: linkOf({ id: 'a1', file: 'docs/api.md', line: 4, rawUrl: 'https://old.example/api#legacy', docUrl: 'https://old.example/api', fragment: 'legacy', linkText: 'API | ref', byteStart: 5, byteEnd: 35 }),
+  link: linkOf({
+    id: 'a1',
+    file: 'docs/api.md',
+    line: 4,
+    rawUrl: 'https://old.example/api#legacy',
+    docUrl: 'https://old.example/api',
+    fragment: 'legacy',
+    linkText: 'API | ref',
+    byteStart: 5,
+    byteEnd: 35,
+  }),
   probe: probeOf({ ok: false, status: 404, page: pageOf('404', [], BODY) }),
   condition: cond({ snapshot: snap }),
   candidates: [bestVerification.candidate],
   verifications: [bestVerification],
   best: bestVerification,
-  verdict: 'RESURRECTED', action: 'replace', needsHuman: false,
+  verdict: 'RESURRECTED',
+  action: 'replace',
+  needsHuman: false,
 };
 
 const archived: LinkResult = {
-  link: linkOf({ id: 'b2', file: 'README.md', line: 9, rawUrl: 'http://wiki.invalid/start', docUrl: 'http://wiki.invalid/start' }),
-  condition: cond({ cause: 'NETWORK_ERROR', decidedBy: 'network', signals: ['network-dns'], snapshot: snap }),
-  candidates: [], verifications: [], verdict: 'ARCHIVED', action: 'replace', needsHuman: false,
+  link: linkOf({
+    id: 'b2',
+    file: 'README.md',
+    line: 9,
+    rawUrl: 'http://wiki.invalid/start',
+    docUrl: 'http://wiki.invalid/start',
+  }),
+  condition: cond({
+    cause: 'NETWORK_ERROR',
+    decidedBy: 'network',
+    signals: ['network-dns'],
+    snapshot: snap,
+  }),
+  candidates: [],
+  verifications: [],
+  verdict: 'ARCHIVED',
+  action: 'replace',
+  needsHuman: false,
 };
 const drifted: LinkResult = {
-  link: linkOf({ id: 'c3', file: 'docs/ci.md', line: 2, rawUrl: 'https://blog.example/ci', docUrl: 'https://blog.example/ci' }),
-  condition: cond({ cause: 'CONTENT_DRIFT', decidedBy: 'similarity', signals: [], similarity: 0.12, snapshot: snap }),
-  candidates: [], needsHuman: true, verdict: 'DRIFTED', action: 'flag',
-  verifications: [{ candidate: { url: 'https://blog.example/other', source: 'search' }, score: 0.41, reason: 'Same topic only.', rejected: 'below-threshold', evidence: { oldQuote: 'q'.repeat(400), newQuote: 'n', grounded: true, oldSource: { kind: 'archive' }, newSource: { url: 'x' } } }],
+  link: linkOf({
+    id: 'c3',
+    file: 'docs/ci.md',
+    line: 2,
+    rawUrl: 'https://blog.example/ci',
+    docUrl: 'https://blog.example/ci',
+  }),
+  condition: cond({
+    cause: 'CONTENT_DRIFT',
+    decidedBy: 'similarity',
+    signals: [],
+    similarity: 0.12,
+    snapshot: snap,
+  }),
+  candidates: [],
+  needsHuman: true,
+  verdict: 'DRIFTED',
+  action: 'flag',
+  verifications: [
+    {
+      candidate: { url: 'https://blog.example/other', source: 'search' },
+      score: 0.41,
+      reason: 'Same topic only.',
+      rejected: 'below-threshold',
+      evidence: {
+        oldQuote: 'q'.repeat(400),
+        newQuote: 'n',
+        grounded: true,
+        oldSource: { kind: 'archive' },
+        newSource: { url: 'x' },
+      },
+    },
+  ],
 };
 const alive: LinkResult = {
-  link: linkOf({ id: 'd4' }), condition: cond({ cause: 'OK' }), candidates: [], verifications: [], verdict: 'ALIVE', action: 'none', needsHuman: false,
+  link: linkOf({ id: 'd4' }),
+  condition: cond({ cause: 'OK' }),
+  candidates: [],
+  verifications: [],
+  verdict: 'ALIVE',
+  action: 'none',
+  needsHuman: false,
 };
 
-const counts = (rs: LinkResult[]) => Object.fromEntries(VERDICTS.map((v: Verdict) => [v, rs.filter((r) => r.verdict === v).length])) as Record<Verdict, number>;
+const counts = (rs: LinkResult[]) =>
+  Object.fromEntries(
+    VERDICTS.map((v: Verdict) => [v, rs.filter((r) => r.verdict === v).length]),
+  ) as Record<Verdict, number>;
 const run = (results: LinkResult[], over: Partial<RunReport> = {}): RunReport => ({
-  schemaVersion: 1, startedAt: '2026-01-15T12:00:00.000Z', root: '/repo', results, counts: counts(results), fileErrors: [],
+  schemaVersion: 1,
+  startedAt: '2026-01-15T12:00:00.000Z',
+  root: '/repo',
+  results,
+  counts: counts(results),
+  fileErrors: [],
   degraded: { llm: false, search: false, reasons: [] },
-  stats: { linksFound: results.length, linksProbed: results.length, cacheHits: 0, cacheMisses: 0, elapsedMs: 5, tokens: { prompt: 0, completion: 0 } },
+  stats: {
+    linksFound: results.length,
+    linksProbed: results.length,
+    cacheHits: 0,
+    cacheMisses: 0,
+    elapsedMs: 5,
+    tokens: { prompt: 0, completion: 0 },
+  },
   ...over,
 });
 const all = [resurrected, archived, drifted, alive];
@@ -86,15 +182,31 @@ describe('JSON report', () => {
 
   it('carries cause and verdict separately for every link', () => {
     expect(json.links.map((l) => [l.verdict, l.cause])).toEqual([
-      ['RESURRECTED', 'HTTP_ERROR'], ['ARCHIVED', 'NETWORK_ERROR'], ['DRIFTED', 'CONTENT_DRIFT'], ['ALIVE', 'OK'],
+      ['RESURRECTED', 'HTTP_ERROR'],
+      ['ARCHIVED', 'NETWORK_ERROR'],
+      ['DRIFTED', 'CONTENT_DRIFT'],
+      ['ALIVE', 'OK'],
     ]);
   });
 
   it('records the fix edit and its evidence', () => {
     const fix = json.links[0]!.fix!;
-    expect(fix.edit).toEqual({ file: 'docs/api.md', byteStart: 5, byteEnd: 35, expected: 'https://old.example/api#legacy', replacement: 'https://new.example/api#deprecated' });
-    expect(fix.successor?.evidence).toMatchObject({ oldQuote: quoteOld, newQuote: quoteNew, grounded: true });
-    expect(json.links[1]!.fix?.archive).toMatchObject({ url: snap.url, timestamp: '20210922140500' });
+    expect(fix.edit).toEqual({
+      file: 'docs/api.md',
+      byteStart: 5,
+      byteEnd: 35,
+      expected: 'https://old.example/api#legacy',
+      replacement: 'https://new.example/api#deprecated',
+    });
+    expect(fix.successor?.evidence).toMatchObject({
+      oldQuote: quoteOld,
+      newQuote: quoteNew,
+      grounded: true,
+    });
+    expect(json.links[1]!.fix?.archive).toMatchObject({
+      url: snap.url,
+      timestamp: '20210922140500',
+    });
     expect(json.links[2]!.fix).toBeUndefined();
     expect(json.links[3]!.fix).toBeUndefined();
   });
@@ -109,14 +221,18 @@ describe('JSON report', () => {
   it('redacts credentials from the whole report', () => {
     const r = new Redactor();
     r.add(SECRET);
-    const leaky = run([{ ...alive, error: { stage: 'probe', message: `failed with key ${SECRET}` } }]);
+    const leaky = run([
+      { ...alive, error: { stage: 'probe', message: `failed with key ${SECRET}` } },
+    ]);
     const out = serializeReport(toJsonReport(leaky, { config, redactor: r }));
     expect(out).not.toContain(SECRET);
     expect(out).toContain('[redacted]');
   });
 
   it('parses back and is stable', () => {
-    expect(JSON.parse(text)).toEqual(JSON.parse(serializeReport(toJsonReport(run(all), { config, version: '1.2.3' }))));
+    expect(JSON.parse(text)).toEqual(
+      JSON.parse(serializeReport(toJsonReport(run(all), { config, version: '1.2.3' }))),
+    );
   });
 });
 
@@ -160,7 +276,15 @@ describe('Markdown report', () => {
   });
 
   it('states degraded mode and partial runs', () => {
-    const d = toMarkdownReport(toJsonReport(run(all, { degraded: { llm: true, search: false, reasons: ['NEBIUS_API_KEY is absent.'] }, truncated: 'max-links' }), { config }));
+    const d = toMarkdownReport(
+      toJsonReport(
+        run(all, {
+          degraded: { llm: true, search: false, reasons: ['NEBIUS_API_KEY is absent.'] },
+          truncated: 'max-links',
+        }),
+        { config },
+      ),
+    );
     expect(d).toContain('**Degraded mode.**');
     expect(d).toContain('NEBIUS\\_API\\_KEY is absent.');
     expect(d).toContain('Partial run');
@@ -173,7 +297,11 @@ describe('Markdown report', () => {
   });
 
   it('lists unreadable files', () => {
-    const e = toMarkdownReport(toJsonReport(run([alive], { fileErrors: [{ file: 'bad.md', message: 'not utf-8' }] }), { config }));
+    const e = toMarkdownReport(
+      toJsonReport(run([alive], { fileErrors: [{ file: 'bad.md', message: 'not utf-8' }] }), {
+        config,
+      }),
+    );
     expect(e).toContain('`bad.md`: not utf-8');
   });
 });

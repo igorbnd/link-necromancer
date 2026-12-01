@@ -66,7 +66,12 @@ export async function findCandidates(
   const errors: string[] = [];
 
   // Source 1: where the live request ended up (requirement 6.1).
-  if (probe?.ok && probe.finalUrl && probe.finalUrl !== probe.docUrl && !isSiteRoot(probe.finalUrl)) {
+  if (
+    probe?.ok &&
+    probe.finalUrl &&
+    probe.finalUrl !== probe.docUrl &&
+    !isSiteRoot(probe.finalUrl)
+  ) {
     const url = norm(probe.finalUrl);
     if (url && !seen.has(url) && usable(probe.page, url, config.autopsy)) {
       seen.add(url);

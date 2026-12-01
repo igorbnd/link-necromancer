@@ -6,7 +6,9 @@ const page = (body: string, head = '<title>Page</title>') =>
 
 describe('extractMain', () => {
   it('takes the title, h1 to h3 in order, and the text', () => {
-    const p = extractMain(page('<h1>One</h1><p>Hello <b>world</b></p><h2>Two</h2><h3>Three</h3><h4>No</h4>'));
+    const p = extractMain(
+      page('<h1>One</h1><p>Hello <b>world</b></p><h2>Two</h2><h3>Three</h3><h4>No</h4>'),
+    );
     expect(p.title).toBe('Page');
     expect(p.headings).toEqual(['One', 'Two', 'Three']);
     expect(p.mainText).toBe('One Hello world Two Three No');
@@ -27,7 +29,9 @@ describe('extractMain', () => {
 
   it('prefers <main> or <article> when it holds real content', () => {
     const long = 'Real content sentence. '.repeat(10);
-    const p = extractMain(page(`<div>Sidebar noise</div><main><p>${long}</p></main><div>More noise</div>`));
+    const p = extractMain(
+      page(`<div>Sidebar noise</div><main><p>${long}</p></main><div>More noise</div>`),
+    );
     expect(p.mainText).toBe(long.trim());
   });
 
@@ -37,7 +41,9 @@ describe('extractMain', () => {
   });
 
   it('decodes entities and collapses whitespace', () => {
-    const p = extractMain(page('<p>Caf&eacute; &amp;\n\n   cr&egrave;me&nbsp;br&ucirc;l&eacute;e</p>'));
+    const p = extractMain(
+      page('<p>Caf&eacute; &amp;\n\n   cr&egrave;me&nbsp;br&ucirc;l&eacute;e</p>'),
+    );
     expect(p.mainText).toBe('Café & crème brûlée');
   });
 
@@ -59,7 +65,9 @@ describe('extractMain', () => {
   });
 
   it('keeps a heading and title with inline markup and ignores empty headings', () => {
-    const p = extractMain(page('<h1> <em>Bold</em> title </h1><h2></h2>', '<title>  A\n B </title>'));
+    const p = extractMain(
+      page('<h1> <em>Bold</em> title </h1><h2></h2>', '<title>  A\n B </title>'),
+    );
     expect(p.headings).toEqual(['Bold title']);
     expect(p.title).toBe('A B');
   });
@@ -67,7 +75,9 @@ describe('extractMain', () => {
 
 describe('extractMain link text', () => {
   it('counts characters inside links', () => {
-    const p = extractMain(page('<p>Read <a href="/a">the guide</a> and <a href="/b">more</a>.</p>'));
+    const p = extractMain(
+      page('<p>Read <a href="/a">the guide</a> and <a href="/b">more</a>.</p>'),
+    );
     expect(p.linkTextChars).toBe('the guide'.length + 'more'.length);
   });
   it('omits the field when there are no links', () => {

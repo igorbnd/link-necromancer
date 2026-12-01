@@ -15,9 +15,16 @@ const archive: Archive = {
 };
 const degraded = { llm: false, search: false, reasons: [] };
 const md = (n: number) =>
-  Object.fromEntries(Array.from({ length: n }, (_, i) => [`d${String(i).padStart(2, '0')}.md`, `[x](https://a${i}.example/p)\n`]));
+  Object.fromEntries(
+    Array.from({ length: n }, (_, i) => [
+      `d${String(i).padStart(2, '0')}.md`,
+      `[x](https://a${i}.example/p)\n`,
+    ]),
+  );
 
-function deps(over: Partial<ScanDeps> & { files?: Record<string, string>; http?: HttpClient } = {}): ScanDeps {
+function deps(
+  over: Partial<ScanDeps> & { files?: Record<string, string>; http?: HttpClient } = {},
+): ScanDeps {
   const { files, ...rest } = over;
   return {
     fs: memFs(files ?? { 'a.md': '[x](https://a.example/p) [y](https://b.example/q)\n' }),
@@ -33,7 +40,8 @@ describe('scan', () => {
   it('reports every link with its verdict and counts', async () => {
     const r = await run(deps());
     expect(r.results.map((x) => [x.link.rawUrl, x.verdict])).toEqual([
-      ['https://a.example/p', 'ALIVE'], ['https://b.example/q', 'ALIVE'],
+      ['https://a.example/p', 'ALIVE'],
+      ['https://b.example/q', 'ALIVE'],
     ]);
     expect(r.counts.ALIVE).toBe(2);
     expect(r.stats).toMatchObject({ linksFound: 2, linksProbed: 2 });
@@ -43,28 +51,53 @@ describe('scan', () => {
   it('probes a document URL once, however many links share it', async () => {
     const gets: string[] = [];
     const http: HttpClient = { get: async (u) => (gets.push(u), okProbe(u)) };
-    const r = await run(deps({ http, files: { 'a.md': '[a](https://a.example/p#one) [b](https://a.example/p#two)\n[c](https://a.example/p)\n' } }));
+    const r = await run(
+      deps({
+        http,
+        files: {
+          'a.md':
+            '[a](https://a.example/p#one) [b](https://a.example/p#two)\n[c](https://a.example/p)\n',
+        },
+      }),
+    );
     expect(gets).toEqual(['https://a.example/p']);
     expect(r.results).toHaveLength(3);
   });
 
   it('isolates a failing link: it is flagged, the run continues', async () => {
-    const http: HttpClient = { get: async (u) => { if (u.includes('b.example')) throw new Error('boom'); return okProbe(u); } };
+    const http: HttpClient = {
+      get: async (u) => {
+        if (u.includes('b.example')) throw new Error('boom');
+        return okProbe(u);
+      },
+    };
     const r = await run(deps({ http }));
     const bad = r.results.find((x) => x.link.rawUrl.includes('b.example'))!;
-    expect(bad).toMatchObject({ verdict: 'UNRESOLVED', action: 'flag', needsHuman: true, error: { stage: 'probe', message: 'boom' } });
+    expect(bad).toMatchObject({
+      verdict: 'UNRESOLVED',
+      action: 'flag',
+      needsHuman: true,
+      error: { stage: 'probe', message: 'boom' },
+    });
     expect(r.results.find((x) => x.link.rawUrl.includes('a.example'))!.verdict).toBe('ALIVE');
   });
 
   it('isolates a file that cannot be parsed', async () => {
-    const r = await run(deps({ files: { 'ok.md': '[x](https://a.example/p)', 'bad.mdx': '<Unclosed' } }));
+    const r = await run(
+      deps({ files: { 'ok.md': '[x](https://a.example/p)', 'bad.mdx': '<Unclosed' } }),
+    );
     expect(r.results).toHaveLength(1);
     expect(r.fileErrors.map((e) => e.file)).toEqual(['bad.mdx']);
   });
 
   it('records an archive outage as a note on the link, not a failure', async () => {
     const dead: HttpClient = { get: async (u) => probeOf({ docUrl: u, ok: false, status: 404 }) };
-    const down: Archive = { nearest: async () => { throw new Error('archive down'); }, fetchSnapshot: async () => null };
+    const down: Archive = {
+      nearest: async () => {
+        throw new Error('archive down');
+      },
+      fetchSnapshot: async () => null,
+    };
     const r = await run(deps({ http: dead, archive: down }));
     expect(r.results[0]).toMatchObject({ verdict: 'UNRESOLVED', error: { stage: 'partial' } });
     expect(r.results[0]!.error!.message).toContain('archive down');
@@ -72,8 +105,16 @@ describe('scan', () => {
 
   it('fails the run up front when the model IDs are wrong', async () => {
     const llm: Llm = {
-      classify: async () => { throw new Error('unused'); }, verify: async () => { throw new Error('unused'); },
-      listModels: async () => [], ensureReady: async () => { throw new Error('Model ID not found: x'); },
+      classify: async () => {
+        throw new Error('unused');
+      },
+      verify: async () => {
+        throw new Error('unused');
+      },
+      listModels: async () => [],
+      ensureReady: async () => {
+        throw new Error('Model ID not found: x');
+      },
     };
     await expect(run(deps({ llm }))).rejects.toThrow('Model ID not found');
   });
@@ -81,15 +122,38 @@ describe('scan', () => {
   it('runs links concurrently, up to the limit', async () => {
     let active = 0;
     let peak = 0;
-    const http: HttpClient = { get: async (u) => { active++; peak = Math.max(peak, active); await new Promise((r) => setTimeout(r, 5)); active--; return okProbe(u); } };
-    await scan(deps({ http, files: md(20) }), { config: NecroConfig.parse({}), degraded, concurrency: 4 });
+    const http: HttpClient = {
+      get: async (u) => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((r) => setTimeout(r, 5));
+        active--;
+        return okProbe(u);
+      },
+    };
+    await scan(deps({ http, files: md(20) }), {
+      config: NecroConfig.parse({}),
+      degraded,
+      concurrency: 4,
+    });
     expect(peak).toBe(4);
   });
 
   it('keeps results in document order whatever the completion order', async () => {
-    const http: HttpClient = { get: async (u) => { await new Promise((r) => setTimeout(r, u.includes('a0.') ? 20 : 1)); return okProbe(u); } };
+    const http: HttpClient = {
+      get: async (u) => {
+        await new Promise((r) => setTimeout(r, u.includes('a0.') ? 20 : 1));
+        return okProbe(u);
+      },
+    };
     const r = await run(deps({ http, files: md(5) }));
-    expect(r.results.map((x) => x.link.file)).toEqual(['d00.md', 'd01.md', 'd02.md', 'd03.md', 'd04.md']);
+    expect(r.results.map((x) => x.link.file)).toEqual([
+      'd00.md',
+      'd01.md',
+      'd02.md',
+      'd03.md',
+      'd04.md',
+    ]);
   });
 
   describe('limits (task 15.3)', () => {
@@ -101,12 +165,22 @@ describe('scan', () => {
       expect(r.stats.linksProbed).toBe(3);
     });
     it('counts unique URLs, not links, against the cap', async () => {
-      const r = await run(deps({ files: { 'a.md': '[a](https://x.example/p#1) [b](https://x.example/p#2) [c](https://y.example/q)' } }), { limits: { maxLinks: 2 } });
+      const r = await run(
+        deps({
+          files: {
+            'a.md':
+              '[a](https://x.example/p#1) [b](https://x.example/p#2) [c](https://y.example/q)',
+          },
+        }),
+        { limits: { maxLinks: 2 } },
+      );
       expect(r.truncated).toBeUndefined();
       expect(r.results).toHaveLength(3);
     });
     it('does not report truncation when the cap is not reached', async () => {
-      expect((await run(deps({ files: md(2) }), { limits: { maxLinks: 5 } })).truncated).toBeUndefined();
+      expect(
+        (await run(deps({ files: md(2) }), { limits: { maxLinks: 5 } })).truncated,
+      ).toBeUndefined();
     });
     it('caps files', async () => {
       const r = await run(deps({ files: md(6) }), { limits: { maxFiles: 2 } });
@@ -120,7 +194,12 @@ describe('scan', () => {
     });
     it('stops starting links when the wall-clock budget runs out, finishing cleanly', async () => {
       let t = 0;
-      const http: HttpClient = { get: async (u) => { t += 600; return okProbe(u); } };
+      const http: HttpClient = {
+        get: async (u) => {
+          t += 600;
+          return okProbe(u);
+        },
+      };
       const r = await scan(
         { ...deps({ http, files: md(10) }), now: () => t },
         { config: NecroConfig.parse({ limits: { budgetMs: 2000 } }), degraded, concurrency: 1 },
@@ -134,6 +213,8 @@ describe('scan', () => {
 
   it('passes the degraded description through to the report', async () => {
     const d = { llm: true, search: true, reasons: ['no keys'] };
-    expect((await scan(deps(), { config: NecroConfig.parse({}), degraded: d })).degraded).toEqual(d);
+    expect((await scan(deps(), { config: NecroConfig.parse({}), degraded: d })).degraded).toEqual(
+      d,
+    );
   });
 });

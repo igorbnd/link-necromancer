@@ -8,7 +8,13 @@ import { adjudicate, isVerifiedSuccessor } from './index.js';
 const config = NecroConfig.parse({});
 const noArchive = NecroConfig.parse({ deliver: { archiveFallback: false } });
 
-const goodSnap: ArchiveSnapshot = { url: 'u', rawUrl: 'r', timestamp: '20200101000000', status: 200, page: pageOf('Docs', ['A'], LOREM) };
+const goodSnap: ArchiveSnapshot = {
+  url: 'u',
+  rawUrl: 'r',
+  timestamp: '20200101000000',
+  status: 200,
+  page: pageOf('Docs', ['A'], LOREM),
+};
 const SNAPSHOTS = {
   good: goodSnap,
   none: undefined,
@@ -18,32 +24,59 @@ const SNAPSHOTS = {
 } as const;
 
 const candidate: Candidate = { url: 'https://a.example/new', source: 'search' };
-const ev = (grounded: boolean) => ({ oldQuote: 'q', newQuote: 'q', grounded, oldSource: { kind: 'archive' as const }, newSource: { url: 'x' } });
+const ev = (grounded: boolean) => ({
+  oldQuote: 'q',
+  newQuote: 'q',
+  grounded,
+  oldSource: { kind: 'archive' as const },
+  newSource: { url: 'x' },
+});
 const SUCCESSORS: Record<string, Verification | undefined> = {
   none: undefined,
   verified: { candidate, score: 0.9, reason: 'r', evidence: ev(true) },
   'at threshold': { candidate, score: 0.85, reason: 'r', evidence: ev(true) },
   'below threshold': { candidate, score: 0.84, reason: 'r', evidence: ev(true) },
-  'rejected flag': { candidate, score: 0.99, reason: 'r', evidence: ev(true), rejected: 'below-threshold' },
+  'rejected flag': {
+    candidate,
+    score: 0.99,
+    reason: 'r',
+    evidence: ev(true),
+    rejected: 'below-threshold',
+  },
   ungrounded: { candidate, score: 0.99, reason: 'r', evidence: ev(false) },
   'no evidence': { candidate, score: 0.99, reason: 'r' },
 };
 
 const cond = (cause: Cause, snapshot?: ArchiveSnapshot): Condition => ({
-  cause, decidedBy: 'status', signals: [], needsHuman: false, ...(snapshot ? { snapshot } : {}),
+  cause,
+  decidedBy: 'status',
+  signals: [],
+  needsHuman: false,
+  ...(snapshot ? { snapshot } : {}),
 });
 
 /**
  * The precedence rules, written out per row rather than recomputed from the implementation.
  * A threshold or rule change fails a named row.
  */
-function expected(cause: Cause, snapshot: keyof typeof SNAPSHOTS, successor: string, archiveFallback: boolean): Verdict {
+function expected(
+  cause: Cause,
+  snapshot: keyof typeof SNAPSHOTS,
+  successor: string,
+  archiveFallback: boolean,
+): Verdict {
   const verified = successor === 'verified' || successor === 'at threshold';
   if (cause === 'OK') return 'ALIVE';
   if (verified) return 'RESURRECTED';
   const zombieOrDead = cause !== 'CONTENT_DRIFT';
   if (zombieOrDead && archiveFallback && snapshot === 'good') return 'ARCHIVED';
-  return { PARKED: 'PARKED', SOFT_404: 'SOFT_404', CONTENT_DRIFT: 'DRIFTED', HTTP_ERROR: 'UNRESOLVED', NETWORK_ERROR: 'UNRESOLVED' }[cause] as Verdict;
+  return {
+    PARKED: 'PARKED',
+    SOFT_404: 'SOFT_404',
+    CONTENT_DRIFT: 'DRIFTED',
+    HTTP_ERROR: 'UNRESOLVED',
+    NETWORK_ERROR: 'UNRESOLVED',
+  }[cause] as Verdict;
 }
 
 describe('adjudicate precedence table', () => {
@@ -53,7 +86,11 @@ describe('adjudicate precedence table', () => {
         for (const successor of Object.keys(SUCCESSORS)) {
           const want = expected(cause, snap, successor, archiveFallback);
           it(`${cause} | snapshot ${snap} | successor ${successor} | fallback ${archiveFallback} -> ${want}`, () => {
-            const r = adjudicate(cond(cause, SNAPSHOTS[snap]), SUCCESSORS[successor], archiveFallback ? config : noArchive);
+            const r = adjudicate(
+              cond(cause, SNAPSHOTS[snap]),
+              SUCCESSORS[successor],
+              archiveFallback ? config : noArchive,
+            );
             expect(r.verdict).toBe(want);
           });
         }
@@ -64,21 +101,38 @@ describe('adjudicate precedence table', () => {
 
 describe('the named cases from the spec', () => {
   it('a parked domain with a good 2019 snapshot is ARCHIVED, cause PARKED', () => {
-    expect(adjudicate(cond('PARKED', goodSnap), undefined, config)).toEqual({ verdict: 'ARCHIVED', action: 'replace' });
+    expect(adjudicate(cond('PARKED', goodSnap), undefined, config)).toEqual({
+      verdict: 'ARCHIVED',
+      action: 'replace',
+    });
   });
   it('archiveFallback off makes PARKED and SOFT_404 reachable', () => {
-    expect(adjudicate(cond('PARKED', goodSnap), undefined, noArchive)).toEqual({ verdict: 'PARKED', action: 'flag' });
-    expect(adjudicate(cond('SOFT_404', goodSnap), undefined, noArchive)).toEqual({ verdict: 'SOFT_404', action: 'flag' });
+    expect(adjudicate(cond('PARKED', goodSnap), undefined, noArchive)).toEqual({
+      verdict: 'PARKED',
+      action: 'flag',
+    });
+    expect(adjudicate(cond('SOFT_404', goodSnap), undefined, noArchive)).toEqual({
+      verdict: 'SOFT_404',
+      action: 'flag',
+    });
   });
   it('a verified successor beats a good snapshot', () => {
-    expect(adjudicate(cond('HTTP_ERROR', goodSnap), SUCCESSORS.verified, config).verdict).toBe('RESURRECTED');
+    expect(adjudicate(cond('HTTP_ERROR', goodSnap), SUCCESSORS.verified, config).verdict).toBe(
+      'RESURRECTED',
+    );
   });
   it('drift is never replaced by an old snapshot', () => {
-    expect(adjudicate(cond('CONTENT_DRIFT', goodSnap), undefined, config)).toEqual({ verdict: 'DRIFTED', action: 'flag' });
+    expect(adjudicate(cond('CONTENT_DRIFT', goodSnap), undefined, config)).toEqual({
+      verdict: 'DRIFTED',
+      action: 'flag',
+    });
   });
   it('actions: replace for RESURRECTED and ARCHIVED, flag for the rest, none for ALIVE', () => {
     expect(adjudicate(cond('OK'), undefined, config)).toEqual({ verdict: 'ALIVE', action: 'none' });
-    expect(adjudicate(cond('HTTP_ERROR'), undefined, config)).toEqual({ verdict: 'UNRESOLVED', action: 'flag' });
+    expect(adjudicate(cond('HTTP_ERROR'), undefined, config)).toEqual({
+      verdict: 'UNRESOLVED',
+      action: 'flag',
+    });
   });
 });
 

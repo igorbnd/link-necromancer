@@ -38,7 +38,10 @@ function fixBlock(l: JsonLink): string[] {
   const fix = l.fix;
   if (!fix) return [];
   const out = [`### ${code(where(l))}  ${code(l.url)} → ${code(fix.edit.replacement)}`, ''];
-  out.push(`${code(l.verdict)} · cause ${code(l.cause)}${l.linkText ? ` · link text “${esc(l.linkText)}”` : ''}`, '');
+  out.push(
+    `${code(l.verdict)} · cause ${code(l.cause)}${l.linkText ? ` · link text “${esc(l.linkText)}”` : ''}`,
+    '',
+  );
   if (fix.successor) {
     const v = fix.successor;
     const old = v.evidence?.oldSource;
@@ -76,19 +79,29 @@ function fixBlock(l: JsonLink): string[] {
 }
 
 function suggestion(l: JsonLink): string | undefined {
-  const top: JsonVerification | undefined = l.verifications.find((v) => v.rejected !== 'malformed-response');
+  const top: JsonVerification | undefined = l.verifications.find(
+    (v) => v.rejected !== 'malformed-response',
+  );
   if (!top || top.score <= 0) return undefined;
-  const why = top.rejected === 'no-evidence' ? 'unverified (no model)' : (top.rejected ?? 'considered').replace(/-/g, ' ');
+  const why =
+    top.rejected === 'no-evidence'
+      ? 'unverified (no model)'
+      : (top.rejected ?? 'considered').replace(/-/g, ' ');
   return `Possible successor: <${top.url}> (score ${top.score.toFixed(2)}, ${why}). ${esc(top.reason)}`;
 }
 
 function humanBlock(l: JsonLink): string[] {
-  const out = [`- ${code(where(l))} ${code(l.url)}`, `  - ${code(l.verdict)} · cause ${code(l.cause)} · decided by ${l.decidedBy}`];
+  const out = [
+    `- ${code(where(l))} ${code(l.url)}`,
+    `  - ${code(l.verdict)} · cause ${code(l.cause)} · decided by ${l.decidedBy}`,
+  ];
   if (l.signals.length > 0) out.push(`  - signals: ${l.signals.map(code).join(', ')}`);
-  if (l.similarity !== undefined) out.push(`  - similarity to the archived page: ${l.similarity.toFixed(2)}`);
+  if (l.similarity !== undefined)
+    out.push(`  - similarity to the archived page: ${l.similarity.toFixed(2)}`);
   const s = suggestion(l);
   if (s) out.push(`  - ${s}`);
-  if (l.snapshot) out.push(`  - archived copy ${formatSnapshotTime(l.snapshot.timestamp)}: <${l.snapshot.url}>`);
+  if (l.snapshot)
+    out.push(`  - archived copy ${formatSnapshotTime(l.snapshot.timestamp)}: <${l.snapshot.url}>`);
   if (l.error) out.push(`  - error in ${l.error.stage}: ${esc(l.error.message)}`);
   return out;
 }
@@ -99,19 +112,34 @@ export function toMarkdownReport(report: JsonReport): string {
   const human = L.filter((l) => ACTION_FOR[l.verdict] === 'flag');
   const out: string[] = ['# Link graveyard', ''];
 
-  out.push(`Scanned ${code(report.root)} at ${report.startedAt}. ${report.stats.linksFound} links found, ${report.stats.linksProbed} probed.`, '');
+  out.push(
+    `Scanned ${code(report.root)} at ${report.startedAt}. ${report.stats.linksFound} links found, ${report.stats.linksProbed} probed.`,
+    '',
+  );
 
   if (report.degraded.llm || report.degraded.search) {
-    out.push('> **Degraded mode.** ' + (report.degraded.reasons.length > 0 ? report.degraded.reasons.map(esc).join(' ') : 'Some providers were unavailable.'));
-    out.push('> No fix is applied without a model-verified quote pair; suggestions are listed under “Needs a human”.', '');
+    out.push(
+      '> **Degraded mode.** ' +
+        (report.degraded.reasons.length > 0
+          ? report.degraded.reasons.map(esc).join(' ')
+          : 'Some providers were unavailable.'),
+    );
+    out.push(
+      '> No fix is applied without a model-verified quote pair; suggestions are listed under “Needs a human”.',
+      '',
+    );
   }
   if (report.truncated) {
-    out.push(`> **Partial run** (${report.truncated}). Not every link was scanned. Run the CLI against the whole repository for a full pass.`, '');
+    out.push(
+      `> **Partial run** (${report.truncated}). Not every link was scanned. Run the CLI against the whole repository for a full pass.`,
+      '',
+    );
   }
   for (const w of report.warnings) out.push(`> ${esc(w)}`, '');
 
   out.push('## Summary', '', '| Verdict | Links | Meaning |', '|---|---:|---|');
-  for (const v of VERDICTS) out.push(`| ${code(v)} | ${report.summary.counts[v]} | ${MEANING[v]} |`);
+  for (const v of VERDICTS)
+    out.push(`| ${code(v)} | ${report.summary.counts[v]} | ${MEANING[v]} |`);
   out.push('');
 
   out.push(`## Fixes (${fixes.length})`, '');
@@ -123,7 +151,15 @@ export function toMarkdownReport(report: JsonReport): string {
   else out.push(...human.flatMap(humanBlock), '');
 
   if (report.fileErrors.length > 0) {
-    out.push('## Files that could not be read', '', ...report.fileErrors.map((e) => `- ${code(e.file)}: ${esc(e.message)}`), '');
+    out.push(
+      '## Files that could not be read',
+      '',
+      ...report.fileErrors.map((e) => `- ${code(e.file)}: ${esc(e.message)}`),
+      '',
+    );
   }
-  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
+  return `${out
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd()}\n`;
 }

@@ -40,7 +40,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
 - [x] 3.5 Test that `fix` run twice produces no second change
   - _Requirements: success criteria_
 
-- [ ] 4. GitHub PR writer
+- [x] 4. GitHub PR writer
 - [x] 4.1 Implement `github/remote.ts`: parse `origin`, resolve owner, repo and default branch; exit 2 for non-GitHub remotes
   - _Requirements: 4.2_
 - [x] 4.2 Implement token presence and scope checking with a clear exit-2 message
@@ -61,15 +61,15 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.10_
 - [x] 4.10 Handle the ref race and 422 retry cases
   - _Requirements: error handling table_
-- [~] 4.11 Mocked-Octokit tests asserting the exact call sequence, one commit, one PR, and zero mutating calls on an unchanged rerun
+- [x] 4.11 Mocked-Octokit tests asserting the exact call sequence, one commit, one PR, and zero mutating calls on an unchanged rerun
   - _Requirements: 4.4, 4.7, success criteria_
 
-- [ ] 6. Packaging and acceptance
-- [~] 6.2 Verify no credential appears in any output path including `--verbose` and error traces
+- [x] 6. Packaging and acceptance
+- [x] 6.2 Verify no credential appears in any output path including `--verbose` and error traces
   - _Requirements: 6.3_
-- [~] 6.4 **Acceptance:** `necro scan fixtures/haunted-repo` prints every planted verdict including both zombies and exits 0
+- [x] 6.4 **Acceptance:** `necro scan fixtures/haunted-repo` prints every planted verdict including both zombies and exits 0
   - _Requirements: success criteria_
-- [~] 6.5 **Acceptance:** `necro fix --pr` against a scratch repo opens one PR with an evidence quote pair for every applied fix
+- [x] 6.5 **Acceptance:** `necro fix --pr` against a scratch repo opens one PR with an evidence quote pair for every applied fix
   - _Requirements: success criteria_
 
 ## Deferred (after the hackathon)

@@ -36,7 +36,10 @@ const WS = /\s/;
  * `<...>` or a bare destination with balanced parentheses and backslash escapes.
  * Returns the span of the URL itself, excluding any angle brackets.
  */
-export function scanDestination(src: string, from: number): { start: number; end: number } | undefined {
+export function scanDestination(
+  src: string,
+  from: number,
+): { start: number; end: number } | undefined {
   let i = from;
   while (i < src.length && WS.test(src[i] as string)) i++;
   if (src[i] === '<') {
@@ -106,7 +109,10 @@ function locate(
 }
 
 /** Extract links from `text` (BOM already removed). `byteBase` is the BOM's byte length. */
-export function extractMarkdownLinks(text: string, options: { mdx: boolean; byteBase: number }): RawLink[] {
+export function extractMarkdownLinks(
+  text: string,
+  options: { mdx: boolean; byteBase: number },
+): RawLink[] {
   const processor = unified().use(remarkParse).use(remarkGfm);
   if (options.mdx) processor.use(remarkMdx);
   const tree = processor.parse(text);

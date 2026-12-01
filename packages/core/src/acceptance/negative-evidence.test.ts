@@ -16,8 +16,10 @@ const fabricating: Llm = {
     Promise.resolve({
       matchScore: 0.99,
       reason: 'Identical page, moved to a new path.',
-      oldQuote: 'The reference guarantees backwards compatibility for every function for a full decade',
-      newQuote: 'The reference guarantees backwards compatibility for every function for a full decade',
+      oldQuote:
+        'The reference guarantees backwards compatibility for every function for a full decade',
+      newQuote:
+        'The reference guarantees backwards compatibility for every function for a full decade',
       sameTopicDifferentContent: false,
     }),
 };
@@ -59,7 +61,9 @@ describe('a verifier that fabricates quotes', () => {
   });
 
   it('falls back to the archived copy, which is a different, stated outcome', () => {
-    const r = report.results.find((x) => x.link.rawUrl === 'https://docs.example.com/old/api-reference')!;
+    const r = report.results.find(
+      (x) => x.link.rawUrl === 'https://docs.example.com/old/api-reference',
+    )!;
     expect(r.verdict).toBe('ARCHIVED');
   });
 });

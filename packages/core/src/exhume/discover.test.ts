@@ -50,7 +50,9 @@ describe('discoverFiles', () => {
     ]);
   });
   it('adds files matched by include globs', async () => {
-    expect(await discoverFiles(fs(), { ...base, include: ['**/*.txt'] })).toContain('notes/todo.txt');
+    expect(await discoverFiles(fs(), { ...base, include: ['**/*.txt'] })).toContain(
+      'notes/todo.txt',
+    );
   });
   it('removes files matched by exclude globs', async () => {
     const got = await discoverFiles(fs(), { ...base, exclude: ['vendor/**'] });
@@ -62,6 +64,8 @@ describe('discoverFiles', () => {
     expect(seen.respectGitignore).toBe(false);
   });
   it('restricts to a changed-file set', async () => {
-    expect(await discoverFiles(fs(), base, new Set(['docs/a.md', 'src/index.ts']))).toEqual(['docs/a.md']);
+    expect(await discoverFiles(fs(), base, new Set(['docs/a.md', 'src/index.ts']))).toEqual([
+      'docs/a.md',
+    ]);
   });
 });

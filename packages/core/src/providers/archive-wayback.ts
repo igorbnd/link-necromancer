@@ -63,7 +63,8 @@ function parseCdx(body: unknown): { timestamp: string; status: number }[] {
     if (!Array.isArray(row)) continue;
     const timestamp = row[ti] as unknown;
     const status = Number(row[si]);
-    if (typeof timestamp === 'string' && /^\d{14}$/.test(timestamp)) rows.push({ timestamp, status });
+    if (typeof timestamp === 'string' && /^\d{14}$/.test(timestamp))
+      rows.push({ timestamp, status });
   }
   return rows;
 }
@@ -139,10 +140,15 @@ export function createWaybackArchive(o: WaybackOptions): Archive {
     const q = new URLSearchParams({ url });
     if (target !== undefined) q.set('timestamp', target);
     const body = (await getJson(`${AVAILABILITY_ENDPOINT}?${q.toString()}`)) as
-      | { archived_snapshots?: { closest?: { available?: boolean; timestamp?: string; status?: string } } }
+      | {
+          archived_snapshots?: {
+            closest?: { available?: boolean; timestamp?: string; status?: string };
+          };
+        }
       | undefined;
     const closest = body?.archived_snapshots?.closest;
-    if (!closest?.available || !closest.timestamp || !/^\d{14}$/.test(closest.timestamp)) return null;
+    if (!closest?.available || !closest.timestamp || !/^\d{14}$/.test(closest.timestamp))
+      return null;
     const status = Number(closest.status ?? '200');
     return status === 200 ? snapshotFor(url, closest.timestamp, status) : null;
   }

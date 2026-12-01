@@ -9,7 +9,12 @@ const run = promisify(execFile);
 const ALWAYS_SKIP = new Set(['.git']);
 const NON_GIT_SKIP = new Set(['node_modules']);
 
-async function walk(root: string, rel: string, skip: ReadonlySet<string>, out: string[]): Promise<void> {
+async function walk(
+  root: string,
+  rel: string,
+  skip: ReadonlySet<string>,
+  out: string[],
+): Promise<void> {
   const entries = await readdir(join(root, rel), { withFileTypes: true });
   for (const e of entries) {
     if (ALWAYS_SKIP.has(e.name) || skip.has(e.name)) continue;

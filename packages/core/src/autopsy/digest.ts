@@ -5,7 +5,11 @@ import type { PageDigest } from '../providers/types.js';
 export const CLASSIFY_EXCERPT_CHARS = 1500;
 
 /** A page reduced to what a model needs. Optional fields are omitted, never `undefined`. */
-export function digestOf(url: string, page: PageContent, excerptChars = CLASSIFY_EXCERPT_CHARS): PageDigest {
+export function digestOf(
+  url: string,
+  page: PageContent,
+  excerptChars = CLASSIFY_EXCERPT_CHARS,
+): PageDigest {
   return {
     url,
     ...(page.title === undefined ? {} : { title: page.title }),

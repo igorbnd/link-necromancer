@@ -40,12 +40,18 @@ export function parseRetryAfter(value: string | null | undefined, now: number): 
 }
 
 /** Delay before retry number `n` (0-based): base * 2^n, jittered into [d/2, d], capped. */
-export function backoffDelay(n: number, o: Pick<RetryOptions, 'baseDelayMs' | 'maxDelayMs' | 'random'>): number {
+export function backoffDelay(
+  n: number,
+  o: Pick<RetryOptions, 'baseDelayMs' | 'maxDelayMs' | 'random'>,
+): number {
   const d = Math.min(o.baseDelayMs * 2 ** n, o.maxDelayMs);
   return Math.floor(d / 2 + (d / 2) * o.random());
 }
 
-export async function withRetry(run: () => Promise<Attempt>, o: RetryOptions): Promise<ProbeResult> {
+export async function withRetry(
+  run: () => Promise<Attempt>,
+  o: RetryOptions,
+): Promise<ProbeResult> {
   let attempt = await run();
   for (let n = 0; n < o.retries && isRetryable(attempt.result); n++) {
     const delay =

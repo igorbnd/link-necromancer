@@ -41,7 +41,10 @@ export function isMarkdownPath(path: string): boolean {
   return MARKDOWN_EXTENSIONS.some((e) => lower.endsWith(e));
 }
 
-type Extraction = Pick<z.output<typeof ExtractionConfig>, 'include' | 'exclude' | 'respectGitignore'>;
+type Extraction = Pick<
+  z.output<typeof ExtractionConfig>,
+  'include' | 'exclude' | 'respectGitignore'
+>;
 
 export async function discoverFiles(
   fs: FileSystem,

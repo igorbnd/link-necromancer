@@ -12,25 +12,67 @@ export const DEFAULT_MAX_MAIN_TEXT_CHARS = 20_000;
 
 /** Elements whose whole subtree is not content. */
 const SKIP = new Set([
-  'script', 'style', 'noscript', 'template', 'svg', 'head', 'nav', 'header', 'footer', 'aside',
-  'form', 'iframe', 'select', 'button', 'dialog',
+  'script',
+  'style',
+  'noscript',
+  'template',
+  'svg',
+  'head',
+  'nav',
+  'header',
+  'footer',
+  'aside',
+  'form',
+  'iframe',
+  'select',
+  'button',
+  'dialog',
 ]);
 const VOID = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr',
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
 ]);
 const MAIN = new Set(['main', 'article']);
 const HEADING = new Set(['h1', 'h2', 'h3']);
 const BLOCK = new Set([
-  'p', 'div', 'section', 'li', 'ul', 'ol', 'br', 'tr', 'table', 'blockquote', 'pre',
-  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'dd', 'dt', 'dl', 'figure', 'figcaption',
+  'p',
+  'div',
+  'section',
+  'li',
+  'ul',
+  'ol',
+  'br',
+  'tr',
+  'table',
+  'blockquote',
+  'pre',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'dd',
+  'dt',
+  'dl',
+  'figure',
+  'figcaption',
 ]);
 
 const collapse = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-export function extractMain(
-  html: string,
-  options: { maxChars?: number } = {},
-): PageContent {
+export function extractMain(html: string, options: { maxChars?: number } = {}): PageContent {
   const maxChars = options.maxChars ?? DEFAULT_MAX_MAIN_TEXT_CHARS;
   let title: string | undefined;
   let titleBuf: string | undefined;

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { NetworkErrorKind } from '../model/types.js';
 import { classifyError } from './classify.js';
 
-const coded = (code: string, name = 'Error'): Error => Object.assign(new Error(`failed ${code}`), { code, name });
+const coded = (code: string, name = 'Error'): Error =>
+  Object.assign(new Error(`failed ${code}`), { code, name });
 /** How undici surfaces failures: a generic TypeError whose cause holds the code. */
 const wrapped = (code: string): TypeError => new TypeError('fetch failed', { cause: coded(code) });
 
@@ -35,7 +36,11 @@ const rows: [string, unknown, NetworkErrorKind][] = [
   ['message: timed out', new Error('The operation timed out'), 'timeout'],
   ['message: connection reset', new Error('Network connection lost.'), 'connection-reset'],
   ['message: redirects', new Error('too many redirects'), 'too-many-redirects'],
-  ['AggregateError of refusals', new AggregateError([coded('ECONNREFUSED'), coded('ECONNREFUSED')]), 'connection-reset'],
+  [
+    'AggregateError of refusals',
+    new AggregateError([coded('ECONNREFUSED'), coded('ECONNREFUSED')]),
+    'connection-reset',
+  ],
 ];
 
 describe('classifyError', () => {

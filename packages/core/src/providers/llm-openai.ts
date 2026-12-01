@@ -49,7 +49,10 @@ export interface OpenAiLlmOptions {
 }
 
 type ResponseFormat =
-  | { type: 'json_schema'; json_schema: { name: string; strict: true; schema: Record<string, unknown> } }
+  | {
+      type: 'json_schema';
+      json_schema: { name: string; strict: true; schema: Record<string, unknown> };
+    }
   | { type: 'json_object' };
 
 export function createOpenAiLlm(o: OpenAiLlmOptions): Llm {
@@ -167,12 +170,22 @@ export function createOpenAiLlm(o: OpenAiLlmOptions): Llm {
     ensureReady: ensureModels,
 
     async classify(input: ClassifyInput): Promise<ClassifyOutput> {
-      const out = await json(o.config.classifierModel, 'classification', ClassifySchema, classifyMessages(input));
+      const out = await json(
+        o.config.classifierModel,
+        'classification',
+        ClassifySchema,
+        classifyMessages(input),
+      );
       return { label: LABEL_MAP[out.label], reason: out.reason };
     },
 
     async verify(input: VerifyInput): Promise<VerifyOutput> {
-      const out = await json(o.config.verifierModel, 'verification', VerifySchema, verifyMessages(input));
+      const out = await json(
+        o.config.verifierModel,
+        'verification',
+        VerifySchema,
+        verifyMessages(input),
+      );
       return {
         matchScore: out.match_score,
         reason: out.reason,

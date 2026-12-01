@@ -61,7 +61,10 @@ export async function verifyCandidate(
 
   // 7.7: no model. Similarity only, capped so it cannot clear the confidence threshold.
   if (!deps.llm) {
-    const sim = similarity(old, page, { weights: config.autopsy.weights, shingleSize: config.autopsy.shingleSize });
+    const sim = similarity(old, page, {
+      weights: config.autopsy.weights,
+      shingleSize: config.autopsy.shingleSize,
+    });
     const score = Math.min(sim.score, config.autopsy.aliveAt);
     return {
       candidate,
@@ -86,7 +89,11 @@ export async function verifyCandidate(
     return {
       candidate,
       score: 0,
-      reason: `The verifier gave no usable answer: ${err instanceof Error ? err.message : String(err)}`.slice(0, 400),
+      reason:
+        `The verifier gave no usable answer: ${err instanceof Error ? err.message : String(err)}`.slice(
+          0,
+          400,
+        ),
       rejected: 'malformed-response',
     };
   }
@@ -140,7 +147,8 @@ export async function verifyAll(
   config: VerifyConfig,
 ): Promise<{ verifications: Verification[]; best?: Verification }> {
   const verifications: Verification[] = [];
-  for (const c of candidates) verifications.push(await verifyCandidate(deps, link, snapshot, c, config));
+  for (const c of candidates)
+    verifications.push(await verifyCandidate(deps, link, snapshot, c, config));
   // Best first, so the report lists what was considered in order of promise.
   const ordered = [...verifications].sort((a, b) => b.score - a.score);
   const best = selectBest(verifications);

@@ -6,7 +6,8 @@
  */
 export type SkipReason = 'relative' | 'scheme' | 'template' | 'local-host' | 'private-ip';
 
-export type FilterResult = { readonly keep: true } | { readonly keep: false; readonly reason: SkipReason };
+export type FilterResult =
+  { readonly keep: true } | { readonly keep: false; readonly reason: SkipReason };
 
 const TEMPLATE = /[{}$<>]|%s/;
 
@@ -62,8 +63,12 @@ export function filterUrl(raw: string): FilterResult {
     // Unparseable URLs are kept so normalization can mark them unprobeable (requirement 2.6).
     return { keep: true };
   }
-  host = host.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
-  if (host === 'localhost' || host.endsWith('.localhost')) return { keep: false, reason: 'local-host' };
+  host = host
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '')
+    .toLowerCase();
+  if (host === 'localhost' || host.endsWith('.localhost'))
+    return { keep: false, reason: 'local-host' };
   const v4 = ipv4(host);
   if (v4 && isPrivateIpv4(v4)) return { keep: false, reason: 'private-ip' };
   if (host.includes(':') && isPrivateIpv6(host)) return { keep: false, reason: 'private-ip' };

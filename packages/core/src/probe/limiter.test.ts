@@ -21,9 +21,15 @@ function tracker() {
 
 describe('createLimiter', () => {
   it('never exceeds the per-host concurrency', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 2, perHostMinIntervalMs: 0, globalConcurrency: 50 });
+    const limiter = createLimiter({
+      perHostConcurrency: 2,
+      perHostMinIntervalMs: 0,
+      globalConcurrency: 50,
+    });
     const t = tracker();
-    const all = Promise.all(Array.from({ length: 8 }, () => limiter.run('a.example', t.task('a.example', 100))));
+    const all = Promise.all(
+      Array.from({ length: 8 }, () => limiter.run('a.example', t.task('a.example', 100))),
+    );
     await vi.advanceTimersByTimeAsync(1000);
     await all;
     expect(t.peak()).toBe(2);
@@ -31,9 +37,15 @@ describe('createLimiter', () => {
   });
 
   it('spaces requests to one host by the minimum interval', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 5, perHostMinIntervalMs: 500, globalConcurrency: 50 });
+    const limiter = createLimiter({
+      perHostConcurrency: 5,
+      perHostMinIntervalMs: 500,
+      globalConcurrency: 50,
+    });
     const t = tracker();
-    const all = Promise.all(Array.from({ length: 4 }, () => limiter.run('a.example', t.task('a.example', 1))));
+    const all = Promise.all(
+      Array.from({ length: 4 }, () => limiter.run('a.example', t.task('a.example', 1))),
+    );
     await vi.advanceTimersByTimeAsync(5000);
     await all;
     const gaps = t.starts.slice(1).map((s, i) => s.at - (t.starts[i] as { at: number }).at);
@@ -41,7 +53,11 @@ describe('createLimiter', () => {
   });
 
   it('does not make different hosts wait for each other', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 1, perHostMinIntervalMs: 500, globalConcurrency: 50 });
+    const limiter = createLimiter({
+      perHostConcurrency: 1,
+      perHostMinIntervalMs: 500,
+      globalConcurrency: 50,
+    });
     const t = tracker();
     const all = Promise.all(['a', 'b', 'c'].map((h) => limiter.run(h, t.task(h, 1))));
     await vi.advanceTimersByTimeAsync(10);
@@ -50,7 +66,11 @@ describe('createLimiter', () => {
   });
 
   it('never exceeds the global concurrency across hosts', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 2, perHostMinIntervalMs: 0, globalConcurrency: 3 });
+    const limiter = createLimiter({
+      perHostConcurrency: 2,
+      perHostMinIntervalMs: 0,
+      globalConcurrency: 3,
+    });
     const t = tracker();
     const all = Promise.all(
       Array.from({ length: 20 }, (_, i) => limiter.run(`h${i}.example`, t.task(`h${i}`, 50))),
@@ -62,7 +82,11 @@ describe('createLimiter', () => {
   });
 
   it('does not let one slow host starve the others of global slots', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 1, perHostMinIntervalMs: 0, globalConcurrency: 2 });
+    const limiter = createLimiter({
+      perHostConcurrency: 1,
+      perHostMinIntervalMs: 0,
+      globalConcurrency: 2,
+    });
     const t = tracker();
     const t0 = Date.now();
     const slow = Array.from({ length: 5 }, () => limiter.run('slow.example', t.task('slow', 1000)));
@@ -75,7 +99,11 @@ describe('createLimiter', () => {
   });
 
   it('releases the slot when a task throws', async () => {
-    const limiter = createLimiter({ perHostConcurrency: 1, perHostMinIntervalMs: 0, globalConcurrency: 1 });
+    const limiter = createLimiter({
+      perHostConcurrency: 1,
+      perHostMinIntervalMs: 0,
+      globalConcurrency: 1,
+    });
     await expect(limiter.run('a', () => Promise.reject(new Error('x')))).rejects.toThrow('x');
     await expect(limiter.run('a', () => Promise.resolve(7))).resolves.toBe(7);
   });

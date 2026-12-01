@@ -1,8 +1,19 @@
 import type { LinkRef, PageContent, ProbeResult } from '../model/types.js';
 
-export function pageOf(title: string | undefined, headings: string[], text: string, extra: Partial<PageContent> = {}): PageContent {
+export function pageOf(
+  title: string | undefined,
+  headings: string[],
+  text: string,
+  extra: Partial<PageContent> = {},
+): PageContent {
   const t = text.replace(/\s+/g, ' ').trim();
-  return { ...(title === undefined ? {} : { title }), headings, mainText: t, textLength: t.length, ...extra };
+  return {
+    ...(title === undefined ? {} : { title }),
+    headings,
+    mainText: t,
+    textLength: t.length,
+    ...extra,
+  };
 }
 
 export const linkOf = (over: Partial<LinkRef> = {}): LinkRef => ({

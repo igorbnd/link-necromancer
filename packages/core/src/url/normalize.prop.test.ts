@@ -23,7 +23,24 @@ const pctHex = fc
 const textChunk = fc.oneof(
   fc.stringMatching(/^[A-Za-z0-9._~-]{0,6}$/),
   pctHex,
-  fc.constantFrom('é', '日本', '/', '..', '.', '//', '+', '=', '&', '?', '#', ' ', '%', '%zz', ':', '@'),
+  fc.constantFrom(
+    'é',
+    '日本',
+    '/',
+    '..',
+    '.',
+    '//',
+    '+',
+    '=',
+    '&',
+    '?',
+    '#',
+    ' ',
+    '%',
+    '%zz',
+    ':',
+    '@',
+  ),
 );
 const part = fc.array(textChunk, { maxLength: 5 }).map((a) => a.join(''));
 

@@ -35,7 +35,11 @@ interface TavilyExtractResponse {
 }
 
 /** Plain text (possibly markdown) to a PageContent. */
-export function pageFromText(raw: string, title: string | undefined, maxChars: number): PageContent {
+export function pageFromText(
+  raw: string,
+  title: string | undefined,
+  maxChars: number,
+): PageContent {
   const headings: string[] = [];
   for (const line of raw.split('\n')) {
     const m = /^#{1,3}\s+(.+?)\s*#*\s*$/.exec(line);
@@ -110,7 +114,8 @@ export function createTavilySearch(o: TavilyOptions): Search {
       const res = await post<TavilyExtractResponse>('/extract', { urls });
       const out: Record<string, PageContent> = {};
       for (const r of res.results ?? []) {
-        if (r.url && r.raw_content) out[r.url] = pageFromText(r.raw_content, titles.get(r.url), maxChars);
+        if (r.url && r.raw_content)
+          out[r.url] = pageFromText(r.raw_content, titles.get(r.url), maxChars);
       }
       return out;
     },

@@ -50,7 +50,9 @@ describe('parseBlamePorcelain', () => {
 describe('blameFile', () => {
   const base = { isShallow: async () => false, changedFiles: async () => undefined };
   it('returns undefined when blame is unavailable', async () => {
-    expect(await blameFile({ ...base, blamePorcelain: async () => undefined }, 'x.md')).toBeUndefined();
+    expect(
+      await blameFile({ ...base, blamePorcelain: async () => undefined }, 'x.md'),
+    ).toBeUndefined();
   });
   it('returns undefined when blame throws', async () => {
     const git = {

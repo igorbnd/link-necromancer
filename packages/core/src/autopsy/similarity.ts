@@ -72,10 +72,16 @@ export function similarity(
   const parts: { w: number; v: number; key: 'shingles' | 'title' | 'headings' }[] = [];
   const sa = shingles(a.mainText, o.shingleSize);
   const sb = shingles(b.mainText, o.shingleSize);
-  if (sa.size > 0 && sb.size > 0) parts.push({ key: 'shingles', w: o.weights.shingles, v: jaccard(sa, sb) });
-  if (a.title && b.title) parts.push({ key: 'title', w: o.weights.title, v: tokenOverlap(a.title, b.title) });
+  if (sa.size > 0 && sb.size > 0)
+    parts.push({ key: 'shingles', w: o.weights.shingles, v: jaccard(sa, sb) });
+  if (a.title && b.title)
+    parts.push({ key: 'title', w: o.weights.title, v: tokenOverlap(a.title, b.title) });
   if (a.headings.length > 0 && b.headings.length > 0) {
-    parts.push({ key: 'headings', w: o.weights.headings, v: headingOverlap(a.headings, b.headings) });
+    parts.push({
+      key: 'headings',
+      w: o.weights.headings,
+      v: headingOverlap(a.headings, b.headings),
+    });
   }
   const total = parts.reduce((t, p) => t + p.w, 0);
   const score = total === 0 ? 0 : parts.reduce((t, p) => t + p.w * p.v, 0) / total;

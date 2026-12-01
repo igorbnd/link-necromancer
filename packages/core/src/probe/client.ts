@@ -87,11 +87,7 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const random = o.random ?? Math.random;
 
-  async function once(
-    docUrl: string,
-    timeoutMs: number,
-    maxBytes: number,
-  ): Promise<Attempt> {
+  async function once(docUrl: string, timeoutMs: number, maxBytes: number): Promise<Attempt> {
     const started = now();
     const fail = (kind: NetworkErrorKind, chain: string[]): Attempt => ({
       result: {
@@ -181,13 +177,14 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
       const timeoutMs = opts.timeoutMs ?? cfg.timeoutMs;
       const maxBytes = opts.maxBytes ?? cfg.maxBodyBytes;
       const attempt = () => once(url, timeoutMs, maxBytes);
-      const run = () => withRetry(attempt, {
-        retries: cfg.retries,
-        baseDelayMs: cfg.retryBaseDelayMs,
-        maxDelayMs: cfg.retryMaxDelayMs,
-        sleep,
-        random,
-      });
+      const run = () =>
+        withRetry(attempt, {
+          retries: cfg.retries,
+          baseDelayMs: cfg.retryBaseDelayMs,
+          maxDelayMs: cfg.retryMaxDelayMs,
+          sleep,
+          random,
+        });
       let host: string;
       try {
         host = new URL(url).hostname;

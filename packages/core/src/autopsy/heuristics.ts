@@ -69,7 +69,9 @@ function firstHeading(page: PageContent): string | undefined {
 export function soft404Title(v: PageView): boolean {
   const p = v.page;
   if (!p) return false;
-  return [p.title, firstHeading(p)].some((t) => t !== undefined && SOFT404_TITLE.some((r) => r.test(t)));
+  return [p.title, firstHeading(p)].some(
+    (t) => t !== undefined && SOFT404_TITLE.some((r) => r.test(t)),
+  );
 }
 
 export function soft404StatusText(v: PageView): boolean {

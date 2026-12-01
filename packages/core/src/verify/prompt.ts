@@ -57,7 +57,12 @@ export function verifyMessages(input: VerifyInput): ChatMessage[] {
     { role: 'system', content: VERIFY_SYSTEM },
     {
       role: 'user',
-      content: [...context, section('ORIGINAL', input.original), '', section('CANDIDATE', input.candidate)].join('\n'),
+      content: [
+        ...context,
+        section('ORIGINAL', input.original),
+        '',
+        section('CANDIDATE', input.candidate),
+      ].join('\n'),
     },
   ];
 }

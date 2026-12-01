@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { headingOverlap, jaccard, shingles, similarity, tokenOverlap, tokens } from './similarity.js';
+import {
+  headingOverlap,
+  jaccard,
+  shingles,
+  similarity,
+  tokenOverlap,
+  tokens,
+} from './similarity.js';
 import { LOREM, pageOf } from './fixtures.test-util.js';
 
 const opts = { weights: { shingles: 0.6, title: 0.25, headings: 0.15 }, shingleSize: 5 };
@@ -28,7 +35,8 @@ describe('jaccard', () => {
 });
 
 describe('overlaps', () => {
-  it('compares titles by tokens', () => expect(tokenOverlap('API Reference', 'api reference!')).toBe(1));
+  it('compares titles by tokens', () =>
+    expect(tokenOverlap('API Reference', 'api reference!')).toBe(1));
   it('compares headings as normalized sets', () => {
     expect(headingOverlap(['Install', 'Run'], ['install', 'Build'])).toBeCloseTo(1 / 3);
   });
@@ -49,7 +57,11 @@ describe('similarity', () => {
 
   it('is near 0 for unrelated pages', () => {
     const a = pageOf('Docs', ['A'], LOREM);
-    const b = pageOf('Pricing', ['Buy'], 'Start your free trial today and choose the plan that suits your team best.');
+    const b = pageOf(
+      'Pricing',
+      ['Buy'],
+      'Start your free trial today and choose the plan that suits your team best.',
+    );
     expect(similarity(a, b, opts).score).toBeLessThan(0.1);
   });
 

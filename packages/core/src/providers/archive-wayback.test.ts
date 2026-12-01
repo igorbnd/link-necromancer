@@ -28,7 +28,16 @@ function setup(handler: (url: URL) => Response | Promise<Response>, page?: Probe
   const http: HttpClient = {
     get: async (u) => {
       fetched.push(u);
-      return page ?? ({ docUrl: u, ok: false, redirectChain: [], bodyTruncated: false, elapsedMs: 1, fromCache: false });
+      return (
+        page ?? {
+          docUrl: u,
+          ok: false,
+          redirectChain: [],
+          bodyTruncated: false,
+          elapsedMs: 1,
+          fromCache: false,
+        }
+      );
     },
   };
   return { archive: createWaybackArchive({ fetch, http, userAgent: 'ua/1' }), urls, fetched };
@@ -72,7 +81,10 @@ describe('snapshotFor', () => {
 describe('nearest', () => {
   it('queries CDX for 200 HTML captures closest to the date', async () => {
     const s = setup(() => json(cdx(['20190320083000', '200'])));
-    const snap = await s.archive.nearest('http://wiki.example.invalid/x', new Date('2019-03-12T10:00:00Z'));
+    const snap = await s.archive.nearest(
+      'http://wiki.example.invalid/x',
+      new Date('2019-03-12T10:00:00Z'),
+    );
     expect(snap?.timestamp).toBe('20190320083000');
     const q = s.urls[0]!;
     expect(q.origin + q.pathname).toBe('https://web.archive.org/cdx/search/cdx');
@@ -93,7 +105,11 @@ describe('nearest', () => {
     const s = setup((u) =>
       u.pathname.includes('cdx')
         ? json([])
-        : json({ archived_snapshots: { closest: { available: true, timestamp: '20190401000000', status: '200' } } }),
+        : json({
+            archived_snapshots: {
+              closest: { available: true, timestamp: '20190401000000', status: '200' },
+            },
+          }),
     );
     const snap = await s.archive.nearest('https://a.example/', new Date('2019-04-01T00:00:00Z'));
     expect(snap?.timestamp).toBe('20190401000000');
@@ -102,7 +118,9 @@ describe('nearest', () => {
   });
 
   it('treats an empty CDX body as no captures', async () => {
-    const s = setup((u) => (u.pathname.includes('cdx') ? new Response('') : json({ archived_snapshots: {} })));
+    const s = setup((u) =>
+      u.pathname.includes('cdx') ? new Response('') : json({ archived_snapshots: {} }),
+    );
     expect(await s.archive.nearest('https://a.example/')).toBeNull();
   });
 
@@ -115,14 +133,20 @@ describe('nearest', () => {
     const s = setup((u) =>
       u.pathname.includes('cdx')
         ? json([])
-        : json({ archived_snapshots: { closest: { available: true, timestamp: '20190401000000', status: '404' } } }),
+        : json({
+            archived_snapshots: {
+              closest: { available: true, timestamp: '20190401000000', status: '404' },
+            },
+          }),
     );
     expect(await s.archive.nearest('https://a.example/')).toBeNull();
   });
 
   it('throws on a transient failure so the cache does not store "no snapshot"', async () => {
     const s = setup(() => new Response('', { status: 503 }));
-    await expect(s.archive.nearest('https://a.example/')).rejects.toBeInstanceOf(ArchiveUnavailableError);
+    await expect(s.archive.nearest('https://a.example/')).rejects.toBeInstanceOf(
+      ArchiveUnavailableError,
+    );
   });
 
   it('throws on a network error', async () => {
@@ -131,14 +155,20 @@ describe('nearest', () => {
       http: { get: () => Promise.reject(new Error('unused')) },
       userAgent: 'ua',
     });
-    await expect(archive.nearest('https://a.example/')).rejects.toBeInstanceOf(ArchiveUnavailableError);
+    await expect(archive.nearest('https://a.example/')).rejects.toBeInstanceOf(
+      ArchiveUnavailableError,
+    );
   });
 
   it('recovers via availability when CDX is down', async () => {
     const s = setup((u) =>
       u.pathname.includes('cdx')
         ? new Response('', { status: 502 })
-        : json({ archived_snapshots: { closest: { available: true, timestamp: '20190401000000', status: '200' } } }),
+        : json({
+            archived_snapshots: {
+              closest: { available: true, timestamp: '20190401000000', status: '200' },
+            },
+          }),
     );
     expect((await s.archive.nearest('https://a.example/'))?.timestamp).toBe('20190401000000');
   });
@@ -146,7 +176,14 @@ describe('nearest', () => {
 
 describe('fetchSnapshot', () => {
   const okResult = (page: ProbeResult['page']): ProbeResult => ({
-    docUrl: 'x', ok: true, status: 200, redirectChain: [], bodyTruncated: false, ...(page ? { page } : {}), elapsedMs: 1, fromCache: false,
+    docUrl: 'x',
+    ok: true,
+    status: 200,
+    redirectChain: [],
+    bodyTruncated: false,
+    ...(page ? { page } : {}),
+    elapsedMs: 1,
+    fromCache: false,
   });
 
   it('reads the id_ URL, never the plain one', async () => {
@@ -160,6 +197,8 @@ describe('fetchSnapshot', () => {
 
   it('returns null when the snapshot cannot be read', async () => {
     const s = setup(() => json([]));
-    expect(await s.archive.fetchSnapshot(snapshotFor('https://a.example/x', '20190320000000'))).toBeNull();
+    expect(
+      await s.archive.fetchSnapshot(snapshotFor('https://a.example/x', '20190320000000')),
+    ).toBeNull();
   });
 });

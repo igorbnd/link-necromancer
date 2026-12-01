@@ -5,11 +5,13 @@ import { ProviderCache } from '../providers/cache.js';
 import { cachedHttpClient, createHttpClient, type FetchLike } from './client.js';
 
 const cfg = NecroConfig.parse({ probe: { retries: 0, timeoutMs: 200 } }).probe;
-const html = (body: string, title = 'T') => `<html><head><title>${title}</title></head><body>${body}</body></html>`;
+const html = (body: string, title = 'T') =>
+  `<html><head><title>${title}</title></head><body>${body}</body></html>`;
 
 const reply = (status: number, body = '', headers: Record<string, string> = {}) =>
   new Response(body, { status, headers });
-const page = (body: string, status = 200) => reply(status, html(body), { 'content-type': 'text/html; charset=utf-8' });
+const page = (body: string, status = 200) =>
+  reply(status, html(body), { 'content-type': 'text/html; charset=utf-8' });
 const redirect = (to: string, status = 301) => reply(status, '', { location: to });
 
 /** A fetch that serves by URL and records every request. */
@@ -18,13 +20,21 @@ function fake(routes: Record<string, () => Response | Promise<Response>>) {
   const fetch: FetchLike = async (url, init) => {
     calls.push({ url, init });
     const route = routes[url];
-    if (!route) throw new TypeError('fetch failed', { cause: Object.assign(new Error('x'), { code: 'ENOTFOUND' }) });
+    if (!route)
+      throw new TypeError('fetch failed', {
+        cause: Object.assign(new Error('x'), { code: 'ENOTFOUND' }),
+      });
     return route();
   };
   return { fetch, calls };
 }
 const client = (f: FetchLike, over: Partial<typeof cfg> = {}) =>
-  createHttpClient({ fetch: f, config: { ...cfg, ...over }, sleep: () => Promise.resolve(), random: () => 0 });
+  createHttpClient({
+    fetch: f,
+    config: { ...cfg, ...over },
+    sleep: () => Promise.resolve(),
+    random: () => 0,
+  });
 
 describe('createHttpClient', () => {
   it('returns status, content type and parsed page for a 200', async () => {
@@ -61,7 +71,11 @@ describe('createHttpClient', () => {
       'https://b.example/new': () => page('<p>arrived</p>'),
     });
     const r = await client(f.fetch).get('https://a.example/old');
-    expect(r.redirectChain).toEqual(['https://a.example/old', 'https://a.example/mid', 'https://b.example/new']);
+    expect(r.redirectChain).toEqual([
+      'https://a.example/old',
+      'https://a.example/mid',
+      'https://b.example/new',
+    ]);
     expect(r.finalUrl).toBe('https://b.example/new');
     expect(r.status).toBe(200);
     expect(r.docUrl).toBe('https://a.example/old');
@@ -90,7 +104,10 @@ describe('createHttpClient', () => {
 
   it('treats a 3xx without Location as a final response', async () => {
     const f = fake({ 'https://a.example/': () => reply(301) });
-    expect(await client(f.fetch).get('https://a.example/')).toMatchObject({ status: 301, ok: false });
+    expect(await client(f.fetch).get('https://a.example/')).toMatchObject({
+      status: 301,
+      ok: false,
+    });
   });
 
   it.each([404, 410, 500])('returns %i as a result with no network error', async (status) => {
@@ -109,7 +126,11 @@ describe('createHttpClient', () => {
 
   it('classifies a timeout when the request outlives timeoutMs', async () => {
     const hang: FetchLike = (_u, init) =>
-      new Promise((_res, rej) => init.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))));
+      new Promise((_res, rej) =>
+        init.signal?.addEventListener('abort', () =>
+          rej(new DOMException('aborted', 'AbortError')),
+        ),
+      );
     const r = await client(hang, { timeoutMs: 100 }).get('https://slow.example/');
     expect(r.networkError).toBe('timeout');
   });
@@ -127,7 +148,9 @@ describe('createHttpClient', () => {
       },
     });
     const f: FetchLike = () =>
-      Promise.resolve(new Response(stream, { status: 200, headers: { 'content-type': 'text/html' } }));
+      Promise.resolve(
+        new Response(stream, { status: 200, headers: { 'content-type': 'text/html' } }),
+      );
     const r = await client(f, { maxBodyBytes: 4096 }).get('https://big.example/');
     expect(r.bodyTruncated).toBe(true);
     expect(r.ok).toBe(true);
@@ -137,28 +160,40 @@ describe('createHttpClient', () => {
   });
 
   it('does not parse non-HTML bodies', async () => {
-    const f = fake({ 'https://a.example/f.pdf': () => reply(200, '%PDF', { 'content-type': 'application/pdf' }) });
+    const f = fake({
+      'https://a.example/f.pdf': () => reply(200, '%PDF', { 'content-type': 'application/pdf' }),
+    });
     const r = await client(f.fetch).get('https://a.example/f.pdf');
     expect(r).toMatchObject({ ok: true, contentType: 'application/pdf' });
     expect(r.page).toBeUndefined();
   });
 
   it('honours the response charset', async () => {
-    const bytes = new Uint8Array([...new TextEncoder().encode('<p>caf'), 0xe9, ...new TextEncoder().encode('</p>')]);
-    const f = fake({ 'https://a.example/': () => new Response(bytes, { headers: { 'content-type': 'text/html; charset=iso-8859-1' } }) });
+    const bytes = new Uint8Array([
+      ...new TextEncoder().encode('<p>caf'),
+      0xe9,
+      ...new TextEncoder().encode('</p>'),
+    ]);
+    const f = fake({
+      'https://a.example/': () =>
+        new Response(bytes, { headers: { 'content-type': 'text/html; charset=iso-8859-1' } }),
+    });
     expect((await client(f.fetch).get('https://a.example/')).page?.mainText).toBe('café');
   });
 
   describe('blocked targets', () => {
-    it.each(['http://127.0.0.1/x', 'http://localhost/x', 'http://169.254.169.254/latest', 'ftp://a.example/x', 'not a url'])(
-      'never requests %s',
-      async (url) => {
-        const f = fake({});
-        const r = await client(f.fetch).get(url);
-        expect(r.networkError).toBe('blocked');
-        expect(f.calls).toHaveLength(0);
-      },
-    );
+    it.each([
+      'http://127.0.0.1/x',
+      'http://localhost/x',
+      'http://169.254.169.254/latest',
+      'ftp://a.example/x',
+      'not a url',
+    ])('never requests %s', async (url) => {
+      const f = fake({});
+      const r = await client(f.fetch).get(url);
+      expect(r.networkError).toBe('blocked');
+      expect(f.calls).toHaveLength(0);
+    });
 
     it('blocks a redirect into the private network, keeping the chain', async () => {
       const f = fake({ 'https://a.example/': () => redirect('http://10.0.0.5/admin') });
@@ -181,7 +216,8 @@ describe('createHttpClient', () => {
     it('honours Retry-After on a 429', async () => {
       const sleeps: number[] = [];
       let n = 0;
-      const f: FetchLike = () => Promise.resolve(++n === 1 ? reply(429, '', { 'retry-after': '3' }) : page('ok'));
+      const f: FetchLike = () =>
+        Promise.resolve(++n === 1 ? reply(429, '', { 'retry-after': '3' }) : page('ok'));
       const c = createHttpClient({
         fetch: f,
         config: { ...cfg, retries: 2 },

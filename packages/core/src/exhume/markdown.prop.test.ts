@@ -8,7 +8,17 @@ import { exhume } from './index.js';
 const config: Pick<ResolvedConfig, 'extraction' | 'normalize'> = NecroConfig.parse({});
 
 const slug = fc.stringMatching(/^[a-z0-9]{1,8}$/);
-const prose = fc.constantFrom('intro', 'é日', '😀 emoji', 'plain words', 'tab\there', '', '# Heading', '> quote', '- item');
+const prose = fc.constantFrom(
+  'intro',
+  'é日',
+  '😀 emoji',
+  'plain words',
+  'tab\there',
+  '',
+  '# Heading',
+  '> quote',
+  '- item',
+);
 // An HTML comment between blocks ends any open list, so a 4-space indent after `- item` is
 // code rather than a list continuation (which CommonMark would correctly treat as a paragraph).
 const eol = fc.constantFrom('\n', '\r\n', '\r');

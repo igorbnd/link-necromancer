@@ -28,13 +28,15 @@ describe('no model, no search', () => {
 
   it('proposes no live successor, only archived copies', () => {
     expect(report.results.filter((r) => r.verdict === 'RESURRECTED')).toEqual([]);
-    for (const e of collectEdits(report)) expect(e.replacement).toMatch(/^https:\/\/web\.archive\.org\//);
+    for (const e of collectEdits(report))
+      expect(e.replacement).toMatch(/^https:\/\/web\.archive\.org\//);
   });
 
   it('still catches the zombies and the drift without a model', () => {
     const verdict = (id: string): string => {
       const l = expected.links.find((x) => x.id === id)!;
-      return report.results.find((r) => r.link.file === l.file && r.link.rawUrl === l.rawUrl)!.verdict;
+      return report.results.find((r) => r.link.file === l.file && r.link.rawUrl === l.rawUrl)!
+        .verdict;
     };
     expect(verdict('healthy')).toBe('ALIVE');
     expect(verdict('parked')).toBe('ARCHIVED');
@@ -44,7 +46,10 @@ describe('no model, no search', () => {
   });
 
   it('states degraded mode in both reports', () => {
-    const withReasons: RunReport = { ...report, degraded: { llm: true, search: true, reasons: ['NEBIUS_API_KEY is not set.'] } };
+    const withReasons: RunReport = {
+      ...report,
+      degraded: { llm: true, search: true, reasons: ['NEBIUS_API_KEY is not set.'] },
+    };
     const json = toJsonReport(withReasons, { config: NecroConfig.parse({}) });
     expect(json.degraded.llm).toBe(true);
     expect(toMarkdownReport(json)).toContain('Degraded mode');

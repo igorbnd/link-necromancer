@@ -56,7 +56,9 @@ export function repairAnchor(
   if (suggestion !== undefined && suggestion.trim() !== '') {
     const raw = suggestion.trim().replace(/^#/, '');
     const candidates = [raw, slugify(raw)];
-    const hit = slugs.find((s) => candidates.some((c) => c === s || c.toLowerCase() === s.toLowerCase()));
+    const hit = slugs.find((s) =>
+      candidates.some((c) => c === s || c.toLowerCase() === s.toLowerCase()),
+    );
     if (hit !== undefined) return { original: fragment, repaired: hit, lost: false };
   }
   return { original: fragment, lost: true };

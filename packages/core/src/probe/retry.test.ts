@@ -53,13 +53,17 @@ describe('parseRetryAfter', () => {
   it('clamps a past date to 0', () => {
     expect(parseRetryAfter('Thu, 01 Jan 2026 00:00:00 GMT', Date.parse('2026-02-01'))).toBe(0);
   });
-  it.each([null, undefined, '', 'soon'])('ignores %j', (v) => expect(parseRetryAfter(v, 0)).toBeUndefined());
+  it.each([null, undefined, '', 'soon'])('ignores %j', (v) =>
+    expect(parseRetryAfter(v, 0)).toBeUndefined(),
+  );
 });
 
 describe('backoffDelay', () => {
   const base = { baseDelayMs: 100, maxDelayMs: 1000 };
   it('doubles each retry', () => {
-    expect([0, 1, 2].map((n) => backoffDelay(n, { ...base, random: () => 1 }))).toEqual([100, 200, 400]);
+    expect([0, 1, 2].map((n) => backoffDelay(n, { ...base, random: () => 1 }))).toEqual([
+      100, 200, 400,
+    ]);
   });
   it('jitters within [d/2, d]', () => {
     expect(backoffDelay(1, { ...base, random: () => 0 })).toBe(100);
@@ -73,7 +77,10 @@ describe('backoffDelay', () => {
 describe('withRetry', () => {
   const script = (attempts: Attempt[]) => {
     let i = 0;
-    return { run: () => Promise.resolve(attempts[Math.min(i++, attempts.length - 1)] as Attempt), calls: () => i };
+    return {
+      run: () => Promise.resolve(attempts[Math.min(i++, attempts.length - 1)] as Attempt),
+      calls: () => i,
+    };
   };
 
   it('returns a good first result without sleeping', async () => {

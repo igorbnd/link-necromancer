@@ -10,23 +10,35 @@ import type { NetworkErrorKind } from '../model/types.js';
 
 const DNS = new Set(['ENOTFOUND', 'EAI_AGAIN', 'EAI_NODATA', 'EAI_NONAME', 'EAI_FAIL']);
 const TIMEOUT = new Set([
-  'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT', 'UND_ERR_CONNECT_TIMEOUT',
-  'ETIMEDOUT', 'ESOCKETTIMEDOUT',
+  'UND_ERR_HEADERS_TIMEOUT',
+  'UND_ERR_BODY_TIMEOUT',
+  'UND_ERR_CONNECT_TIMEOUT',
+  'ETIMEDOUT',
+  'ESOCKETTIMEDOUT',
 ]);
-const RESET = new Set([
-  'ECONNRESET', 'ECONNREFUSED', 'ECONNABORTED', 'EPIPE', 'UND_ERR_SOCKET',
-]);
+const RESET = new Set(['ECONNRESET', 'ECONNREFUSED', 'ECONNABORTED', 'EPIPE', 'UND_ERR_SOCKET']);
 const TLS_CODES = new Set([
-  'EPROTO', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN',
-  'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
-  'ERR_TLS_CERT_ALTNAME_INVALID', 'CERT_HAS_EXPIRED', 'HOSTNAME_MISMATCH',
+  'EPROTO',
+  'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'SELF_SIGNED_CERT_IN_CHAIN',
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'UNABLE_TO_GET_ISSUER_CERT',
+  'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+  'ERR_TLS_CERT_ALTNAME_INVALID',
+  'CERT_HAS_EXPIRED',
+  'HOSTNAME_MISMATCH',
 ]);
 
 function codeKind(code: string): NetworkErrorKind | undefined {
   if (DNS.has(code)) return 'dns';
   if (TIMEOUT.has(code)) return 'timeout';
   if (RESET.has(code)) return 'connection-reset';
-  if (TLS_CODES.has(code) || code.startsWith('CERT_') || code.startsWith('ERR_TLS_') || code.startsWith('ERR_SSL_'))
+  if (
+    TLS_CODES.has(code) ||
+    code.startsWith('CERT_') ||
+    code.startsWith('ERR_TLS_') ||
+    code.startsWith('ERR_SSL_')
+  )
     return 'tls';
   if (code === 'ERR_TOO_MANY_REDIRECTS') return 'too-many-redirects';
   return undefined;
@@ -34,10 +46,15 @@ function codeKind(code: string): NetworkErrorKind | undefined {
 
 function messageKind(message: string): NetworkErrorKind | undefined {
   const m = message.toLowerCase();
-  if (/getaddrinfo|enotfound|eai_again|dns|name not resolved|could not resolve/.test(m)) return 'dns';
+  if (/getaddrinfo|enotfound|eai_again|dns|name not resolved|could not resolve/.test(m))
+    return 'dns';
   if (/certificate|\btls\b|\bssl\b|handshake/.test(m)) return 'tls';
   if (/timed? ?out|timeout/.test(m)) return 'timeout';
-  if (/econnreset|econnrefused|connection (reset|refused|closed)|socket hang up|network connection lost/.test(m))
+  if (
+    /econnreset|econnrefused|connection (reset|refused|closed)|socket hang up|network connection lost/.test(
+      m,
+    )
+  )
     return 'connection-reset';
   if (/too many redirects|redirect loop/.test(m)) return 'too-many-redirects';
   return undefined;
@@ -49,7 +66,7 @@ function chain(err: unknown): unknown[] {
   let cur: unknown = err;
   for (let i = 0; i < 6 && cur !== undefined && cur !== null && !out.includes(cur); i++) {
     out.push(cur);
-    if (typeof cur === 'object' && 'errors' in cur && Array.isArray((cur).errors)) {
+    if (typeof cur === 'object' && 'errors' in cur && Array.isArray(cur.errors)) {
       out.push(...(cur as { errors: unknown[] }).errors.slice(0, 4));
     }
     cur = typeof cur === 'object' ? (cur as { cause?: unknown }).cause : undefined;

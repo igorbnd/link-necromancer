@@ -55,7 +55,10 @@ describe('exhume', () => {
   });
 
   it('continues when reading a file fails', async () => {
-    const fs = { ...memFs({ 'a.md': '[x](https://a.example/1)' }), list: async () => ['gone.md', 'a.md'] };
+    const fs = {
+      ...memFs({ 'a.md': '[x](https://a.example/1)' }),
+      list: async () => ['gone.md', 'a.md'],
+    };
     const r = await exhume({ fs }, config);
     expect(r.links).toHaveLength(1);
     expect(r.fileErrors[0]?.file).toBe('gone.md');
@@ -65,7 +68,9 @@ describe('exhume', () => {
     const bytes = enc('\uFEFF[x](https://a.example/1)');
     const r = await exhume({ fs: memFs({ 'a.md': bytes }) }, config);
     const l = r.links[0]!;
-    expect(new TextDecoder().decode(bytes.subarray(l.byteStart, l.byteEnd))).toBe('https://a.example/1');
+    expect(new TextDecoder().decode(bytes.subarray(l.byteStart, l.byteEnd))).toBe(
+      'https://a.example/1',
+    );
     expect(l.byteStart).toBe(3 + 4);
   });
 
@@ -75,7 +80,15 @@ describe('exhume', () => {
     const fs = memFs({ 'a.md': '[x](https://a.example/1)\n' });
     const dated = await exhume({ fs, git: git({ blamePorcelain: async () => porcelain }) }, config);
     expect(dated.links[0]).toMatchObject({ addedAt: '2019-03-12T00:00:00.000Z', addedCommit: sha });
-    for (const g of [undefined, git(), git({ blamePorcelain: async () => { throw new Error('x'); } })]) {
+    for (const g of [
+      undefined,
+      git(),
+      git({
+        blamePorcelain: async () => {
+          throw new Error('x');
+        },
+      }),
+    ]) {
       const r = await exhume({ fs, ...(g ? { git: g } : {}) }, config);
       expect(r.links[0]).not.toHaveProperty('addedAt');
     }

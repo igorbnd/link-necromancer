@@ -46,6 +46,9 @@ function section(label: string, d: PageDigest): string {
 export function classifyMessages(input: ClassifyInput): ChatMessage[] {
   return [
     { role: 'system', content: CLASSIFY_SYSTEM },
-    { role: 'user', content: [section('ARCHIVED', input.archived), '', section('LIVE', input.live)].join('\n') },
+    {
+      role: 'user',
+      content: [section('ARCHIVED', input.archived), '', section('LIVE', input.live)].join('\n'),
+    },
   ];
 }
