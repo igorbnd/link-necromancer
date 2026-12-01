@@ -15,7 +15,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.ts'],
+    include: ['packages/*/src/**/*.test.{ts,tsx}', 'apps/*/src/**/*.test.{ts,tsx}'],
     // Every test runs the provider cache in replay mode, where a miss throws.
     // See .kiro/steering/testing.md: no test touches the network.
     environment: 'node',

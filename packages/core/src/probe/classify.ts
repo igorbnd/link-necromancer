@@ -85,6 +85,8 @@ export function classifyError(err: unknown): NetworkErrorKind {
     }
     const name = (e as { name?: unknown }).name;
     if (name === 'TimeoutError') return 'timeout';
+    // A host guard (the dashboard's SSRF guard) refused the request before it was sent.
+    if (name === 'BlockedError') return 'blocked';
   }
   for (const e of links) {
     const message = e instanceof Error ? e.message : typeof e === 'string' ? e : '';

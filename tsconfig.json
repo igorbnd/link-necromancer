@@ -13,6 +13,10 @@
     "declaration": false,
     "declarationMap": false,
     "types": ["node"],
+    // The dashboard SPA needs the DOM and JSX. Core stays DOM-free by convention (its own build
+    // config does not list DOM), so it is the runtime-neutrality check that guards that.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     // No baseUrl: deprecated in TypeScript 6, removed in 7. Since TS 4.4 these resolve
     // relative to this config file. Mirrors the alias in vitest.config.ts, so tests
     // typecheck against core's source rather than a possibly stale dist.
