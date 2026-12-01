@@ -1,6 +1,5 @@
 # Progress
 **Phase:** core-pipeline and necro-cli complete (non-deferred tasks). **Next:** graveyard-dashboard (spec 3).
-**Phase:** core-pipeline complete (non-deferred tasks). **Next:** necro-cli (spec 2).
 
 ## Done
 
