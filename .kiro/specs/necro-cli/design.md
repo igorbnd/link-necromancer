@@ -186,3 +186,5 @@ Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
 
 - **Deferred:** task 5 (`explain`, `doctor`), 6.1 (npx packaging, no npm publish), 6.3 (golden files). Why: demo runs from the repo with `pnpm necro`.
 - **Task 4 (PR writer) kept, but first on the cut list.** If cut, `necro fix` prints a ready-to-paste PR body with the evidence table instead.
+
+- **Branch name includes the date (task 4.3).** Requirement 4.3 mandates `necro/fix-<YYYY-MM-DD>-<hash>`, but the design's idempotency story (same edit set, same branch, no second PR) then holds only within one UTC day. A rerun the next day with an unchanged edit set computes a new branch and would open a second PR. Followed the requirement. Impact: 4.7's reuse works for same-day reruns and for `--branch`; a cross-day dedupe would need the PR writer to look for an open `necro/fix-*` PR with the same hash suffix, which is not built.

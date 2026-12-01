@@ -45,7 +45,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.2_
 - [x] 4.2 Implement token presence and scope checking with a clear exit-2 message
   - _Requirements: 4.1_
-- [~] 4.3 Implement the branch name as `necro/fix-<date>-<edit-set-hash>`, with `--branch` override and a base-branch guard
+- [x] 4.3 Implement the branch name as `necro/fix-<date>-<edit-set-hash>`, with `--branch` override and a base-branch guard
   - _Requirements: 4.3, 4.5_
 - [~] 4.4 Implement `github/pr-writer.ts` as the six-step blob → tree → commit → ref → PR sequence, producing one commit with no local push
   - _Requirements: 4.4_
