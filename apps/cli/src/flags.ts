@@ -102,6 +102,7 @@ export const FixOnlyFlags = z.object({
   prTitle: z.string().min(1).optional(),
   patch: z.string().min(1).optional(),
   allowDirty: z.boolean().default(false),
+  printPrBody: z.boolean().default(false),
 });
 export type FixOnlyFlags = z.output<typeof FixOnlyFlags>;
 
@@ -150,7 +151,8 @@ export function addFixFlags(cmd: Command): Command {
     .option('--base <ref>', 'base branch for the pull request')
     .option('--pr-title <text>', 'pull request title')
     .option('--patch <file>', 'write a unified diff to file and leave the tree untouched')
-    .option('--allow-dirty', 'edit files that have uncommitted changes');
+    .option('--allow-dirty', 'edit files that have uncommitted changes')
+    .option('--print-pr-body', 'after fixing, print the pull request body to paste by hand');
 }
 
 // ---------------------------------------------------------------------------

@@ -272,6 +272,17 @@ describe('openPullRequest', () => {
       expect(mutating(calls)).toEqual([]);
     });
 
+    it('same body except the run timestamp line: zero mutating calls (task 4.7)', async () => {
+      const mk = (ts: string) => `## Body\n\n---\nRun timestamp: ${ts}\n`;
+      const { client, calls } = fakeClient({
+        pulls: [pull({ body: mk('2026-12-01T10:00:00.000Z') })],
+        branchBlobs: upToDate,
+      });
+      const r = await openPullRequest(client, input({ body: mk('2026-12-02T09:00:00.000Z') }));
+      expect(r).toMatchObject({ ok: true, action: 'unchanged' });
+      expect(mutating(calls)).toEqual([]);
+    });
+
     it('same edit set, new body: only the body PATCH', async () => {
       const { client, calls } = fakeClient({ pulls: [pull()], branchBlobs: upToDate });
       const r = await openPullRequest(client, input());

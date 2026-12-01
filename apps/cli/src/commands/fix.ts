@@ -6,6 +6,7 @@
  * edits come from core, so they are byte-exact with an expected-bytes guard.
  *
  * `--dry-run` prints the diff, `--patch <file>` writes it to a file; neither touches the tree.
+ * `--print-pr-body` prints the PR body (`github/pr-body.ts`) after a local fix, for pasting by hand.
  * `--pr` opens a GitHub PR through the Octokit blob/tree/commit/ref sequence (`github/pr-writer.ts`).
  * Decision (task 4.4): `--pr` also applies the fixes to the working tree, as a plain `fix` does,
  * unless `--dry-run` (which wins: no write, no PR). The PR is opened first, so a failed PR leaves
@@ -27,6 +28,7 @@ import type { GitHubClient } from '../github/client.js';
 import { readGitInfo } from '../github/git-info.js';
 import type { GitInfo } from '../github/git-info.js';
 import { editSetHash, resolveBranch, utcDate } from '../github/branch.js';
+import { renderPrBody } from '../github/pr-body.js';
 import { openPullRequest } from '../github/pr-writer.js';
 import { resolveRepo } from '../github/remote.js';
 import { checkToken, missingTokenError, readToken } from '../github/token.js';
@@ -48,11 +50,6 @@ export interface FixCommandDeps extends ScanCommandDeps {
   readonly gitInfo?: (root: string) => Promise<GitInfo>;
   /** Injected for tests; defaults to the system clock. */
   readonly now?: () => Date;
-}
-
-/** Placeholder until `github/pr-body.ts` (task 4.7) renders the real template. */
-export function placeholderPrBody(edits: number): string {
-  return `Link Necromancer replaced ${edits} dead link${edits === 1 ? '' : 's'}. The evidence table is not rendered yet.\n`;
 }
 
 export function renderFixResult(result: FixResult, options: { readonly edits: number }): string {
@@ -161,6 +158,7 @@ export async function runFix(
         token,
         root: captured.root,
         edits,
+        body: renderPrBody({ report: captured.report, edits, config: captured.config }),
         maxBranchSuffix: captured.config.deliver.maxBranchSuffix,
         deps,
       });
@@ -170,6 +168,10 @@ export async function runFix(
     }
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
     out(`${renderFixResult(result, { edits: edits.length })}\n`);
+    if (flags.printPrBody && !flags.pr && edits.length > 0) {
+      // Runbook cut-order fallback: a ready-to-paste PR body when the PR writer is not used.
+      out(`\n${renderPrBody({ report: captured.report, edits, config: captured.config })}`);
+    }
     const failed = result.outcomes.some((o) => o.status === 'write-failed');
     return failed ? { exitCode: ExitCode.InternalError } : scanned;
   } catch (error) {
@@ -204,10 +206,11 @@ async function runPr(options: {
   readonly token: string;
   readonly root: string;
   readonly edits: ReturnType<typeof selectEdits>;
+  readonly body: string;
   readonly maxBranchSuffix: number;
   readonly deps: FixCommandDeps;
 }): Promise<PrOutcome> {
-  const { flags, token, root, edits, deps, maxBranchSuffix } = options;
+  const { flags, token, root, edits, deps, maxBranchSuffix, body } = options;
   const client = (deps.githubClient ?? createGitHubClient)(token);
   const info = await (deps.gitInfo ?? readGitInfo)(root);
 
@@ -251,7 +254,7 @@ async function runPr(options: {
     files: plan.changes.map((c) => ({ path: `${info.prefix}${c.file}`, content: c.after })),
     commitMessage: `necro: resurrect ${n} dead link${n === 1 ? '' : 's'}`,
     title: flags.prTitle,
-    body: placeholderPrBody(n),
+    body,
     maxBranchSuffix,
     autoBranchHash: flags.branch === undefined ? editSetHash(edits) : undefined,
   });

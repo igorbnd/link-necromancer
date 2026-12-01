@@ -26,6 +26,7 @@
 import { createHash } from 'node:crypto';
 import { ExitCode } from '../exit.js';
 import { isAutoBranchForHash } from './branch.js';
+import { bodiesEqual } from './pr-body.js';
 
 export interface FileToWrite {
   /** Path relative to the repository root, with `/` separators. */
@@ -407,7 +408,8 @@ async function patchBody(
   input: PrWriterInput,
   pull: OpenPull,
 ): Promise<PrFailure | undefined> {
-  if ((pull.body ?? '') === input.body) return undefined;
+  // The run-timestamp footer line is ignored, so an unchanged rerun makes no PATCH.
+  if (bodiesEqual(pull.body ?? '', input.body)) return undefined;
   try {
     await client.pulls.update({
       owner: input.owner,
@@ -481,7 +483,7 @@ async function updateExisting(
   const before = pull.body ?? '';
   const bodyFailure = await patchBody(client, input, pull);
   if (bodyFailure !== undefined) return bodyFailure;
-  if (before !== input.body) action = 'updated';
+  if (!bodiesEqual(before, input.body)) action = 'updated';
   return { ok: true, url: pull.html_url, number: pull.number, branch, commitSha, action };
 }
 

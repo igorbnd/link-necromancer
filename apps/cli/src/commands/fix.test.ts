@@ -144,6 +144,22 @@ describe('necro fix on the haunted repo (replay)', () => {
     expect(await snapshot(work)).not.toEqual(before);
   });
 
+  it('--print-pr-body prints the real template after a local fix, and only then', async () => {
+    const plain = capture();
+    const probeCopy = join(tmp, 'plain');
+    await cp(built.dir, probeCopy, { recursive: true });
+    await run(['fix', probeCopy, '--cache', 'replay'], plain.io, common());
+    expect(plain.out.join('')).not.toContain('### Applied fixes');
+
+    const c = capture();
+    const code = await run(['fix', work, '--cache', 'replay', '--print-pr-body'], c.io, common());
+    expect(code).toBe(ExitCode.Ok);
+    const text = c.out.join('');
+    expect(text).toContain('### Applied fixes');
+    expect(text).toContain('<details><summary>Evidence:');
+    expect(text).toContain('Run timestamp: ');
+  });
+
   /* eslint-disable @typescript-eslint/require-await -- fake async client */
   describe('--pr', () => {
     /** Fake GitHub whose base tree is the real `git ls-files -s` of the working copy. */

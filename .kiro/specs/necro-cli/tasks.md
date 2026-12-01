@@ -51,9 +51,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.4_
 - [x] 4.5 Implement create-or-update against an existing open PR on the computed branch
   - _Requirements: 4.7_
-- [~] 4.6 Implement the new-branch-with-suffix path when the computed branch belongs to a closed or merged PR
+- [x] 4.6 Implement the new-branch-with-suffix path when the computed branch belongs to a closed or merged PR
   - _Requirements: 4.8_
-- [~] 4.7 Implement `github/pr-body.ts` per the template: summary, fix table, collapsed evidence per fix, needs-a-human section, model footer
+- [x] 4.7 Implement `github/pr-body.ts` per the template: summary, fix table, collapsed evidence per fix, needs-a-human section, model footer
   - _Requirements: 4.6_
 - [~] 4.8 Skip branch and PR creation entirely when zero fixes clear the threshold, printing the needs-a-human list
   - _Requirements: 4.9_
