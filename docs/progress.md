@@ -14,6 +14,7 @@
 - necro-cli 1.3: `exit.ts` pure `resolveExitCode` (ConfigError > InternalError > Truncated > FailOnMatched > Ok), table and property test. Not yet called by commands.
 - necro-cli 1.4: `providers.ts` `buildProviders()` builds http, Wayback, Tavily (needs `TAVILY_API_KEY`) and LLM (needs `NEBIUS_API_KEY` and an `llm` block), each through the core cache, honouring `cacheMode` (`--cache`). Missing keys leave the provider out (degraded). Replay skips model validation. Added `@necro/core/node` subpath (file cache store, node fs and git) and exported `PROVIDER_NAMES`. Not yet called by commands.
 
+- necro-cli 2.1: `commands/scan.ts` `runScan()` registered as `necro scan [path]` with the shared flags (path defaults to cwd). Calls `core.scan()` with providers only; no fix applier, no edit set, structurally cannot write (test asserts it). Exit code via `resolveExitCode` (config 2, internal 3, truncated 4, fail-on 1). Rendering and report files are tasks 2.2-2.7 (`onReport` hook).
 ## Next
 
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).

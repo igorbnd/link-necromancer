@@ -1,5 +1,8 @@
 import { Command, CommanderError } from 'commander';
+import { runScan } from './commands/scan.js';
+import type { ScanCommandDeps } from './commands/scan.js';
 import { ExitCode } from './exit.js';
+import { addSharedFlags } from './flags.js';
 
 export interface Io {
   readonly stdout: (text: string) => void;
@@ -15,7 +18,15 @@ const defaultIo: Io = {
  * Builds the commander program. Commands are registered by necro-cli tasks 2 and 3;
  * each one records its result through `setResult` instead of exiting.
  */
-export function buildProgram(io: Io, setResult: (code: ExitCode) => void): Command {
+export type CommandOverrides = Partial<
+  Pick<ScanCommandDeps, 'env' | 'cwd' | 'buildProviders' | 'onReport'>
+>;
+
+export function buildProgram(
+  io: Io,
+  setResult: (code: ExitCode) => void,
+  overrides: CommandOverrides = {},
+): Command {
   const program = new Command();
   program
     .name('necro')
@@ -25,8 +36,20 @@ export function buildProgram(io: Io, setResult: (code: ExitCode) => void): Comma
       writeOut: io.stdout,
       writeErr: io.stderr,
     });
-  // Commands register here; until they do, `setResult` is unused.
-  void setResult;
+
+  const scan = program
+    .command('scan')
+    .description('Find dead and zombie links and report. Never writes to the tree.')
+    .argument('[path]', 'directory to scan (default: current directory)');
+  addSharedFlags(scan).action(async (path: string | undefined, opts: unknown) => {
+    const result = await runScan(path, opts, {
+      env: process.env,
+      cwd: process.cwd(),
+      ...overrides,
+      stderr: io.stderr,
+    });
+    setResult(result.exitCode);
+  });
   return program;
 }
 
@@ -34,11 +57,19 @@ export function buildProgram(io: Io, setResult: (code: ExitCode) => void): Comma
  * Runs the CLI and returns an exit code. Never calls `process.exit`, so exit
  * behaviour is testable in-process. `bin.ts` is the only caller of `process.exit`.
  */
-export async function run(argv: readonly string[], io: Io = defaultIo): Promise<ExitCode> {
+export async function run(
+  argv: readonly string[],
+  io: Io = defaultIo,
+  overrides: CommandOverrides = {},
+): Promise<ExitCode> {
   let result: ExitCode = ExitCode.Ok;
-  const program = buildProgram(io, (code) => {
-    result = code;
-  });
+  const program = buildProgram(
+    io,
+    (code) => {
+      result = code;
+    },
+    overrides,
+  );
   try {
     await program.parseAsync([...argv], { from: 'user' });
     return result;
