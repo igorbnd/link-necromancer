@@ -16,12 +16,32 @@ export interface Visual {
 /** Design, "Verdict to visual mapping". Icon plus text badge: colour is never the only carrier. */
 export const VISUALS: Record<Verdict, Visual> = {
   ALIVE: { icon: '🌱', label: 'ALIVE', variant: 'alive', description: 'living ground' },
-  RESURRECTED: { icon: '👻', label: 'RESURRECTED', variant: 'resurrected', description: 'a ghost rising from an open grave' },
+  RESURRECTED: {
+    icon: '👻',
+    label: 'RESURRECTED',
+    variant: 'resurrected',
+    description: 'a ghost rising from an open grave',
+  },
   ARCHIVED: { icon: '⚱️', label: 'ARCHIVED', variant: 'archived', description: 'a sealed crypt' },
   DRIFTED: { icon: '🪦', label: 'DRIFTED', variant: 'drifted', description: 'a cracked tombstone' },
-  PARKED: { icon: '🏚️', label: 'PARKED', variant: 'parked', description: 'a tombstone with a for-sale sign' },
-  SOFT_404: { icon: '🕳️', label: 'SOFT_404', variant: 'soft404', description: 'a hollow tombstone' },
-  UNRESOLVED: { icon: '🪦', label: 'UNRESOLVED', variant: 'unresolved', description: 'a plain tombstone' },
+  PARKED: {
+    icon: '🏚️',
+    label: 'PARKED',
+    variant: 'parked',
+    description: 'a tombstone with a for-sale sign',
+  },
+  SOFT_404: {
+    icon: '🕳️',
+    label: 'SOFT_404',
+    variant: 'soft404',
+    description: 'a hollow tombstone',
+  },
+  UNRESOLVED: {
+    icon: '🪦',
+    label: 'UNRESOLVED',
+    variant: 'unresolved',
+    description: 'a plain tombstone',
+  },
 };
 
 export type SortKey = 'file' | 'verdict' | 'score';
@@ -51,11 +71,14 @@ export function applyFilters(links: readonly JsonLink[], f: Filters): JsonLink[]
 
 export function sortLinks(links: readonly JsonLink[], by: SortKey): JsonLink[] {
   const order = new Map(VERDICTS.map((v, i) => [v, i]));
-  const cmpFile = (a: JsonLink, b: JsonLink): number => a.file.localeCompare(b.file) || a.line - b.line;
+  const cmpFile = (a: JsonLink, b: JsonLink): number =>
+    a.file.localeCompare(b.file) || a.line - b.line;
   const out = [...links];
   if (by === 'file') return out.sort(cmpFile);
   if (by === 'verdict') {
-    return out.sort((a, b) => (order.get(a.verdict) ?? 0) - (order.get(b.verdict) ?? 0) || cmpFile(a, b));
+    return out.sort(
+      (a, b) => (order.get(a.verdict) ?? 0) - (order.get(b.verdict) ?? 0) || cmpFile(a, b),
+    );
   }
   // Highest score first; links with no score go last.
   return out.sort((a, b) => (scoreOf(b) ?? -1) - (scoreOf(a) ?? -1) || cmpFile(a, b));

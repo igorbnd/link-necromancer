@@ -20,12 +20,33 @@ const sorry =
   'https://www.google.com/sorry/index?continue=https://www.youtube.com/watch%3Fv%3Dbjh2Cmaes9k&q=EgSsRlpL';
 
 /** The probe exactly as the deployed scan recorded it. */
-const probe = probeOf({ docUrl: url, ok: false, status: 429, finalUrl: sorry, redirectChain: [url, sorry], contentType: 'text/html' });
-const condition: Condition = { cause: 'HTTP_ERROR', decidedBy: 'status', signals: ['http-429'], needsHuman: false };
+const probe = probeOf({
+  docUrl: url,
+  ok: false,
+  status: 429,
+  finalUrl: sorry,
+  redirectChain: [url, sorry],
+  contentType: 'text/html',
+});
+const condition: Condition = {
+  cause: 'HTTP_ERROR',
+  decidedBy: 'status',
+  signals: ['http-429'],
+  needsHuman: false,
+};
 
 function result(): LinkResult {
   const { verdict, action } = adjudicate(condition, undefined, config);
-  return { link: linkOf({ rawUrl: url, docUrl: url, file: 'README.md', line: 3 }), probe, condition, candidates: [], verifications: [], verdict, action, needsHuman: action === 'flag' };
+  return {
+    link: linkOf({ rawUrl: url, docUrl: url, file: 'README.md', line: 3 }),
+    probe,
+    condition,
+    candidates: [],
+    verifications: [],
+    verdict,
+    action,
+    needsHuman: action === 'flag',
+  };
 }
 
 describe('a link behind a bot check', () => {
@@ -47,9 +68,21 @@ describe('a link behind a bot check', () => {
     const counts = Object.fromEntries(VERDICTS.map((v) => [v, 0])) as Record<Verdict, number>;
     counts.UNRESOLVED = 1;
     const run: RunReport = {
-      schemaVersion: 1, startedAt: 't', root: 'r', results: [r], counts, fileErrors: [],
+      schemaVersion: 1,
+      startedAt: 't',
+      root: 'r',
+      results: [r],
+      counts,
+      fileErrors: [],
       degraded: { llm: false, search: false, reasons: [] },
-      stats: { linksFound: 1, linksProbed: 1, cacheHits: 0, cacheMisses: 0, elapsedMs: 0, tokens: { prompt: 0, completion: 0 } },
+      stats: {
+        linksFound: 1,
+        linksProbed: 1,
+        cacheHits: 0,
+        cacheMisses: 0,
+        elapsedMs: 0,
+        tokens: { prompt: 0, completion: 0 },
+      },
     };
     const md = toMarkdownReport(toJsonReport(run, { config }));
     expect(md).toContain('Could not check');
@@ -69,7 +102,12 @@ describe('inconclusiveReason', () => {
   });
 
   it('recognises a Cloudflare challenge redirect', () => {
-    expect(inconclusiveReason('HTTP_ERROR', ['http-403'], { status: 403, finalUrl: 'https://example.com/cdn-cgi/challenge-platform/x' })).toMatch(/bot check/);
+    expect(
+      inconclusiveReason('HTTP_ERROR', ['http-403'], {
+        status: 403,
+        finalUrl: 'https://example.com/cdn-cgi/challenge-platform/x',
+      }),
+    ).toMatch(/bot check/);
   });
 
   it.each([

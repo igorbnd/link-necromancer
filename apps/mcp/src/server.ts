@@ -28,7 +28,12 @@ export function createServer(deps: CheckLinksDeps): McpServer {
       title: 'Check links',
       description: CHECK_LINKS_DESCRIPTION,
       inputSchema: CheckLinksInput,
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     async (args) => {
       try {
@@ -42,7 +47,10 @@ export function createServer(deps: CheckLinksDeps): McpServer {
           err instanceof ToolError
             ? { stage: err.stage, message: err.message, retryable: err.retryable }
             : { stage: 'internal', message: 'The scan failed unexpectedly.', retryable: true };
-        return { isError: true, content: [{ type: 'text', text: redactor.text(JSON.stringify({ error: e })) }] };
+        return {
+          isError: true,
+          content: [{ type: 'text', text: redactor.text(JSON.stringify({ error: e })) }],
+        };
       }
     },
   );

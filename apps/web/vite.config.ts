@@ -4,7 +4,8 @@ import { defineConfig } from 'vite';
 // The SPA builds to dist-client, which wrangler serves as Static Assets.
 import { fileURLToPath } from 'node:url';
 
-const core = (p: string): string => fileURLToPath(new URL(`../../packages/core/src/${p}`, import.meta.url));
+const core = (p: string): string =>
+  fileURLToPath(new URL(`../../packages/core/src/${p}`, import.meta.url));
 
 export default defineConfig({
   plugins: [react()],

@@ -43,7 +43,12 @@ export type NormalizeResult = NormalizedUrl | UnparseableUrl;
 
 /** Uppercase percent-escape hex and decode escapes of RFC 3986 unreserved characters. */
 function canonicalizePercent(s: string): string {
-  return s.replace(/%([0-9a-fA-F]{2})/g, (_m, hex: string) => {
+  // A stray `%` (not followed by two hex digits) is encoded first. Left bare, it could join the
+  // character a decoded escape produces: `%%610` would become `%a0` and then `%A0` on the next
+  // pass, which breaks idempotence (requirement 2.4). Shrunk counterexample from fast-check:
+  // `http://münchen/?%%610`.
+  const safe = s.replace(/%(?![0-9a-fA-F]{2})/g, '%25');
+  return safe.replace(/%([0-9a-fA-F]{2})/g, (_m, hex: string) => {
     const code = parseInt(hex, 16);
     const isUnreserved =
       (code >= 0x41 && code <= 0x5a) || // A-Z

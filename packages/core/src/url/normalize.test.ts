@@ -56,3 +56,32 @@ describe('normalizeUrl', () => {
     expect(doc(once)).toBe(once);
   });
 });
+
+describe('regression: a stray % next to a decodable escape (fast-check, 2 Dec)', () => {
+  const twice = (u: string) => {
+    const a = normalizeUrl(u);
+    if (!a.ok) throw new Error('unparseable');
+    const b = normalizeUrl(a.docUrl);
+    return { once: a.docUrl, twice: b.ok ? b.docUrl : undefined };
+  };
+
+  it('shrunk counterexample: http://münchen/?%%610 is stable', () => {
+    const r = twice('http://münchen/?%%610');
+    expect(r.once).toBe('http://xn--mnchen-3ya/?%25a0');
+    expect(r.twice).toBe(r.once);
+  });
+
+  it.each([
+    'https://a.example/%%41',
+    'https://a.example/x%',
+    'https://a.example/?q=%zz%41',
+    'https://a.example/#%%7e',
+  ])('is stable for %s', (u) => {
+    const r = twice(u);
+    expect(r.twice).toBe(r.once);
+  });
+
+  it('leaves valid escapes alone', () => {
+    expect(twice('https://a.example/a%20b').once).toBe('https://a.example/a%20b');
+  });
+});

@@ -17,7 +17,8 @@ export function EvidenceCard({ link }: { readonly link: JsonLink }): ReactNode {
     return (
       <section className="evidence" aria-label="Evidence for this fix">
         <p className="score">
-          Match score <strong>{v.score.toFixed(2)}</strong> · decided by <code>{link.decidedBy}</code>
+          Match score <strong>{v.score.toFixed(2)}</strong> · decided by{' '}
+          <code>{link.decidedBy}</code>
         </p>
         <figure>
           <figcaption>
@@ -26,7 +27,10 @@ export function EvidenceCard({ link }: { readonly link: JsonLink }): ReactNode {
             {old?.url ? (
               <>
                 {' '}
-                · <a href={old.url} rel="noreferrer noopener">snapshot</a>
+                ·{' '}
+                <a href={old.url} rel="noreferrer noopener">
+                  snapshot
+                </a>
               </>
             ) : null}
           </figcaption>
@@ -34,7 +38,10 @@ export function EvidenceCard({ link }: { readonly link: JsonLink }): ReactNode {
         </figure>
         <figure>
           <figcaption>
-            Replacement · <a href={v.url} rel="noreferrer noopener">{v.url}</a>
+            Replacement ·{' '}
+            <a href={v.url} rel="noreferrer noopener">
+              {v.url}
+            </a>
           </figcaption>
           <blockquote>{v.evidence?.newQuote}</blockquote>
         </figure>
@@ -43,11 +50,13 @@ export function EvidenceCard({ link }: { readonly link: JsonLink }): ReactNode {
           <p className="anchor">
             {v.anchor.lost ? (
               <>
-                The section <code>#{v.anchor.original}</code> was not found on the new page, so the link now points at the page.
+                The section <code>#{v.anchor.original}</code> was not found on the new page, so the
+                link now points at the page.
               </>
             ) : v.anchor.repaired ? (
               <>
-                Section repaired: <code>#{v.anchor.original}</code> → <code>#{v.anchor.repaired}</code>
+                Section repaired: <code>#{v.anchor.original}</code> →{' '}
+                <code>#{v.anchor.repaired}</code>
               </>
             ) : (
               <>
@@ -64,12 +73,16 @@ export function EvidenceCard({ link }: { readonly link: JsonLink }): ReactNode {
   return (
     <section className="evidence" aria-label="Evidence for this fix">
       <p className="score">
-        No live successor was proven. The link points at the archived copy · decided by <code>{link.decidedBy}</code>
+        No live successor was proven. The link points at the archived copy · decided by{' '}
+        <code>{link.decidedBy}</code>
       </p>
       {a ? (
         <figure>
           <figcaption>
-            Archived {formatTimestamp(a.timestamp)} · <a href={a.url} rel="noreferrer noopener">snapshot</a>
+            Archived {formatTimestamp(a.timestamp)} ·{' '}
+            <a href={a.url} rel="noreferrer noopener">
+              snapshot
+            </a>
           </figcaption>
           <blockquote>{a.excerpt}</blockquote>
         </figure>

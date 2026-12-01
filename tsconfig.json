@@ -27,5 +27,10 @@
       "@necro/core/*": ["./packages/core/src/*"]
     }
   },
-  "include": ["packages/*/src/**/*", "apps/*/src/**/*", "apps/web/vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "packages/*/src/**/*",
+    "apps/*/src/**/*",
+    "apps/web/vite.config.ts",
+    "vitest.config.ts"
+  ]
 }

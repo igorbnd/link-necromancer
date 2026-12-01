@@ -17,14 +17,44 @@ describe('provider wiring', () => {
     if (u.hostname === 'web.archive.org') return Response.json([]);
     if (u.hostname === 'archive.org') return Response.json({ archived_snapshots: {} });
     if (u.hostname === 'api.tavily.com') return Response.json({ results: [] });
-    if (u.pathname.endsWith('/models')) return Response.json({ object: 'list', data: [{ id: 'c', object: 'model' }, { id: 'v', object: 'model' }] });
+    if (u.pathname.endsWith('/models'))
+      return Response.json({
+        object: 'list',
+        data: [
+          { id: 'c', object: 'model' },
+          { id: 'v', object: 'model' },
+        ],
+      });
     if (u.pathname.endsWith('/chat/completions')) {
-      return Response.json({ id: 'x', object: 'chat.completion', created: 0, model: 'c', choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: JSON.stringify({ label: 'same_content', reason: 'ok' }) } }] });
+      return Response.json({
+        id: 'x',
+        object: 'chat.completion',
+        created: 0,
+        model: 'c',
+        choices: [
+          {
+            index: 0,
+            finish_reason: 'stop',
+            message: {
+              role: 'assistant',
+              content: JSON.stringify({ label: 'same_content', reason: 'ok' }),
+            },
+          },
+        ],
+      });
     }
-    return new Response('<html><head><title>T</title></head><body><p>hello</p></body></html>', { headers: { 'content-type': 'text/html' } });
+    return new Response('<html><head><title>T</title></head><body><p>hello</p></body></html>', {
+      headers: { 'content-type': 'text/html' },
+    });
   };
   const env: JobEnv = {
-    kv: memoryKv(), fetch, plan: 'free', nebiusApiKey: 'nb-key', tavilyApiKey: 'tv-key', classifierModel: 'c', verifierModel: 'v',
+    kv: memoryKv(),
+    fetch,
+    plan: 'free',
+    nebiusApiKey: 'nb-key',
+    tavilyApiKey: 'tv-key',
+    classifierModel: 'c',
+    verifierModel: 'v',
   };
   const config = jobConfig(env, CAPS.free);
   const fs = { list: async () => [], read: async () => new Uint8Array() };
@@ -53,7 +83,7 @@ describe('provider wiring', () => {
   it('still guards probes of the pages a repository links to', async () => {
     const blocked = await deps.http.get('http://127.0.0.1/admin');
     expect(blocked.networkError).toBe('blocked');
-    const redirected = (await deps.http.get('https://a.example.com/ok'));
+    const redirected = await deps.http.get('https://a.example.com/ok');
     expect(redirected.ok).toBe(true);
     expect(calls.some((c) => c.url === 'http://127.0.0.1/admin')).toBe(false);
   });

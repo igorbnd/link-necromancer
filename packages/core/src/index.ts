@@ -162,7 +162,12 @@ export {
   safeDestination,
 } from './deliver/edits.js';
 export type { ApplyOptions, ApplyResult, FileOutcome } from './deliver/edits.js';
-export { jsonLink, REPORT_SCHEMA_VERSION, serializeReport, toJsonReport } from './deliver/report-json.js';
+export {
+  jsonLink,
+  REPORT_SCHEMA_VERSION,
+  serializeReport,
+  toJsonReport,
+} from './deliver/report-json.js';
 export type { JsonLink, JsonReport } from './deliver/report-json.js';
 export { toMarkdownReport } from './deliver/report-md.js';
 export { createWaybackArchive, ArchiveUnavailableError } from './providers/archive-wayback.js';

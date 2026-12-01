@@ -25,8 +25,9 @@ describe('checkUrl: schemes', () => {
     ['', 'unparseable'],
   ])('%s -> %s', (u, r) => expect(reason(u)).toBe(r));
 
-  it.each(['http://example.com/a', 'https://example.com/a', 'HTTPS://Example.COM/a'])('allows %s', (u) =>
-    expect(reason(u)).toBe('ok'),
+  it.each(['http://example.com/a', 'https://example.com/a', 'HTTPS://Example.COM/a'])(
+    'allows %s',
+    (u) => expect(reason(u)).toBe('ok'),
   );
 });
 
@@ -75,8 +76,9 @@ describe('checkUrl: credentials and ports', () => {
     'rejects a non-default port: %s',
     (u) => expect(reason(u)).toBe('port'),
   );
-  it.each(['http://example.com:80/', 'https://example.com:443/', 'https://example.com/'])('allows %s', (u) =>
-    expect(reason(u)).toBe('ok'),
+  it.each(['http://example.com:80/', 'https://example.com:443/', 'https://example.com/'])(
+    'allows %s',
+    (u) => expect(reason(u)).toBe('ok'),
   );
 });
 
@@ -107,7 +109,9 @@ describe('guardedFetch', () => {
 
   it('refuses a request that would let fetch follow redirects itself', async () => {
     const f = guardedFetch(() => Promise.resolve(ok()), createBudget(1000));
-    await expect(f('https://example.com/', { method: 'GET' })).rejects.toThrow(/redirect: "manual"/);
+    await expect(f('https://example.com/', { method: 'GET' })).rejects.toThrow(
+      /redirect: "manual"/,
+    );
     await expect(f('https://example.com/', { redirect: 'follow' })).rejects.toThrow();
   });
 
@@ -131,7 +135,10 @@ describe('guardedFetch', () => {
 
   it('passes status and headers through', async () => {
     const f = guardedFetch(
-      () => Promise.resolve(new Response('', { status: 301, headers: { location: 'https://b.example.com/' } })),
+      () =>
+        Promise.resolve(
+          new Response('', { status: 301, headers: { location: 'https://b.example.com/' } }),
+        ),
       createBudget(100),
     );
     const res = await f('https://a.example.com/', init);
@@ -178,10 +185,16 @@ describe('redirects through the core probe client', () => {
     });
     return { http, seen };
   };
-  const redirect = (to: string) => () => new Response('', { status: 302, headers: { location: to } });
+  const redirect = (to: string) => () =>
+    new Response('', { status: 302, headers: { location: to } });
 
   it('re-validates each Location: a public URL that redirects into the private network is blocked', async () => {
-    for (const target of ['http://127.0.0.1/admin', 'http://169.254.169.254/latest', 'http://intranet/x', 'file:///etc/passwd']) {
+    for (const target of [
+      'http://127.0.0.1/admin',
+      'http://169.254.169.254/latest',
+      'http://intranet/x',
+      'file:///etc/passwd',
+    ]) {
       const { http, seen } = client({ 'https://public.example.com/a': redirect(target) });
       const r = await http.get('https://public.example.com/a');
       expect(r.networkError, target).toBe('blocked');
@@ -203,7 +216,10 @@ describe('redirects through the core probe client', () => {
   it('follows a redirect between two public hosts', async () => {
     const { http } = client({
       'https://a.example.com/': redirect('https://b.example.com/ok'),
-      'https://b.example.com/ok': () => new Response('<html><body><p>hi there</p></body></html>', { headers: { 'content-type': 'text/html' } }),
+      'https://b.example.com/ok': () =>
+        new Response('<html><body><p>hi there</p></body></html>', {
+          headers: { 'content-type': 'text/html' },
+        }),
     });
     const r = await http.get('https://a.example.com/');
     expect(r).toMatchObject({ ok: true, finalUrl: 'https://b.example.com/ok' });

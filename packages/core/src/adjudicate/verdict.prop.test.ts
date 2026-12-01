@@ -38,7 +38,20 @@ const condition: fc.Arbitrary<Condition> = fc
       'classifier',
       'degraded' as const,
     ),
-    signals: fc.array(fc.oneof(fc.string(), fc.constantFrom('network-other', 'network-blocked', 'network-dns', 'http-403', 'http-429', 'http-404')), { maxLength: 3 }),
+    signals: fc.array(
+      fc.oneof(
+        fc.string(),
+        fc.constantFrom(
+          'network-other',
+          'network-blocked',
+          'network-dns',
+          'http-403',
+          'http-429',
+          'http-404',
+        ),
+      ),
+      { maxLength: 3 },
+    ),
     needsHuman: fc.boolean(),
     snapshot,
   })
@@ -145,12 +158,17 @@ describe('property: adjudication', () => {
   });
 
   it('a link whose probe failed inconclusively is never rewritten', () => {
-    fc.assert(fc.property(condition, verification, configs, (c, v, cfg) => {
-      const inconclusive =
-        (c.cause === 'NETWORK_ERROR' && c.signals.some((s) => s === 'network-other' || s === 'network-blocked')) ||
-        (c.cause === 'HTTP_ERROR' && c.signals.some((s) => ['http-401', 'http-403', 'http-429'].includes(s)));
-      if (inconclusive) expect(adjudicate(c, v, cfg).action).not.toBe('replace');
-    }), { numRuns: 2000 });
+    fc.assert(
+      fc.property(condition, verification, configs, (c, v, cfg) => {
+        const inconclusive =
+          (c.cause === 'NETWORK_ERROR' &&
+            c.signals.some((s) => s === 'network-other' || s === 'network-blocked')) ||
+          (c.cause === 'HTTP_ERROR' &&
+            c.signals.some((s) => ['http-401', 'http-403', 'http-429'].includes(s)));
+        if (inconclusive) expect(adjudicate(c, v, cfg).action).not.toBe('replace');
+      }),
+      { numRuns: 2000 },
+    );
   });
 
   it('is pure: the same inputs give the same answer', () => {

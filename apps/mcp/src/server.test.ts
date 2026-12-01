@@ -27,7 +27,9 @@ let client: Client;
 async function treeHash(dir: string): Promise<string> {
   const h = createHash('sha256');
   const walk = async (d: string): Promise<void> => {
-    for (const e of (await readdir(d, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const e of (await readdir(d, { withFileTypes: true })).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    )) {
       if (e.name === '.git') continue;
       const p = join(d, e.name);
       if (e.isDirectory()) await walk(p);
@@ -38,14 +40,23 @@ async function treeHash(dir: string): Promise<string> {
   return h.digest('hex');
 }
 
-async function call(args: Record<string, unknown>): Promise<{ result?: CheckLinksResult; error?: { stage: string; message: string; retryable: boolean }; text: string }> {
+async function call(args: Record<string, unknown>): Promise<{
+  result?: CheckLinksResult;
+  error?: { stage: string; message: string; retryable: boolean };
+  text: string;
+}> {
   const res = (await client.callTool({ name: 'check_links', arguments: args })) as {
     isError?: boolean;
     content: { type: string; text: string }[];
     structuredContent?: unknown;
   };
   const text = res.content[0]?.text ?? '';
-  if (res.isError) return { error: (JSON.parse(text) as { error: { stage: string; message: string; retryable: boolean } }).error, text };
+  if (res.isError)
+    return {
+      error: (JSON.parse(text) as { error: { stage: string; message: string; retryable: boolean } })
+        .error,
+      text,
+    };
   return { result: res.structuredContent as CheckLinksResult, text };
 }
 
@@ -73,7 +84,12 @@ describe('tool declaration', () => {
     expect(t.description).toBe(CHECK_LINKS_DESCRIPTION);
     expect(t.description).toMatch(/NEVER writes or modifies any file/);
     expect(t.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
-    expect(Object.keys((t.inputSchema as { properties: object }).properties).sort()).toEqual(['content', 'detail', 'maxLinks', 'path']);
+    expect(Object.keys((t.inputSchema as { properties: object }).properties).sort()).toEqual([
+      'content',
+      'detail',
+      'maxLinks',
+      'path',
+    ]);
   });
 });
 
@@ -83,8 +99,20 @@ describe('check_links over the haunted repo', () => {
     expect(result).toBeDefined();
     const r = result!;
     expect(Object.keys(r)[0]).toBe('summary');
-    expect(r.summary).toMatchObject({ scanned: '.', links: 10, fixes: 6, needsHuman: 3, partial: false });
-    expect(r.summary.counts).toEqual({ ALIVE: 1, RESURRECTED: 2, ARCHIVED: 4, DRIFTED: 1, UNRESOLVED: 2 });
+    expect(r.summary).toMatchObject({
+      scanned: '.',
+      links: 10,
+      fixes: 6,
+      needsHuman: 3,
+      partial: false,
+    });
+    expect(r.summary.counts).toEqual({
+      ALIVE: 1,
+      RESURRECTED: 2,
+      ARCHIVED: 4,
+      DRIFTED: 1,
+      UNRESOLVED: 2,
+    });
     expect(r.links).toHaveLength(9);
     for (const l of expected.links.filter((x) => x.verdict !== 'ALIVE')) {
       const got = r.links!.find((x) => x.file === l.file && x.url === l.rawUrl);
@@ -95,13 +123,22 @@ describe('check_links over the haunted repo', () => {
   it('gives each proven fix its new URL, score and both quotes; a drift gets a suggestion, not a fix', async () => {
     const { result } = await call({});
     const api = result!.links!.find((l) => l.url === 'https://docs.example.com/old/api-reference')!;
-    expect(api.suggestion).toMatchObject({ kind: 'fix', url: 'https://docs.example.com/api/reference', score: 0.96 });
+    expect(api.suggestion).toMatchObject({
+      kind: 'fix',
+      url: 'https://docs.example.com/api/reference',
+      score: 0.96,
+    });
     expect(api.suggestion!.evidence!.oldQuote).toContain('stable across minor versions');
     expect(api.suggestion!.evidence!.archivedAt).toBe('20210922140500');
     const anchor = result!.links!.find((l) => l.url.endsWith('#legacy-options'))!;
-    expect(anchor.suggestion!.url).toBe('https://docs.example.com/configuration/reference#deprecated-options');
+    expect(anchor.suggestion!.url).toBe(
+      'https://docs.example.com/configuration/reference#deprecated-options',
+    );
     const drift = result!.links!.find((l) => l.verdict === 'DRIFTED')!;
-    expect(drift).toMatchObject({ needsHuman: true, suggestion: { kind: 'suggestion', score: 0.41 } });
+    expect(drift).toMatchObject({
+      needsHuman: true,
+      suggestion: { kind: 'suggestion', score: 0.41 },
+    });
     expect(drift.suggestion!.reason).toMatch(/below-threshold/);
   });
 
@@ -119,12 +156,18 @@ describe('check_links over the haunted repo', () => {
   });
 
   it('scans inline content that is not saved anywhere', async () => {
-    const content = 'Notes. See [API reference](https://docs.example.com/old/api-reference) and `https://codeblock.example.com/x`.\n';
+    const content =
+      'Notes. See [API reference](https://docs.example.com/old/api-reference) and `https://codeblock.example.com/x`.\n';
     const { result } = await call({ content, path: 'draft.md' });
     // One link: the URL in the code span is not a doc link. An unsaved draft has no git history,
     // so it gets no added date, and replay has no archive answer recorded for an undated lookup.
     expect(result!.summary).toMatchObject({ scanned: 'draft.md (inline)', links: 1 });
-    expect(result!.links![0]).toMatchObject({ file: 'draft.md', line: 1, column: 28, url: 'https://docs.example.com/old/api-reference' });
+    expect(result!.links![0]).toMatchObject({
+      file: 'draft.md',
+      line: 1,
+      column: 28,
+      url: 'https://docs.example.com/old/api-reference',
+    });
   });
 
   it('marks a partial result when maxLinks is hit', async () => {
@@ -143,17 +186,23 @@ describe('check_links over the haunted repo', () => {
     const before = await treeHash(repo.dir);
     await call({});
     await call({ path: 'docs/api/overview.md' });
-    await call({ content: '[x](https://docs.example.com/old/api-reference)', path: 'docs/api/overview.md' });
+    await call({
+      content: '[x](https://docs.example.com/old/api-reference)',
+      path: 'docs/api/overview.md',
+    });
     expect(await treeHash(repo.dir)).toBe(before);
   });
 });
 
 describe('the root jail', () => {
-  it.each(['..', '../..', '/etc', '/etc/passwd', 'docs/../../outside'])('rejects %s', async (path) => {
-    const { error } = await call({ path });
-    expect(error).toMatchObject({ stage: 'input', retryable: false });
-    expect(error!.message).toMatch(/outside the server root|does not exist/);
-  });
+  it.each(['..', '../..', '/etc', '/etc/passwd', 'docs/../../outside'])(
+    'rejects %s',
+    async (path) => {
+      const { error } = await call({ path });
+      expect(error).toMatchObject({ stage: 'input', retryable: false });
+      expect(error!.message).toMatch(/outside the server root|does not exist/);
+    },
+  );
 
   it('rejects a symlink that leads out of the root', async () => {
     await mkdir(join(repo.dir, 'links'), { recursive: true });
@@ -170,7 +219,10 @@ describe('the root jail', () => {
 
   it('reports a missing path as a structured, non-retryable error', async () => {
     await writeFile(join(repo.dir, 'exists.md'), '');
-    expect((await call({ path: 'nope.md' })).error).toMatchObject({ stage: 'input', retryable: false });
+    expect((await call({ path: 'nope.md' })).error).toMatchObject({
+      stage: 'input',
+      retryable: false,
+    });
     expect((await call({ path: 'exists.md' })).result!.summary.links).toBe(0);
   });
 });

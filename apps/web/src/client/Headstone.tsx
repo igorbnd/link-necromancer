@@ -22,10 +22,10 @@ export function Headstone({
   const icon = link.couldNotCheck ? (
     <span aria-hidden="true">❔</span>
   ) : link.verdict === 'RESURRECTED' ? (
-      <ResurrectionAnimation reducedMotion={reducedMotion}>{visual.icon}</ResurrectionAnimation>
-    ) : (
-      <span aria-hidden="true">{visual.icon}</span>
-    );
+    <ResurrectionAnimation reducedMotion={reducedMotion}>{visual.icon}</ResurrectionAnimation>
+  ) : (
+    <span aria-hidden="true">{visual.icon}</span>
+  );
 
   return (
     <article
@@ -66,7 +66,9 @@ export function Headstone({
           <a href={successor.url} rel="noreferrer noopener">
             {successor.url}
           </a>
-          {score !== undefined && successor.kind === 'suggestion' ? <> (score {score.toFixed(2)})</> : null}
+          {score !== undefined && successor.kind === 'suggestion' ? (
+            <> (score {score.toFixed(2)})</>
+          ) : null}
         </p>
       ) : null}
 

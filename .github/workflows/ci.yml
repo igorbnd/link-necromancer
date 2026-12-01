@@ -68,8 +68,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
 
-      # The published CLI must start on the oldest supported Node, not just build.
+      # The built CLI must run on the oldest supported Node, not just build: help exits 0, and
+      # a real scan of the haunted repo in replay mode (recorded fixtures, no keys, no network)
+      # finds every planted case and exits 0. Bare `necro` prints usage and exits 2 by design.
       - name: Smoke-test the built CLI
         run: |
+          set -o pipefail
           pnpm build
-          node apps/cli/dist/bin.js || test $? -eq 3
+          node apps/cli/dist/bin.js --help > /dev/null
+          bash fixtures/haunted-repo/build.sh
+          node apps/cli/dist/bin.js scan fixtures/haunted-repo/repo \
+            --config fixtures/haunted-repo/necro.demo.json --no-color | tee smoke.txt
+          grep -q 'RESURRECTED (2)' smoke.txt

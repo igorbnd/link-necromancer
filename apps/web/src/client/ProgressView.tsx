@@ -18,10 +18,18 @@ export function ProgressView({ view }: { readonly view: JobView }): ReactNode {
       </h2>
       <ol aria-label="Scan stages">
         {STAGES.map((s, i) => {
-          const state = job.status === 'done' || i < current ? 'done' : i === current ? 'active' : 'waiting';
+          const state =
+            job.status === 'done' || i < current ? 'done' : i === current ? 'active' : 'waiting';
           return (
-            <li key={s.id} data-state={state} aria-current={state === 'active' ? 'step' : undefined}>
-              <span aria-hidden="true">{state === 'done' ? '✔' : state === 'active' ? '…' : '·'}</span> {s.label}
+            <li
+              key={s.id}
+              data-state={state}
+              aria-current={state === 'active' ? 'step' : undefined}
+            >
+              <span aria-hidden="true">
+                {state === 'done' ? '✔' : state === 'active' ? '…' : '·'}
+              </span>{' '}
+              {s.label}
               {s.id === 'scan' && state === 'active' && job.batches > 0
                 ? ` (${job.batchesDone} of ${job.batches} batches)`
                 : ''}

@@ -116,7 +116,10 @@ export const INCONCLUSIVE_NETWORK_SIGNALS: readonly string[] = ['network-other',
 export const INCONCLUSIVE_HTTP_SIGNALS: readonly string[] = ['http-401', 'http-403', 'http-429'];
 
 /** Hosts that answer an automated checker with a challenge page instead of the content. */
-const CHALLENGE_HOSTS: readonly RegExp[] = [/(^|\.)google\.[a-z.]+\/sorry\//, /\/cdn-cgi\/challenge/];
+const CHALLENGE_HOSTS: readonly RegExp[] = [
+  /(^|\.)google\.[a-z.]+\/sorry\//,
+  /\/cdn-cgi\/challenge/,
+];
 
 /**
  * Plain words for why an inconclusive link could not be checked, for every surface to show

@@ -16,8 +16,7 @@ export interface RateLimits {
 export const DEFAULT_RATE_LIMITS: RateLimits = { perMinute: 3, perHour: 20 };
 
 export type RateDecision =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly retryAfterSeconds: number };
+  { readonly ok: true } | { readonly ok: false; readonly retryAfterSeconds: number };
 
 async function bump(kv: KvLike, key: string, ttl: number): Promise<number> {
   const n = Number((await kv.get(key)) ?? '0') + 1;

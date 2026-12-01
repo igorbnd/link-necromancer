@@ -14,20 +14,22 @@
  */
 
 export type GuardResult =
-  | { readonly ok: true; readonly url: URL }
-  | { readonly ok: false; readonly reason: GuardReason };
+  { readonly ok: true; readonly url: URL } | { readonly ok: false; readonly reason: GuardReason };
 
 export type GuardReason =
-  | 'unparseable'
-  | 'scheme'
-  | 'credentials'
-  | 'ip-literal'
-  | 'internal-host'
-  | 'port';
+  'unparseable' | 'scheme' | 'credentials' | 'ip-literal' | 'internal-host' | 'port';
 
 const ALLOWED_PORTS = new Set(['', '80', '443']);
 /** Suffixes that name machines on a private network. */
-const INTERNAL_SUFFIXES = ['.localhost', '.local', '.internal', '.intranet', '.lan', '.home', '.corp'];
+const INTERNAL_SUFFIXES = [
+  '.localhost',
+  '.local',
+  '.internal',
+  '.intranet',
+  '.lan',
+  '.home',
+  '.corp',
+];
 
 function isIpLiteral(host: string): boolean {
   // The URL parser has already normalized `2130706433` and `0x7f.1` to dotted form.
@@ -101,7 +103,9 @@ export function guardedFetch(inner: FetchFn, budget: ByteBudget): FetchFn {
     const verdict = checkUrl(input);
     if (!verdict.ok) throw new UrlBlockedError(verdict.reason);
     if (init.redirect !== 'manual') {
-      throw new Error('guardedFetch requires redirect: "manual"; redirects are followed by the caller');
+      throw new Error(
+        'guardedFetch requires redirect: "manual"; redirects are followed by the caller',
+      );
     }
     if (budget.exceeded) throw new ByteBudgetError();
 

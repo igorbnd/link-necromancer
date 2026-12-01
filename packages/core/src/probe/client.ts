@@ -57,7 +57,11 @@ async function readCapped(res: Response, max: number, signal?: AbortSignal): Pro
   let truncated = false;
   const aborted = new Promise<never>((_, reject) => {
     if (signal?.aborted) reject(new DOMException('Body read timed out', 'TimeoutError'));
-    signal?.addEventListener('abort', () => reject(new DOMException('Body read timed out', 'TimeoutError')), { once: true });
+    signal?.addEventListener(
+      'abort',
+      () => reject(new DOMException('Body read timed out', 'TimeoutError')),
+      { once: true },
+    );
   });
   aborted.catch(() => undefined);
   for (;;) {
@@ -225,7 +229,9 @@ export function isCacheableProbe(value: unknown): boolean {
   const kind = r?.networkError;
   // Rate limits and bot walls (401, 403, 429) pass too, and a cached one would replay the wall.
   const status = r?.status;
-  return kind !== 'other' && kind !== 'blocked' && status !== 401 && status !== 403 && status !== 429;
+  return (
+    kind !== 'other' && kind !== 'blocked' && status !== 401 && status !== 403 && status !== 429
+  );
 }
 
 export function cachedHttpClient(

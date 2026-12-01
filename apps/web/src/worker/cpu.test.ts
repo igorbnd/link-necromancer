@@ -15,14 +15,18 @@ const opts = { weights: cfg.autopsy.weights, shingleSize: cfg.autopsy.shingleSiz
 
 /** A page at the body cap (512 KB) of dense, link-heavy markup, the worst case for the parser. */
 function heaviestPage(): string {
-  const row = '<div class="card"><h2>Section heading here</h2><p>Some <a href="/x">linked words</a> and <b>bold</b> text &amp; entities &eacute; in a paragraph of prose that repeats.</p><ul><li>one</li><li>two</li></ul></div>\n';
-  let html = '<html><head><title>Heavy page</title><script>var x=1</script></head><body><nav>menu</nav>';
+  const row =
+    '<div class="card"><h2>Section heading here</h2><p>Some <a href="/x">linked words</a> and <b>bold</b> text &amp; entities &eacute; in a paragraph of prose that repeats.</p><ul><li>one</li><li>two</li></ul></div>\n';
+  let html =
+    '<html><head><title>Heavy page</title><script>var x=1</script></head><body><nav>menu</nav>';
   while (html.length < 512 * 1024) html += row;
   return html + '</body></html>';
 }
 
 const text = (seed: number): string =>
-  Array.from({ length: 3500 }, (_, i) => `word${(i * seed) % 900}`).join(' ').slice(0, cfg.probe.maxMainTextChars);
+  Array.from({ length: 3500 }, (_, i) => `word${(i * seed) % 900}`)
+    .join(' ')
+    .slice(0, cfg.probe.maxMainTextChars);
 
 /**
  * Fastest of several runs after a warm-up. Wall time, not `process.cpuUsage`: test files run on
@@ -48,7 +52,12 @@ describe('free-tier step CPU (proxy)', () => {
   it('the free plan reads at most 64 KB of any page, the paid plan 512 KB', () => {
     expect(CAPS.free.maxBodyBytes).toBe(64 * 1024);
     expect(CAPS.paid.maxBodyBytes).toBe(512 * 1024);
-    expect(jobConfig({ kv: memoryKv(), fetch: () => Promise.reject(new Error('unused')), plan: 'free' }, CAPS.free).probe.maxBodyBytes).toBe(CAPS.free.maxBodyBytes);
+    expect(
+      jobConfig(
+        { kv: memoryKv(), fetch: () => Promise.reject(new Error('unused')), plan: 'free' },
+        CAPS.free,
+      ).probe.maxBodyBytes,
+    ).toBe(CAPS.free.maxBodyBytes);
   });
 
   // Timing is machine-dependent, so this asserts the relation the design relies on, measured
@@ -83,7 +92,9 @@ describe('measurements (printed, not asserted)', () => {
     const b = { mainText: text(11), headings: ['A'], title: 'T', textLength: 20000 };
     const sim = cpuMs(() => similarity(a, b, opts));
     // eslint-disable-next-line no-console -- the numbers go in the usage log
-    console.log(`CPU extractMain(512KB)=${ex.toFixed(2)}ms extractMain(64KB)=${exCapped.toFixed(2)}ms similarity(20k)=${sim.toFixed(2)}ms`);
+    console.log(
+      `CPU extractMain(512KB)=${ex.toFixed(2)}ms extractMain(64KB)=${exCapped.toFixed(2)}ms similarity(20k)=${sim.toFixed(2)}ms`,
+    );
     expect(ex).toBeGreaterThanOrEqual(0);
   });
 });

@@ -23,12 +23,12 @@ archive; no `GITHUB_TOKEN`: GitHub's anonymous rate limit applies).
 
 One value, `PLAN` in `wrangler.jsonc`, drives every cap.
 
-| Knob | `free` | `paid` |
-|---|---|---|
-| Unique links probed | 10 | 50 |
-| Links per Workflow step | 2 | 10 |
-| Markdown files read | 50 | 200 |
-| Bytes fetched per scan | 32 MB | 32 MB |
+| Knob                    | `free` | `paid` |
+| ----------------------- | ------ | ------ |
+| Unique links probed     | 10     | 50     |
+| Links per Workflow step | 2      | 10     |
+| Markdown files read     | 50     | 200    |
+| Bytes fetched per scan  | 32 MB  | 32 MB  |
 
 When a cap is hit the report says so ("Scanned the first 10 unique links. Run the CLI for the whole
 repository.") and every verdict already computed stays usable.

@@ -33,7 +33,10 @@ export function jobEnv(b: WorkerBindings): JobEnv {
   };
 }
 
-const RETRY = { retries: { limit: 2, delay: '5 seconds', backoff: 'exponential' as const }, timeout: '5 minutes' };
+const RETRY = {
+  retries: { limit: 2, delay: '5 seconds', backoff: 'exponential' as const },
+  timeout: '5 minutes',
+};
 
 export class ScanWorkflow extends WorkflowEntrypoint<WorkerBindings, { id: string }> {
   async run(event: Readonly<WorkflowEvent<{ id: string }>>, step: WorkflowStep): Promise<void> {
@@ -41,7 +44,11 @@ export class ScanWorkflow extends WorkflowEntrypoint<WorkerBindings, { id: strin
     const { id } = event.payload;
     let stage = 'plan';
     try {
-      const batches = await step.do('plan', RETRY, async () => (await stepPlan(env, id)).batches?.length ?? 0);
+      const batches = await step.do(
+        'plan',
+        RETRY,
+        async () => (await stepPlan(env, id)).batches?.length ?? 0,
+      );
       stage = 'scan';
       for (let i = 0; i < batches; i++) {
         // On the free plan an invocation gets 50 external subrequests, and consecutive steps can

@@ -31,7 +31,9 @@ export const CheckLinksInput = {
     .min(1)
     .max(500)
     .optional()
-    .describe('Scan at most this many unique URLs. The result is marked partial when the bound is hit.'),
+    .describe(
+      'Scan at most this many unique URLs. The result is marked partial when the bound is hit.',
+    ),
   detail: z
     .boolean()
     .optional()
@@ -56,7 +58,11 @@ export interface LinkFinding {
     readonly kind: 'fix' | 'suggestion';
     readonly score?: number;
     readonly reason?: string;
-    readonly evidence?: { readonly oldQuote: string; readonly newQuote: string; readonly archivedAt?: string };
+    readonly evidence?: {
+      readonly oldQuote: string;
+      readonly newQuote: string;
+      readonly archivedAt?: string;
+    };
   };
 }
 
@@ -90,21 +96,26 @@ const QUOTE_MAX = 200;
 const clip = (s: string, n: number): string => (s.length <= n ? s : `${s.slice(0, n - 1)}…`);
 
 /** Resolve `path` inside `root`, rejecting anything that escapes it, symlinks included. */
-export async function confine(root: string, path: string | undefined): Promise<{ abs: string; rel: string }> {
+export async function confine(
+  root: string,
+  path: string | undefined,
+): Promise<{ abs: string; rel: string }> {
   const realRoot = await realpath(root);
   const abs = resolve(realRoot, path ?? '.');
   const inside = (p: string): boolean => {
     const r = relative(realRoot, p);
     return r === '' || (!r.startsWith(`..${sep}`) && r !== '..' && !isAbsolute(r));
   };
-  if (!inside(abs)) throw new ToolError('input', `Path "${path}" is outside the server root.`, false);
+  if (!inside(abs))
+    throw new ToolError('input', `Path "${path}" is outside the server root.`, false);
   let real: string;
   try {
     real = await realpath(abs);
   } catch {
     throw new ToolError('input', `Path "${path}" does not exist under the server root.`, false);
   }
-  if (!inside(real)) throw new ToolError('input', `Path "${path}" resolves outside the server root.`, false);
+  if (!inside(real))
+    throw new ToolError('input', `Path "${path}" resolves outside the server root.`, false);
   return { abs: real, rel: relative(realRoot, real).split(sep).join('/') || '.' };
 }
 
@@ -136,13 +147,19 @@ function finding(l: JsonLink): LinkFinding {
             evidence: {
               oldQuote: clip(fix.successor.evidence.oldQuote, QUOTE_MAX),
               newQuote: clip(fix.successor.evidence.newQuote, QUOTE_MAX),
-              ...(fix.successor.evidence.oldSource.timestamp ? { archivedAt: fix.successor.evidence.oldSource.timestamp } : {}),
+              ...(fix.successor.evidence.oldSource.timestamp
+                ? { archivedAt: fix.successor.evidence.oldSource.timestamp }
+                : {}),
             },
           }
         : {}),
     };
   } else if (fix?.archive) {
-    suggestion = { url: fix.edit.replacement, kind: 'fix', reason: `Archived copy from ${fix.archive.timestamp}; no live successor was proven.` };
+    suggestion = {
+      url: fix.edit.replacement,
+      kind: 'fix',
+      reason: `Archived copy from ${fix.archive.timestamp}; no live successor was proven.`,
+    };
   } else if (best && best.score > 0 && best.rejected !== 'malformed-response') {
     suggestion = {
       url: best.url,
@@ -170,7 +187,10 @@ export interface CheckLinksDeps {
   readonly makeDeps?: (fs: FileSystem, root: string) => ScanDeps;
 }
 
-export async function checkLinks(args: CheckLinksArgs, deps: CheckLinksDeps): Promise<CheckLinksResult> {
+export async function checkLinks(
+  args: CheckLinksArgs,
+  deps: CheckLinksDeps,
+): Promise<CheckLinksResult> {
   const input = InputSchema.parse(args);
   let resolved;
   try {
@@ -188,7 +208,8 @@ export async function checkLinks(args: CheckLinksArgs, deps: CheckLinksDeps): Pr
   let root = deps.root;
   if (input.content !== undefined) {
     const name = (input.path ?? 'inline.md').replace(/^\/+/, '');
-    if (name.includes('..')) throw new ToolError('input', 'The inline document name must not contain "..".', false);
+    if (name.includes('..'))
+      throw new ToolError('input', 'The inline document name must not contain "..".', false);
     fs = singleFile(name, new TextEncoder().encode(input.content));
     scanned = `${name} (inline)`;
   } else {
@@ -233,8 +254,9 @@ export async function checkLinks(args: CheckLinksArgs, deps: CheckLinksDeps): Pr
       ...(report.truncated ? { partialReason: report.truncated } : {}),
       ...(report.degraded.reasons.length > 0 ? { degraded: report.degraded.reasons } : {}),
     },
-    ...(input.detail === false ? {} : { links: links.filter((l) => l.verdict !== 'ALIVE').map(finding) }),
-    note:
-      'No file was changed. ALIVE links are counted in the summary and omitted from the detail. A "fix" was proven with quotes checked against both pages (or is an archived copy); a "suggestion" needs a human.',
+    ...(input.detail === false
+      ? {}
+      : { links: links.filter((l) => l.verdict !== 'ALIVE').map(finding) }),
+    note: 'No file was changed. ALIVE links are counted in the summary and omitted from the detail. A "fix" was proven with quotes checked against both pages (or is an archived copy); a "suggestion" needs a human.',
   };
 }

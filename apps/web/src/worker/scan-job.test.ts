@@ -30,12 +30,17 @@ const PAGE = {
 function github(files: Record<string, string>, over: { truncated?: boolean } = {}): FetchFn {
   return async (url) => {
     const u = new URL(url);
-    if (u.pathname === '/repos/o/r') return Response.json({ private: false, default_branch: 'main' });
+    if (u.pathname === '/repos/o/r')
+      return Response.json({ private: false, default_branch: 'main' });
     if (u.pathname === '/repos/o/r/commits/main') return Response.json({ sha: SHA });
     if (u.pathname.includes('/git/trees/')) {
       return Response.json({
         truncated: over.truncated === true,
-        tree: Object.entries(files).map(([path, text]) => ({ path, type: 'blob', size: text.length })),
+        tree: Object.entries(files).map(([path, text]) => ({
+          path,
+          type: 'blob',
+          size: text.length,
+        })),
       });
     }
     const m = /\/contents\/(.+)$/.exec(u.pathname);
@@ -52,13 +57,28 @@ const env = (files: Record<string, string>, over: Partial<JobEnv> = {}, ghOver =
 });
 
 const probe = (url: string, over: Partial<ProbeResult> = {}): ProbeResult => ({
-  docUrl: url, ok: true, status: 200, redirectChain: [], finalUrl: url, bodyTruncated: false, page: PAGE, elapsedMs: 1, fromCache: false, ...over,
+  docUrl: url,
+  ok: true,
+  status: 200,
+  redirectChain: [],
+  finalUrl: url,
+  bodyTruncated: false,
+  page: PAGE,
+  elapsedMs: 1,
+  fromCache: false,
+  ...over,
 });
 const noArchive: Archive = { nearest: async () => null, fetchSnapshot: async () => null };
-const deps = (http: HttpClient): ScanDeps => ({ fs: { list: async () => [], read: async () => new Uint8Array() }, http, archive: noArchive });
+const deps = (http: HttpClient): ScanDeps => ({
+  fs: { list: async () => [], read: async () => new Uint8Array() },
+  http,
+  archive: noArchive,
+});
 
 const md = (n: number, prefix = 'p') =>
-  Array.from({ length: n }, (_, i) => `[l${i}](https://${prefix}${i}.example.com/page)`).join('\n') + '\n';
+  Array.from({ length: n }, (_, i) => `[l${i}](https://${prefix}${i}.example.com/page)`).join(
+    '\n',
+  ) + '\n';
 
 describe('planBatches', () => {
   const m = (o: Record<string, string[]>) => new Map(Object.entries(o));
@@ -103,7 +123,13 @@ describe('job lifecycle', () => {
   it('createJob pins the ref to a commit and stores a queued job', async () => {
     const e = env({});
     const meta = await createJob(e, { owner: 'o', repo: 'r' }, 'job1');
-    expect(meta).toMatchObject({ id: 'job1', sha: SHA, ref: 'main', status: 'queued', plan: 'free' });
+    expect(meta).toMatchObject({
+      id: 'job1',
+      sha: SHA,
+      ref: 'main',
+      status: 'queued',
+      plan: 'free',
+    });
     expect(await getMeta(e, 'job1')).toEqual(meta);
   });
 
@@ -112,7 +138,11 @@ describe('job lifecycle', () => {
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     const meta = await stepPlan(e, 'j');
     expect(meta).toMatchObject({ stage: 'scan', linksFound: 6, batchesDone: 0 });
-    expect(meta.batches?.map((b) => b.files)).toEqual([['README.md'], ['README.md', 'docs/guide.md'], ['docs/guide.md']]);
+    expect(meta.batches?.map((b) => b.files)).toEqual([
+      ['README.md'],
+      ['README.md', 'docs/guide.md'],
+      ['docs/guide.md'],
+    ]);
     expect(meta.batches?.map((b) => b.urls.length)).toEqual([2, 2, 2]);
     expect(meta.partial).toBeUndefined();
     expect(await e.kv.get('src:j:README.md')).toContain('https://a0.example.com/page');
@@ -132,7 +162,9 @@ describe('job lifecycle', () => {
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     expect((await stepPlan(e, 'j')).partial?.[0]).toMatch(/truncated the repository tree/);
 
-    const many = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`d/f${i}.md`, `[x](https://h${i}.example.com/)`]));
+    const many = Object.fromEntries(
+      Array.from({ length: 60 }, (_, i) => [`d/f${i}.md`, `[x](https://h${i}.example.com/)`]),
+    );
     const e2 = env(many);
     await createJob(e2, { owner: 'o', repo: 'r' }, 'j');
     const m2 = await stepPlan(e2, 'j');
@@ -147,10 +179,18 @@ describe('job lifecycle', () => {
     expect(meta.batches).toHaveLength(2);
     expect(meta.batches?.map((b) => b.urls.length)).toEqual([2, 2]);
 
-    const http: HttpClient = { get: async (u) => (u.includes('b0.') ? probe(u, { ok: false, status: 404, page: undefined }) : probe(u)) };
+    const http: HttpClient = {
+      get: async (u) =>
+        u.includes('b0.') ? probe(u, { ok: false, status: 404, page: undefined }) : probe(u),
+    };
     await stepBatch(e, 'j', 0, deps(http));
     const mid = await jobView(e, 'j');
-    expect(mid?.job).toMatchObject({ status: 'running', stage: 'scan', batches: 2, batchesDone: 1 });
+    expect(mid?.job).toMatchObject({
+      status: 'running',
+      stage: 'scan',
+      batches: 2,
+      batchesDone: 1,
+    });
     expect(mid?.report?.complete).toBe(false);
     expect(mid?.report?.links).toHaveLength(2);
 
@@ -158,7 +198,10 @@ describe('job lifecycle', () => {
     const report = await stepFinalize(e, 'j');
     expect(report.complete).toBe(true);
     expect(report.links.map((l) => l.url)).toEqual([
-      'https://a0.example.com/page', 'https://a1.example.com/page', 'https://b0.example.com/page', 'https://b1.example.com/page',
+      'https://a0.example.com/page',
+      'https://a1.example.com/page',
+      'https://b0.example.com/page',
+      'https://b1.example.com/page',
     ]);
     expect(report.summary.counts).toMatchObject({ ALIVE: 3, UNRESOLVED: 1 });
     expect(report.summary.needsHuman).toBe(1);
@@ -202,7 +245,10 @@ describe('job lifecycle', () => {
   });
 
   it('never puts file contents or credentials in the API view', async () => {
-    const e = env({ 'a.md': `SECRET-BODY-TEXT ${md(1)}` }, { githubToken: 'ghp_tokensecret', nebiusApiKey: 'nb_keysecret' });
+    const e = env(
+      { 'a.md': `SECRET-BODY-TEXT ${md(1)}` },
+      { githubToken: 'ghp_tokensecret', nebiusApiKey: 'nb_keysecret' },
+    );
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     await stepPlan(e, 'j');
     await stepBatch(e, 'j', 0, deps({ get: async (u) => probe(u) }));
@@ -220,17 +266,31 @@ describe('patch', () => {
     await createJob(e, { owner: 'o', repo: 'r' }, 'j');
     await stepPlan(e, 'j');
     const archive: Archive = {
-      nearest: async (url) => ({ url: `https://web.archive.org/web/20200101000000/${url}`, rawUrl: `https://web.archive.org/web/20200101000000id_/${url}`, timestamp: '20200101000000', status: 200 }),
-      fetchSnapshot: async () => ({ ...PAGE, title: 'Old page', mainText: PAGE.mainText + ' Archived copy of the original page content.' }),
+      nearest: async (url) => ({
+        url: `https://web.archive.org/web/20200101000000/${url}`,
+        rawUrl: `https://web.archive.org/web/20200101000000id_/${url}`,
+        timestamp: '20200101000000',
+        status: 200,
+      }),
+      fetchSnapshot: async () => ({
+        ...PAGE,
+        title: 'Old page',
+        mainText: PAGE.mainText + ' Archived copy of the original page content.',
+      }),
     };
-    await stepBatch(e, 'j', 0, { ...deps({ get: async (u) => probe(u, { ok: false, status: 404, page: undefined }) }), archive });
+    await stepBatch(e, 'j', 0, {
+      ...deps({ get: async (u) => probe(u, { ok: false, status: 404, page: undefined }) }),
+      archive,
+    });
     const report = await stepFinalize(e, 'j');
     expect(report.links[0]).toMatchObject({ verdict: 'ARCHIVED', action: 'replace' });
 
     const patch = await jobPatch(e, 'j');
     expect(patch).toContain('--- a/a.md');
     expect(patch).toContain('-See [old](https://old.example.com/page) now.');
-    expect(patch).toContain('+See [old](https://web.archive.org/web/20200101000000/https://old.example.com/page) now.');
+    expect(patch).toContain(
+      '+See [old](https://web.archive.org/web/20200101000000/https://old.example.com/page) now.',
+    );
   });
 
   it('is undefined until the scan is complete', async () => {

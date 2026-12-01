@@ -7,7 +7,13 @@ import { patchUrl, type JobReport } from './api.js';
  * server's core diff emitter, the Markdown from core's report renderer, the JSON is the report
  * itself. The recorded demo has no job behind it, so it offers only what needs no server.
  */
-export function ExportBar({ report, jobId }: { readonly report: JobReport; readonly jobId?: string }): ReactNode {
+export function ExportBar({
+  report,
+  jobId,
+}: {
+  readonly report: JobReport;
+  readonly jobId?: string;
+}): ReactNode {
   const [copied, setCopied] = useState<string | null>(null);
   const hasFixes = report.summary.fixes > 0;
 
@@ -19,7 +25,9 @@ export function ExportBar({ report, jobId }: { readonly report: JobReport; reado
   };
 
   const downloadJson = (): void => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+    );
     const a = document.createElement('a');
     a.href = url;
     a.download = 'necro-report.json';
@@ -41,9 +49,13 @@ export function ExportBar({ report, jobId }: { readonly report: JobReport; reado
         Download JSON
       </button>
       {!jobId && hasFixes ? (
-        <span className="hint">Run the CLI to apply these fixes: <code>npx necro fix --pr</code></span>
+        <span className="hint">
+          Run the CLI to apply these fixes: <code>npx necro fix --pr</code>
+        </span>
       ) : null}
-      <span role="status" className="visually-hidden">{copied ?? ''}</span>
+      <span role="status" className="visually-hidden">
+        {copied ?? ''}
+      </span>
     </nav>
   );
 }

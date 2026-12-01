@@ -159,8 +159,17 @@ describe('scan', () => {
   it('skips extraction when links are passed in, reading no file', async () => {
     const first = await run(deps({ files: md(3) }));
     let reads = 0;
-    const fs = { list: async () => ['d00.md'], read: async () => { reads++; return new Uint8Array(); } };
-    const r = await scan({ ...deps(), fs }, { config: NecroConfig.parse({}), degraded, links: first.results.map((x) => x.link) });
+    const fs = {
+      list: async () => ['d00.md'],
+      read: async () => {
+        reads++;
+        return new Uint8Array();
+      },
+    };
+    const r = await scan(
+      { ...deps(), fs },
+      { config: NecroConfig.parse({}), degraded, links: first.results.map((x) => x.link) },
+    );
     expect(reads).toBe(0);
     expect(r.results.map((x) => x.link.rawUrl)).toEqual(first.results.map((x) => x.link.rawUrl));
   });
@@ -168,7 +177,10 @@ describe('scan', () => {
   it('spends nothing on resurrection for a link the probe could not judge', async () => {
     let archived = 0;
     const http: HttpClient = { get: async (u) => probeOf({ docUrl: u, ok: false, status: 403 }) };
-    const counting: Archive = { nearest: async () => (archived++, null), fetchSnapshot: async () => null };
+    const counting: Archive = {
+      nearest: async () => (archived++, null),
+      fetchSnapshot: async () => null,
+    };
     const r = await run(deps({ http, archive: counting }));
     expect(r.results.every((x) => x.verdict === 'UNRESOLVED' && x.needsHuman)).toBe(true);
     expect(archived).toBe(0);

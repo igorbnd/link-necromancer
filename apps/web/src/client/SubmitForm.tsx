@@ -16,7 +16,11 @@ export const EXAMPLES: readonly { label: string; repo: string }[] = [
 ];
 
 /** What a failed submission says, specifically (requirements 1.2 and 7.1). */
-export function describeSubmitError(err: unknown): { title: string; detail: string; cli?: boolean } {
+export function describeSubmitError(err: unknown): {
+  title: string;
+  detail: string;
+  cli?: boolean;
+} {
   if (err instanceof ScanApiError) {
     switch (err.code) {
       case 'not_github':
@@ -43,7 +47,13 @@ export interface SubmitFormProps {
   readonly onDemo: () => void;
 }
 
-export function SubmitForm({ plan = 'free', busy, error, onSubmit, onDemo }: SubmitFormProps): ReactNode {
+export function SubmitForm({
+  plan = 'free',
+  busy,
+  error,
+  onSubmit,
+  onDemo,
+}: SubmitFormProps): ReactNode {
   const [repo, setRepo] = useState('');
   const [ref, setRef] = useState('');
   const [subdirectory, setSubdirectory] = useState('');
@@ -89,9 +99,21 @@ export function SubmitForm({ plan = 'free', busy, error, onSubmit, onDemo }: Sub
         <details>
           <summary>Branch or subdirectory</summary>
           <label htmlFor="ref">Branch, tag or commit</label>
-          <input id="ref" type="text" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="default branch" />
+          <input
+            id="ref"
+            type="text"
+            value={ref}
+            onChange={(e) => setRef(e.target.value)}
+            placeholder="default branch"
+          />
           <label htmlFor="subdir">Subdirectory</label>
-          <input id="subdir" type="text" value={subdirectory} onChange={(e) => setSubdirectory(e.target.value)} placeholder="docs" />
+          <input
+            id="subdir"
+            type="text"
+            value={subdirectory}
+            onChange={(e) => setSubdirectory(e.target.value)}
+            placeholder="docs"
+          />
         </details>
         <button type="submit" className="button primary" disabled={busy}>
           {busy ? 'Starting…' : 'Raise the dead'}
@@ -112,14 +134,23 @@ export function SubmitForm({ plan = 'free', busy, error, onSubmit, onDemo }: Sub
       <p className="examples">
         Examples:{' '}
         {EXAMPLES.map((ex) => (
-          <button key={ex.repo} type="button" className="link-button" onClick={() => setRepo(ex.repo)}>
+          <button
+            key={ex.repo}
+            type="button"
+            className="link-button"
+            onClick={() => setRepo(ex.repo)}
+          >
             {ex.label}
           </button>
         ))}
       </p>
 
-      <p id="limits" className="fine">{LIMITS_TEXT[plan]} Larger repositories: use the CLI.</p>
-      <p id="retention" className="fine">{RETENTION_TEXT}</p>
+      <p id="limits" className="fine">
+        {LIMITS_TEXT[plan]} Larger repositories: use the CLI.
+      </p>
+      <p id="retention" className="fine">
+        {RETENTION_TEXT}
+      </p>
     </section>
   );
 }

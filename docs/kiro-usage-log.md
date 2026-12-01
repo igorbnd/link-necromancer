@@ -57,7 +57,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Tooling surprise 2:** the runtime-neutrality script scans every non-`.test.ts` file, so shared test helpers must be named `*.test-util.ts`; they are now excluded from the script and from the build.
 - **Licence note:** `openai` (Apache-2.0) and `htmlparser2` (MIT) are compatible with MIT distribution.
 - **Evidence-reviewer run (custom agent, runbook 5.1).** Read-only review of `fixtures/reports/haunted/necro-report.json`. Result: all 10 (verdict, cause) pairs match, every quote is grounded in the recorded text, the drifted link was held back. Findings: (1, medium) the four ARCHIVED fixes carry a snapshot excerpt, not a quote pair, which a reader could take as breaking "every fix has both quotes". Recorded as a stated deviation and the report says "No live successor was proven"; the spec exempts archive fallback from model verification. (2, medium) parked and soft-404 links are auto-fixed to a snapshot, matching the verdict precedence. (3, low) the anchor-repair quote is mid-sentence and does not span the renamed heading. (4, low) a stale note in `expected.json` said the fix keeps the path; fixed. (5, low) none to act on. First use of the agent: it did what it was built for, and it caught a real documentation drift in the fixtures.
+
 ## 2026-12-01: graveyard-dashboard tasks 1 to 8 (everything that needs no Cloudflare account)
+
 - **Features:** spec tasks, providers steering (URL guard rules), testing steering, local `wrangler dev`.
 - **Process note:** the IDE "Run all tasks" run for this spec did not produce any change in the repository (no ticks, no commits, `apps/web` still the stub), so the work was done directly in the Default agent session instead. Recorded because the runbook assumed the IDE run.
 - Built the URL guard (51 tests, including every IP-literal spelling and a public URL redirecting into the private network), GitHub file system and repo resolver, KV cache store, per-IP rate limit, the scan job as step functions, the Hono API, the Workflow, and the SPA (submit form, graveyard, headstones, evidence card, resurrection animation, export bar, progress and failure views). 190 dashboard tests.
@@ -69,7 +71,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Decision:** a `@necro/core/report` subpath cut the SPA bundle from 737 KB to 256 KB.
 - **Tooling surprise:** several long shell commands with multiple heredocs again returned nothing and did not run. Writing files with the file tool avoided it.
 - **Waiting on the human:** `wrangler login`, KV namespace creation and secrets, then deploy (9.1), the free-plan subrequest spike (1.4) and the acceptance checks (9.3 to 9.5).
+
 ## 2026-12-01: dashboard deployed to the free plan, and what live traffic found
+
 - **Features:** wrangler deploy, Workflows, KV, live scans against real repositories (`sindresorhus/is`, `sindresorhus/ky`).
 - **Live URL:** <https://link-necromancer.bondarenko-12.workers.dev>.
 - **Spike answer (task 1.4):** the free 50-subrequest limit is per invocation, and consecutive Workflow steps can share one invocation. A one-second `step.sleep` between batches gives each batch a fresh invocation. A cold 10-link scan now completes on the free plan, so no paid plan is needed.
@@ -82,7 +86,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
   6. "Worker exceeded CPU time limit" happened because each step re-parsed the README. Links are now extracted once in the plan step and passed to `scan()`.
 - **Lesson for the write-up:** the replay suite proved the pipeline's logic, and the live deploy proved its assumptions about the world wrong. Both found real bugs. Live traffic produced the most dangerous one, a working link about to be rewritten, which the haunted repo could not have planted.
 - **Waiting on the human:** task 9.5 (keyboard-only and reduced-motion pass on the live page).
+
 ## 2026-12-01: necro-cli, run by the IDE's "Run all tasks" (backfilled from the run's progress notes)
+
 - **Features:** spec task execution in the IDE ("Run all tasks" on `necro-cli/tasks.md`), one commit per task.
 - Built `necro scan` and `necro fix` (`--dry-run`, `--patch`, `--pr`, `--fail-on`, `--json`/`--markdown`, `--verbose`), the GitHub PR writer (blob, tree, commit, ref, PR, with no local push), create-or-update of an existing PR, and branch suffixing for closed PRs.
 - **Structural safety:** `necro scan` never constructs a fix applier, and a test asserts it cannot write.
@@ -92,7 +98,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Found by the run:** the recorded haunted report was git-ignored, so the dashboard demo would have shipped without it. It is now tracked.
 - **Acceptance (6.5):** `necro fix --pr` against a stateful fake GitHub opens one PR with one commit. Each changed blob equals the base bytes with only the URL spans replaced. A rerun makes zero mutating calls.
 - **Contrast with the dashboard run:** "Run all tasks" on `graveyard-dashboard/tasks.md` changed nothing in the repository, so that spec was executed in the agent session instead.
+
 ## 2026-12-02: MCP server, `check_links` (runbook §4 exception)
+
 - **Features:** MCP (building a server rather than only using one), the official `@modelcontextprotocol/sdk` (MIT), Kiro MCP config.
 - Built `necro-mcp` over stdio with one read-only tool, `check_links`. It scans a file, a directory or inline Markdown, and returns a summary first, then one entry per link that is not alive, with the proven fix (new URL, score, both quotes, archive date) or a suggestion for a human. It also enforces a root jail (including symlinks), a `maxLinks` partial marker, and structured errors naming the stage and whether a retry could help.
 - 18 tests drive a real MCP client over an in-memory transport against the haunted repo in replay. Every planted verdict comes back, a hash of the repository proves no call writes a file, and five path escapes plus a symlink escape are rejected.
@@ -100,7 +108,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - **Used on this repo.** Run live through a stdio MCP client with the real keys: `README.md` has 1 link, ALIVE (7.5 s); `docs/` has 11, all ALIVE (13 s); `.kiro/specs/` has 6, all ALIVE (17 s). This repo's own links are healthy, which is a real result, not a demo.
 - **Refactor:** the CLI's provider builder moved into `@necro/core/node`, so the CLI and the MCP server build the same cached providers. The root `tsconfig.json` gained path aliases for the core subpaths, so tests typecheck against core's source and not a stale `dist`.
 - **Test finding:** the first MCP test dropped `git` and got replay misses. The recorded archive lookups are keyed by each link's blame date, so the replay harness needs blame for whatever root the tool picks.
+
 ## 2026-12-02: a user's live scan flagged a working YouTube link
+
 - **Report:** scanning `github.com/igorbnd/podlikar` on the dashboard showed `https://www.youtube.com/watch?v=bjh2Cmaes9k` as broken, but it plays in a browser.
 - **Cause:** from Cloudflare's network, YouTube redirects the Worker to Google's bot check (`google.com/sorry`) with HTTP 429. Rule 0 already did its job, flagging the link and leaving it unchanged, but every surface described it as `UNRESOLVED`, "dead with no successor". The invariant held, but the wording did not.
 - **Fix (core, then every surface):** `inconclusiveReason()` turns an inconclusive outcome into plain words, and names a bot check when the redirect lands on `google.com/sorry` or a Cloudflare challenge. It travels as `couldNotCheck` on every JSON link. The Markdown report prints it, and the dashboard shows a neutral "COULD NOT CHECK" card with the reason and a count under the summary. The verdict stays `UNRESOLVED`, because the vocabulary is fixed.

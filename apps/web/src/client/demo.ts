@@ -5,7 +5,9 @@
 import recorded from '../../../../fixtures/reports/haunted/necro-report.json' with { type: 'json' };
 import type { JobReport } from './api.js';
 
-const { config: _config, ...rest } = recorded as unknown as Record<string, unknown> & { config?: unknown };
+const { config: _config, ...rest } = recorded as unknown as Record<string, unknown> & {
+  config?: unknown;
+};
 void _config;
 
 export const HAUNTED_DEMO: JobReport = {

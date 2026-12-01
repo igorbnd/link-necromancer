@@ -9,25 +9,38 @@ import { stepFinalize, stepPlan } from './scan-job.js';
 const SHA = 'c'.repeat(40);
 const ID = '11111111-1111-4111-8111-111111111111';
 
-const github = (over: { status?: number; priv?: boolean } = {}): FetchFn => async (url) => {
-  const p = new URL(url).pathname;
-  if (over.status) return new Response('', { status: over.status });
-  if (p === '/repos/o/r') return Response.json({ private: over.priv === true, default_branch: 'main' });
-  if (p.includes('/commits/')) return Response.json({ sha: SHA });
-  if (p.includes('/git/trees/')) return Response.json({ tree: [{ path: 'a.md', type: 'blob', size: 30 }] });
-  if (p.includes('/contents/')) return new Response('[x](https://x.example.com/p)\n');
-  return new Response('', { status: 404 });
-};
+const github =
+  (over: { status?: number; priv?: boolean } = {}): FetchFn =>
+  async (url) => {
+    const p = new URL(url).pathname;
+    if (over.status) return new Response('', { status: over.status });
+    if (p === '/repos/o/r')
+      return Response.json({ private: over.priv === true, default_branch: 'main' });
+    if (p.includes('/commits/')) return Response.json({ sha: SHA });
+    if (p.includes('/git/trees/'))
+      return Response.json({ tree: [{ path: 'a.md', type: 'blob', size: 30 }] });
+    if (p.includes('/contents/')) return new Response('[x](https://x.example.com/p)\n');
+    return new Response('', { status: 404 });
+  };
 
 function setup(fetch: FetchFn = github(), rate = { perMinute: 3, perHour: 20 }) {
   const kv = memoryKv();
   const env: JobEnv = { kv, fetch, plan: 'free', githubToken: 'ghp_tokensecret' };
   const started: string[] = [];
-  const app = createApp({ env: () => env, start: async (id) => void started.push(id), newId: () => ID, rateLimits: rate });
+  const app = createApp({
+    env: () => env,
+    start: async (id) => void started.push(id),
+    newId: () => ID,
+    rateLimits: rate,
+  });
   return { app, env, kv, started };
 }
 const post = (app: ReturnType<typeof setup>['app'], body: unknown, ip = '9.9.9.9') =>
-  app.request('/api/scan', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip } });
+  app.request('/api/scan', {
+    method: 'POST',
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+  });
 
 describe('POST /api/scan', () => {
   it('starts a job and returns its id', async () => {
@@ -41,9 +54,15 @@ describe('POST /api/scan', () => {
 
   it('accepts a full URL with a ref and a subdirectory', async () => {
     const s = setup();
-    const res = await post(s.app, { repo: 'https://github.com/o/r/tree/dev', subdirectory: '/docs/' });
+    const res = await post(s.app, {
+      repo: 'https://github.com/o/r/tree/dev',
+      subdirectory: '/docs/',
+    });
     expect(res.status).toBe(202);
-    const meta = JSON.parse((await s.kv.get(`job:${ID}`)) as string) as { ref: string; subdirectory: string };
+    const meta = JSON.parse((await s.kv.get(`job:${ID}`)) as string) as {
+      ref: string;
+      subdirectory: string;
+    };
     expect(meta.subdirectory).toBe('docs');
     expect(meta.ref).toBe('dev');
   });

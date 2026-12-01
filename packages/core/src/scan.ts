@@ -124,19 +124,15 @@ export async function scan(deps: ScanDeps, options: ScanOptions): Promise<RunRep
 
   const found: ExhumeResult = options.links
     ? { links: options.links, fileErrors: [], skipped: [], warnings: [], filesScanned: 0 }
-    : await exhume(
-    { fs: deps.fs, ...(deps.git ? { git: deps.git } : {}) },
-    config,
-    {
-      limits: {
-        ...(config.limits.maxFiles !== undefined ? { maxFiles: config.limits.maxFiles } : {}),
-        ...(config.limits.maxTotalBytes !== undefined
-          ? { maxTotalBytes: config.limits.maxTotalBytes }
-          : {}),
-      },
-      ...(options.changedOnly ? { changedOnly: options.changedOnly } : {}),
-    },
-  );
+    : await exhume({ fs: deps.fs, ...(deps.git ? { git: deps.git } : {}) }, config, {
+        limits: {
+          ...(config.limits.maxFiles !== undefined ? { maxFiles: config.limits.maxFiles } : {}),
+          ...(config.limits.maxTotalBytes !== undefined
+            ? { maxTotalBytes: config.limits.maxTotalBytes }
+            : {}),
+        },
+        ...(options.changedOnly ? { changedOnly: options.changedOnly } : {}),
+      });
 
   // Task 15.3: cap by unique document URL, in the order links first appear.
   let truncated: Truncation | undefined = found.truncated;

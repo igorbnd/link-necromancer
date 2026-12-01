@@ -11,7 +11,15 @@ import { ResurrectionAnimation } from './ResurrectionAnimation.js';
 import { describeSubmitError, LIMITS_TEXT, RETENTION_TEXT, SubmitForm } from './SubmitForm.js';
 import { ScanApiError, type JobReport, type JobView } from './api.js';
 import { contrast, cssVariables, PALETTE, TEXT_PAIRS } from './theme.js';
-import { applyFilters, formatTimestamp, NO_FILTERS, scoreOf, sortLinks, successorOf, VISUALS } from './view.js';
+import {
+  applyFilters,
+  formatTimestamp,
+  NO_FILTERS,
+  scoreOf,
+  sortLinks,
+  successorOf,
+  VISUALS,
+} from './view.js';
 
 const links = HAUNTED_DEMO.links;
 const byUrl = (u: string): JsonLink => links.find((l) => l.url === u) as JsonLink;
@@ -21,14 +29,22 @@ describe('the recorded haunted demo', () => {
   it('carries every planted verdict, both zombies included', () => {
     expect(HAUNTED_DEMO.links).toHaveLength(10);
     const counts = HAUNTED_DEMO.summary.counts;
-    expect(counts).toMatchObject({ ALIVE: 1, RESURRECTED: 2, ARCHIVED: 4, DRIFTED: 1, UNRESOLVED: 2 });
+    expect(counts).toMatchObject({
+      ALIVE: 1,
+      RESURRECTED: 2,
+      ARCHIVED: 4,
+      DRIFTED: 1,
+      UNRESOLVED: 2,
+    });
     const parked = byUrl('https://parked.example.com/gravel/custom-domains');
     const soft = byUrl('https://certs.example.com/guides/tls-renewal');
     expect(parked).toMatchObject({ cause: 'PARKED', verdict: 'ARCHIVED', probe: { status: 200 } });
     expect(soft).toMatchObject({ cause: 'SOFT_404', verdict: 'ARCHIVED', probe: { status: 200 } });
   });
   it('has no credentials and no config in the bundle', () => {
-    expect(JSON.stringify(HAUNTED_DEMO)).not.toMatch(/"config"|apiKey|api_key|"token"|Bearer|ghp_|sk-/i);
+    expect(JSON.stringify(HAUNTED_DEMO)).not.toMatch(
+      /"config"|apiKey|api_key|"token"|Bearer|ghp_|sk-/i,
+    );
   });
 });
 
@@ -43,31 +59,43 @@ describe('verdict to visual', () => {
 });
 
 describe('Headstone', () => {
-  it.each(VERDICTS.filter((v) => links.some((l) => l.verdict === v)))('renders a %s card with verdict and cause badges', (v: Verdict) => {
-    const l = links.find((x) => x.verdict === v) as JsonLink;
-    const html = render(<Headstone link={l} reducedMotion />);
-    expect(html).toContain(`headstone-${VISUALS[v].variant}`);
-    expect(html).toContain(`>${v}</span>`);
-    expect(html).toContain(`>${l.cause}</span>`);
-    expect(html).toContain(l.url);
-    expect(html).toContain(`data-verdict="${v}"`);
-  });
+  it.each(VERDICTS.filter((v) => links.some((l) => l.verdict === v)))(
+    'renders a %s card with verdict and cause badges',
+    (v: Verdict) => {
+      const l = links.find((x) => x.verdict === v) as JsonLink;
+      const html = render(<Headstone link={l} reducedMotion />);
+      expect(html).toContain(`headstone-${VISUALS[v].variant}`);
+      expect(html).toContain(`>${v}</span>`);
+      expect(html).toContain(`>${l.cause}</span>`);
+      expect(html).toContain(l.url);
+      expect(html).toContain(`data-verdict="${v}"`);
+    },
+  );
 
   it('shows "200 OK, and parked": the cause badge sits beside a verdict that is not PARKED', () => {
-    const html = render(<Headstone link={byUrl('https://parked.example.com/gravel/custom-domains')} reducedMotion />);
+    const html = render(
+      <Headstone link={byUrl('https://parked.example.com/gravel/custom-domains')} reducedMotion />,
+    );
     expect(html).toContain('>ARCHIVED</span>');
     expect(html).toContain('>PARKED</span>');
   });
 
   it('labels the card for assistive technology, never colour alone', () => {
-    const html = render(<Headstone link={byUrl('https://docs.example.com/old/api-reference')} reducedMotion />);
+    const html = render(
+      <Headstone link={byUrl('https://docs.example.com/old/api-reference')} reducedMotion />,
+    );
     expect(html).toMatch(/aria-labelledby="h-[0-9a-f]+"/);
     expect(html).toContain('a ghost rising from an open grave');
     expect(html).toContain('aria-hidden="true"');
   });
 
   it('marks a needs-a-human card and presents its suggestion as a suggestion, not a fix', () => {
-    const html = render(<Headstone link={byUrl('https://blog.example.com/posts/ci-pipelines-explained')} reducedMotion />);
+    const html = render(
+      <Headstone
+        link={byUrl('https://blog.example.com/posts/ci-pipelines-explained')}
+        reducedMotion
+      />,
+    );
     expect(html).toContain('NEEDS A HUMAN');
     expect(html).toContain('Suggestion, not a fix');
     expect(html).not.toContain('Fix: ');
@@ -75,8 +103,19 @@ describe('Headstone', () => {
   });
 
   it('offers evidence only for a fix', () => {
-    expect(render(<Headstone link={byUrl('https://docs.example.com/old/api-reference')} reducedMotion />)).toContain('Show the evidence');
-    expect(render(<Headstone link={byUrl('https://forum.example.org/gravel-users/welcome-thread')} reducedMotion />)).not.toContain('Show the evidence');
+    expect(
+      render(
+        <Headstone link={byUrl('https://docs.example.com/old/api-reference')} reducedMotion />,
+      ),
+    ).toContain('Show the evidence');
+    expect(
+      render(
+        <Headstone
+          link={byUrl('https://forum.example.org/gravel-users/welcome-thread')}
+          reducedMotion
+        />,
+      ),
+    ).not.toContain('Show the evidence');
   });
 });
 
@@ -85,7 +124,8 @@ describe('a link the checker could not judge (podlikar regression)', () => {
     ...byUrl('https://forum.example.org/gravel-users/welcome-thread'),
     url: 'https://www.youtube.com/watch?v=bjh2Cmaes9k',
     signals: ['http-429'],
-    couldNotCheck: 'Could not check: the site sent our checker to a bot check (www.google.com) instead of the page. The link is probably fine; open it in a browser to confirm.',
+    couldNotCheck:
+      'Could not check: the site sent our checker to a bot check (www.google.com) instead of the page. The link is probably fine; open it in a browser to confirm.',
   };
 
   it('is shown as "could not check", with the reason, not as a dead link', () => {
@@ -120,30 +160,42 @@ describe('EvidenceCard', () => {
   });
 
   it('shows a repaired anchor', () => {
-    const html = render(<EvidenceCard link={links.find((l) => l.fragment === 'legacy-options') as JsonLink} />);
+    const html = render(
+      <EvidenceCard link={links.find((l) => l.fragment === 'legacy-options') as JsonLink} />,
+    );
     expect(html).toContain('Section repaired');
     expect(html).toContain('#legacy-options');
     expect(html).toContain('#deprecated-options');
   });
 
   it('renders without an anchor note when the link had no fragment', () => {
-    expect(render(<EvidenceCard link={byUrl('https://docs.example.com/old/api-reference')} />)).not.toContain('Section');
+    expect(
+      render(<EvidenceCard link={byUrl('https://docs.example.com/old/api-reference')} />),
+    ).not.toContain('Section');
   });
 
   it('says a dropped fragment was dropped', () => {
-    const l = structuredClone(links.find((x) => x.fragment === 'legacy-options') as JsonLink) as { fix: { successor: { anchor: unknown } } } & JsonLink;
+    const l = structuredClone(links.find((x) => x.fragment === 'legacy-options') as JsonLink) as {
+      fix: { successor: { anchor: unknown } };
+    } & JsonLink;
     l.fix.successor.anchor = { original: 'legacy-options', lost: true };
     expect(render(<EvidenceCard link={l} />)).toContain('was not found on the new page');
   });
 
   it('explains an archived fix honestly: no live successor was proven', () => {
-    const html = render(<EvidenceCard link={byUrl('https://certs.example.com/guides/tls-renewal')} />);
+    const html = render(
+      <EvidenceCard link={byUrl('https://certs.example.com/guides/tls-renewal')} />,
+    );
     expect(html).toContain('No live successor was proven');
     expect(html).toContain('Archived 2021-10-04 17:03 UTC');
   });
 
   it('renders nothing for a link without a fix', () => {
-    expect(render(<EvidenceCard link={byUrl('https://forum.example.org/gravel-users/welcome-thread')} />)).toBe('');
+    expect(
+      render(
+        <EvidenceCard link={byUrl('https://forum.example.org/gravel-users/welcome-thread')} />,
+      ),
+    ).toBe('');
   });
 });
 
@@ -177,7 +229,16 @@ describe('Graveyard', () => {
   });
 
   it('shows the empty state, not an error, when there are no links', () => {
-    const empty: JobReport = { ...HAUNTED_DEMO, links: [], summary: { ...HAUNTED_DEMO.summary, counts: Object.fromEntries(VERDICTS.map((v) => [v, 0])) as Record<Verdict, number>, fixes: 0, needsHuman: 0 } };
+    const empty: JobReport = {
+      ...HAUNTED_DEMO,
+      links: [],
+      summary: {
+        ...HAUNTED_DEMO.summary,
+        counts: Object.fromEntries(VERDICTS.map((v) => [v, 0])) as Record<Verdict, number>,
+        fixes: 0,
+        needsHuman: 0,
+      },
+    };
     const html = render(<Graveyard report={empty} reducedMotion />);
     expect(html).toContain('No links to bury');
     expect(html).not.toContain('class="grid"');
@@ -210,9 +271,15 @@ describe('view logic', () => {
   it('filters by verdict and cause, and ALIVE reappears when asked for by name', () => {
     expect(applyFilters(links, NO_FILTERS)).toHaveLength(9);
     expect(applyFilters(links, { ...NO_FILTERS, showAlive: true })).toHaveLength(10);
-    expect(applyFilters(links, { ...NO_FILTERS, verdicts: new Set<Verdict>(['ALIVE']) })).toHaveLength(1);
-    expect(applyFilters(links, { ...NO_FILTERS, verdicts: new Set<Verdict>(['ARCHIVED']) })).toHaveLength(4);
-    expect(applyFilters(links, { ...NO_FILTERS, causes: new Set(['PARKED']) }).map((l) => l.verdict)).toEqual(['ARCHIVED']);
+    expect(
+      applyFilters(links, { ...NO_FILTERS, verdicts: new Set<Verdict>(['ALIVE']) }),
+    ).toHaveLength(1);
+    expect(
+      applyFilters(links, { ...NO_FILTERS, verdicts: new Set<Verdict>(['ARCHIVED']) }),
+    ).toHaveLength(4);
+    expect(
+      applyFilters(links, { ...NO_FILTERS, causes: new Set(['PARKED']) }).map((l) => l.verdict),
+    ).toEqual(['ARCHIVED']);
   });
 
   it('sorts by file, by verdict order, and by score with unscored last', () => {
@@ -227,8 +294,12 @@ describe('view logic', () => {
 
   it('picks a fix over a suggestion, and nothing when there is neither', () => {
     expect(successorOf(byUrl('https://docs.example.com/old/api-reference'))?.kind).toBe('fix');
-    expect(successorOf(byUrl('https://blog.example.com/posts/ci-pipelines-explained'))?.kind).toBe('suggestion');
-    expect(successorOf(byUrl('https://forum.example.org/gravel-users/welcome-thread'))).toBeUndefined();
+    expect(successorOf(byUrl('https://blog.example.com/posts/ci-pipelines-explained'))?.kind).toBe(
+      'suggestion',
+    );
+    expect(
+      successorOf(byUrl('https://forum.example.org/gravel-users/welcome-thread')),
+    ).toBeUndefined();
   });
 
   it('formats timestamps', () => {
@@ -239,17 +310,28 @@ describe('view logic', () => {
 
 describe('notices', () => {
   it('states degraded mode by naming what was missing', () => {
-    const html = render(<DegradedNotice degraded={{ llm: true, search: true, reasons: ['NEBIUS_API_KEY is not set.'] }} />);
+    const html = render(
+      <DegradedNotice
+        degraded={{ llm: true, search: true, reasons: ['NEBIUS_API_KEY is not set.'] }}
+      />,
+    );
     expect(html).toContain('Degraded mode');
     expect(html).toContain('No language model');
     expect(html).toContain('Web search was unavailable');
     expect(html).toContain('NEBIUS_API_KEY is not set.');
   });
   it('renders nothing when nothing is degraded', () => {
-    expect(render(<DegradedNotice degraded={{ llm: false, search: false, reasons: [] }} />)).toBe('');
+    expect(render(<DegradedNotice degraded={{ llm: false, search: false, reasons: [] }} />)).toBe(
+      '',
+    );
   });
   it('names the cap that cut a scan short and says completed verdicts are usable', () => {
-    const html = render(<PartialNotice complete reasons={['Scanned the first 10 unique links. Run the CLI for the whole repository.']} />);
+    const html = render(
+      <PartialNotice
+        complete
+        reasons={['Scanned the first 10 unique links. Run the CLI for the whole repository.']}
+      />,
+    );
     expect(html).toContain('Partial scan');
     expect(html).toContain('Run the CLI');
     expect(html).toContain('complete and usable');
@@ -282,15 +364,23 @@ describe('SubmitForm', () => {
     ['rate_limited', 'Slow down', false],
     ['github_error', 'could not start', false],
   ])('describes %s specifically', (code, text, cli) => {
-    const d = describeSubmitError(new ScanApiError(400, { error: code, message: 'm', retryAfterSeconds: 42 }));
+    const d = describeSubmitError(
+      new ScanApiError(400, { error: code, message: 'm', retryAfterSeconds: 42 }),
+    );
     expect(d.title + d.detail).toContain(text.split(' ')[0] as string);
     expect(d.cli === true).toBe(cli);
-    const html = render(<SubmitForm {...props} error={new ScanApiError(400, { error: code, message: 'm' })} />);
+    const html = render(
+      <SubmitForm {...props} error={new ScanApiError(400, { error: code, message: 'm' })} />,
+    );
     expect(html).toContain('role="alert"');
     expect(html.includes('npx necro scan')).toBe(cli);
   });
   it('tells a rate-limited visitor how long to wait', () => {
-    expect(describeSubmitError(new ScanApiError(429, { error: 'rate_limited', message: 'x', retryAfterSeconds: 42 })).detail).toContain('42 seconds');
+    expect(
+      describeSubmitError(
+        new ScanApiError(429, { error: 'rate_limited', message: 'x', retryAfterSeconds: 42 }),
+      ).detail,
+    ).toContain('42 seconds');
   });
   it('handles an unknown failure', () => {
     expect(describeSubmitError(new TypeError('fetch failed')).detail).toContain('connection');
@@ -299,7 +389,20 @@ describe('SubmitForm', () => {
 
 describe('progress and failure', () => {
   const view = (over: Partial<JobView['job']>): JobView => ({
-    job: { id: 'i', owner: 'o', repo: 'r', ref: 'main', sha: 's', status: 'running', stage: 'scan', plan: 'free', createdAt: 'now', batches: 4, batchesDone: 1, ...over },
+    job: {
+      id: 'i',
+      owner: 'o',
+      repo: 'r',
+      ref: 'main',
+      sha: 's',
+      status: 'running',
+      stage: 'scan',
+      plan: 'free',
+      createdAt: 'now',
+      batches: 4,
+      batchesDone: 1,
+      ...over,
+    },
   });
   it('shows each stage with its state in text, and batch progress', () => {
     const html = render(<ProgressView view={view({})} />);
@@ -310,7 +413,9 @@ describe('progress and failure', () => {
     expect(html).toContain('You can reload this page');
   });
   it('names the failed stage and offers a retry', () => {
-    const html = render(<FailureView stage="scan" message="GitHub went away" onRetry={() => undefined} />);
+    const html = render(
+      <FailureView stage="scan" message="GitHub went away" onRetry={() => undefined} />,
+    );
     expect(html).toContain('failed during “scan”');
     expect(html).toContain('GitHub went away');
     expect(html).toContain('Try again');
@@ -328,6 +433,7 @@ describe('theme (WCAG AA)', () => {
   });
   it('injects every palette entry as a CSS variable', () => {
     const css = cssVariables();
-    for (const k of Object.keys(PALETTE)) expect(css).toContain(`--${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:`);
+    for (const k of Object.keys(PALETTE))
+      expect(css).toContain(`--${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:`);
   });
 });

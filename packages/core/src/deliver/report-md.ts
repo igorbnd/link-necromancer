@@ -17,7 +17,8 @@ const MEANING: Record<Verdict, string> = {
   DRIFTED: 'Reachable, but the content is materially different. Needs a human.',
   PARKED: 'A parked or for-sale domain. Needs a human.',
   SOFT_404: 'An error page served with 200 OK. Needs a human.',
-  UNRESOLVED: 'Dead with nothing to replace it, or could not be checked (bot wall, rate limit). Needs a human.',
+  UNRESOLVED:
+    'Dead with nothing to replace it, or could not be checked (bot wall, rate limit). Needs a human.',
 };
 
 /** Make text safe inside a table cell, a code span or a blockquote line. */

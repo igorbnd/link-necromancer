@@ -5,7 +5,15 @@ import { ExportBar } from './ExportBar.js';
 import { Headstone } from './Headstone.js';
 import { DegradedNotice, PartialNotice } from './Notices.js';
 import { useReducedMotion } from './useReducedMotion.js';
-import { applyFilters, causesIn, NO_FILTERS, sortLinks, VISUALS, type Filters, type SortKey } from './view.js';
+import {
+  applyFilters,
+  causesIn,
+  NO_FILTERS,
+  sortLinks,
+  VISUALS,
+  type Filters,
+  type SortKey,
+} from './view.js';
 
 export interface GraveyardProps {
   readonly report: JobReport;
@@ -22,7 +30,10 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
   const [sort, setSort] = useState<SortKey>('verdict');
 
   const links = report.links;
-  const visible = useMemo(() => sortLinks(applyFilters(links, filters), sort), [links, filters, sort]);
+  const visible = useMemo(
+    () => sortLinks(applyFilters(links, filters), sort),
+    [links, filters, sort],
+  );
   const causes = useMemo(() => causesIn(links), [links]);
   const aliveCount = report.summary.counts.ALIVE;
   const unchecked = links.filter((l) => l.couldNotCheck !== undefined).length;
@@ -50,13 +61,20 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
 
       <DegradedNotice degraded={report.degraded} />
       <PartialNotice
-        reasons={[...(report.partialReasons ?? []), ...(report.truncated && !report.partialReasons ? [`The scan stopped early (${report.truncated}).`] : [])]}
+        reasons={[
+          ...(report.partialReasons ?? []),
+          ...(report.truncated && !report.partialReasons
+            ? [`The scan stopped early (${report.truncated}).`]
+            : []),
+        ]}
         complete={report.complete}
       />
 
       {links.length === 0 ? (
         <div className="empty" role="status">
-          <p className="big" aria-hidden="true">🌱</p>
+          <p className="big" aria-hidden="true">
+            🌱
+          </p>
           <p>No links to bury. This repository has no external links in its Markdown files.</p>
         </div>
       ) : (
@@ -83,7 +101,12 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
               <legend>Cause</legend>
               {causes.map((c) => (
                 <label key={c}>
-                  <input type="checkbox" checked={filters.causes.has(c)} onChange={() => toggleCause(c)} /> {c}
+                  <input
+                    type="checkbox"
+                    checked={filters.causes.has(c)}
+                    onChange={() => toggleCause(c)}
+                  />{' '}
+                  {c}
                 </label>
               ))}
             </fieldset>
@@ -109,9 +132,9 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
 
           {unchecked > 0 ? (
             <p className="fine">
-              {unchecked} {unchecked === 1 ? 'link' : 'links'} could not be checked because the site blocked or
-              rate-limited the checker. {unchecked === 1 ? 'It is' : 'They are'} counted under UNRESOLVED and marked
-              “could not check”. Nothing was changed.
+              {unchecked} {unchecked === 1 ? 'link' : 'links'} could not be checked because the site
+              blocked or rate-limited the checker. {unchecked === 1 ? 'It is' : 'They are'} counted
+              under UNRESOLVED and marked “could not check”. Nothing was changed.
             </p>
           ) : null}
 

@@ -1,6 +1,6 @@
 # How Kiro was used
 
-*Draft for the Devpost "How we built it with Kiro" field. Source: [`docs/kiro-usage-log.md`](../kiro-usage-log.md).*
+_Draft for the Devpost "How we built it with Kiro" field. Source: [`docs/kiro-usage-log.md`](../kiro-usage-log.md)._
 
 > The brief, research and this recovery runbook were drafted with Claude outside Kiro; the specs,
 > steering, hooks and code were produced in Kiro.
@@ -12,6 +12,7 @@ pipeline, CLI, dashboard, GitHub Action, MCP server) came to 304 tasks. Steering
 followed the same day. Work ran one branch and one PR per task.
 
 By 30 November three problems had appeared:
+
 - The plan was far larger than the days left.
 - The per-task PR flow cost a review round trip on every step.
 - Three of the six hooks were save hooks, and `PostFileSave` hooks do not fire in Kiro Web. Web runs
@@ -24,6 +25,7 @@ conflicted. The six hook files already used the IDE schema, so no conversion was
 ## Specs, and how the cut was handled
 
 The specs are the source of truth, and they changed as the build taught us things:
+
 - **The cut.** A recovery pass moved deferred tasks into a `## Deferred` section as plain bullets,
   so "Run all tasks" would skip them. It marked deferred requirements, and gave every `design.md` a
   "Deviations" section. The GitHub Action and the MCP server became the roadmap.
@@ -37,6 +39,7 @@ The specs are the source of truth, and they changed as the build taught us thing
 
 **"Run all tasks"** executed the CLI spec end to end, one commit per task. That run also found real
 bugs:
+
 - credential leaks through four error paths, confirmed by switching redaction off;
 - a renderer reading a field that did not exist;
 - a replay cache that expired its own fixtures.
@@ -47,6 +50,7 @@ an agent session instead. We logged that rather than hiding it.
 ## Steering
 
 Eight steering files. Four of them shaped the code the most:
+
 - **`product.md`** holds the two invariants (no fix without grounded evidence, byte-exact edits) and
   the verdict vocabulary. The invariants are stated as "a change that breaks either one is wrong,
   regardless of how it reads".
@@ -73,6 +77,7 @@ Eight steering files. Four of them shaped the code the most:
 
 The specs named six properties, and each lives in a `*.prop.test.ts` file. The shrunk
 counterexamples:
+
 - **Idempotent edits.** With file `"a"` and edit `a → ah`, applying twice gave `ahh`, and undoing
   `ah → a` was misread as already applied because the replacement starts with the original. Fix:
   check "every replacement already sits at its shifted position" first, and make undo a separate
@@ -112,6 +117,7 @@ the fixtures.
 
 Recording the provider fixtures before the stages existed meant the haunted-repo acceptance test
 passed on its first run. The live deploy then found six bugs that no fixture could have planted:
+
 - platform limits (subrequests and CPU counted per invocation);
 - a 4 MB page hanging a stream cancel;
 - bot walls;

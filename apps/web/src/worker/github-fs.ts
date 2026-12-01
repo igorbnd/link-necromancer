@@ -118,7 +118,8 @@ export function createGithubFs(o: GithubFsOptions): GithubFs {
       const encoded = path.split('/').map(encodeURIComponent).join('/');
       const url = `https://api.github.com/repos/${o.owner}/${o.repo}/contents/${encoded}?ref=${o.sha}`;
       const res = await api(url, 'application/vnd.github.raw+json');
-      if (!res.ok) throw new GithubError(res.status, `GitHub could not read ${path} (${res.status})`);
+      if (!res.ok)
+        throw new GithubError(res.status, `GitHub could not read ${path} (${res.status})`);
       return new Uint8Array(await res.arrayBuffer());
     },
   };
@@ -147,10 +148,17 @@ export function parseRepoInput(input: string): RepoRef | undefined {
     } catch {
       return undefined;
     }
-    if (url.hostname.toLowerCase() !== 'github.com' && url.hostname.toLowerCase() !== 'www.github.com') return undefined;
+    if (
+      url.hostname.toLowerCase() !== 'github.com' &&
+      url.hostname.toLowerCase() !== 'www.github.com'
+    )
+      return undefined;
     s = url.pathname.replace(/^\/+/, '');
   }
-  const parts = s.replace(/\.git$/, '').split('/').filter(Boolean);
+  const parts = s
+    .replace(/\.git$/, '')
+    .split('/')
+    .filter(Boolean);
   const [owner, repo, kind, ...rest] = parts;
   if (!owner || !repo || !isName(owner) || !isName(repo)) return undefined;
   const ref = kind === 'tree' && rest.length > 0 ? rest.join('/') : undefined;
@@ -167,16 +175,22 @@ export async function resolveCommit(
       redirect: 'manual',
       headers: githubHeaders(o.token, 'application/vnd.github+json'),
     });
-    if (res.status === 404) throw new GithubError(404, 'Repository or ref not found, or the repository is private.');
-    if (res.status === 403 || res.status === 429) throw new GithubError(429, 'GitHub rate limit reached. Try again shortly.');
+    if (res.status === 404)
+      throw new GithubError(404, 'Repository or ref not found, or the repository is private.');
+    if (res.status === 403 || res.status === 429)
+      throw new GithubError(429, 'GitHub rate limit reached. Try again shortly.');
     if (!res.ok) throw new GithubError(res.status, `GitHub returned ${res.status}`);
     return res.json();
   };
   const base = `https://api.github.com/repos/${o.owner}/${o.repo}`;
   const repo = (await fetchJson(base)) as { private?: boolean; default_branch?: string };
-  if (repo.private === true) throw new GithubError(404, 'Repository or ref not found, or the repository is private.');
+  if (repo.private === true)
+    throw new GithubError(404, 'Repository or ref not found, or the repository is private.');
   const ref = o.ref ?? repo.default_branch ?? 'HEAD';
-  const commit = (await fetchJson(`${base}/commits/${encodeURIComponent(ref)}`)) as { sha?: string };
-  if (!commit.sha || !/^[0-9a-f]{40}$/.test(commit.sha)) throw new GithubError(502, 'GitHub returned no commit for that ref.');
+  const commit = (await fetchJson(`${base}/commits/${encodeURIComponent(ref)}`)) as {
+    sha?: string;
+  };
+  if (!commit.sha || !/^[0-9a-f]{40}$/.test(commit.sha))
+    throw new GithubError(502, 'GitHub returned no commit for that ref.');
   return { sha: commit.sha, ref };
 }

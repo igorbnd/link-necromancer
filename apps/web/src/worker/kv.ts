@@ -32,7 +32,9 @@ export function memoryKv(now: () => number = Date.now): KvLike & { readonly size
     put: (key, value, options) => {
       map.set(key, {
         value,
-        ...(options?.expirationTtl !== undefined ? { expires: now() + options.expirationTtl * 1000 } : {}),
+        ...(options?.expirationTtl !== undefined
+          ? { expires: now() + options.expirationTtl * 1000 }
+          : {}),
       });
       return Promise.resolve();
     },

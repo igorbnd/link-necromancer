@@ -1,6 +1,9 @@
 packages:
   - packages/*
   - apps/*
+# Dependencies allowed to run install scripts. Both fetch a platform binary that the dashboard
+# build needs: esbuild (Vite, wrangler; MIT) and workerd (Cloudflare's runtime for wrangler;
+# Apache-2.0). Everything else stays blocked.
 allowBuilds:
-  esbuild: set this to true or false
-  workerd: set this to true or false
+  esbuild: true
+  workerd: true

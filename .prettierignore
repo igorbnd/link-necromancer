@@ -17,3 +17,10 @@ fixtures/haunted-repo/**
 # Recorded provider responses. Byte-for-byte as captured.
 fixtures/cache/**
 planning/
+# Generated reports, compared byte for byte by record-report.test.ts.
+fixtures/reports/**
+# Golden files are expected output, compared byte for byte.
+**/__golden__/**
+# Build output of the dashboard SPA and local wrangler state.
+**/dist-client/**
+**/.wrangler/**

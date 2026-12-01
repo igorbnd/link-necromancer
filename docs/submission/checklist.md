@@ -4,19 +4,19 @@ Deadline: **Fri 4 Dec 2026, 2:00 pm PT (10:00 pm GMT)**. Target: submitted by 9:
 
 ## Devpost form
 
-| Field | Value |
-|---|---|
-| Project name | Link Necromancer |
-| Tagline | Finds dead and zombie links, finds where they went, and proves the replacement. |
-| Category | **Frankenstein** |
-| About the project | `docs/submission/description.md` |
-| How Kiro was used | `docs/submission/kiro-writeup.md` |
-| Built with | TypeScript, Kiro, Cloudflare Workers, Cloudflare Workflows, Hono, React, Vite, Vitest, fast-check, Nebius Token Factory, Tavily, Wayback Machine, GitHub API |
-| Try it out | https://link-necromancer.bondarenko-12.workers.dev |
-| Repository | https://github.com/igorbnd/link-necromancer |
-| Video | *(YouTube or Vimeo link, public or unlisted, under 3 minutes)* |
-| Blog post | *(link once published from `blog-draft.md`; must mention "Kiroween 2026")* |
-| Social post | *(link once posted from `social-post.md`; must start with `#KiroweenHackathon26`)* |
+| Field             | Value                                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Project name      | Link Necromancer                                                                                                                                             |
+| Tagline           | Finds dead and zombie links, finds where they went, and proves the replacement.                                                                              |
+| Category          | **Frankenstein**                                                                                                                                             |
+| About the project | `docs/submission/description.md`                                                                                                                             |
+| How Kiro was used | `docs/submission/kiro-writeup.md`                                                                                                                            |
+| Built with        | TypeScript, Kiro, Cloudflare Workers, Cloudflare Workflows, Hono, React, Vite, Vitest, fast-check, Nebius Token Factory, Tavily, Wayback Machine, GitHub API |
+| Try it out        | https://link-necromancer.bondarenko-12.workers.dev                                                                                                           |
+| Repository        | https://github.com/igorbnd/link-necromancer                                                                                                                  |
+| Video             | _(YouTube or Vimeo link, public or unlisted, under 3 minutes)_                                                                                               |
+| Blog post         | _(link once published from `blog-draft.md`; must mention "Kiroween 2026")_                                                                                   |
+| Social post       | _(link once posted from `social-post.md`; must start with `#KiroweenHackathon26`)_                                                                           |
 
 ## Rule checks
 

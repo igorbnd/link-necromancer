@@ -9,7 +9,11 @@ declare module 'cloudflare:workers' {
     readonly instanceId: string;
   }
   export interface WorkflowStepConfig {
-    retries?: { limit: number; delay: string | number; backoff?: 'constant' | 'linear' | 'exponential' };
+    retries?: {
+      limit: number;
+      delay: string | number;
+      backoff?: 'constant' | 'linear' | 'exponential';
+    };
     timeout?: string | number;
   }
   export interface WorkflowStep {

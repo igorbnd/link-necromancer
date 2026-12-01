@@ -10,8 +10,12 @@ export function DegradedNotice({ degraded }: { readonly degraded: DegradedMode }
       {degraded.llm
         ? 'No language model was available, so no live replacement could be proven with quoted evidence. Suggestions are listed for a human to check. '
         : ''}
-      {degraded.search ? 'Web search was unavailable, so candidates come only from redirects and the archive. ' : ''}
-      {degraded.reasons.length > 0 ? <span className="reasons">{degraded.reasons.join(' ')}</span> : null}
+      {degraded.search
+        ? 'Web search was unavailable, so candidates come only from redirects and the archive. '
+        : ''}
+      {degraded.reasons.length > 0 ? (
+        <span className="reasons">{degraded.reasons.join(' ')}</span>
+      ) : null}
     </aside>
   );
 }
@@ -27,8 +31,7 @@ export function PartialNotice({
   if (reasons.length === 0 && complete) return null;
   return (
     <aside className="notice notice-partial" role="note" aria-label="Partial scan">
-      <strong>{complete ? 'Partial scan.' : 'Scan in progress.'}</strong>{' '}
-      {reasons.join(' ')}
+      <strong>{complete ? 'Partial scan.' : 'Scan in progress.'}</strong> {reasons.join(' ')}
       {reasons.length > 0 ? ' Every verdict shown is complete and usable.' : ''}
     </aside>
   );

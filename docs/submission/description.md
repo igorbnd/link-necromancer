@@ -1,6 +1,6 @@
 # Link Necromancer
 
-*Draft for the Devpost "About the project" field. Category: **Frankenstein**.*
+_Draft for the Devpost "About the project" field. Category: **Frankenstein**._
 
 **Try it:** https://link-necromancer.bondarenko-12.workers.dev. The "Try the haunted demo" button
 needs no login and no waiting.
@@ -51,12 +51,12 @@ and every card opens on its evidence.
 
 ## How it is different
 
-| | Reports dead links | Finds the live new home | Catches 200-OK zombies | Proves the replacement |
-|---|---|---|---|---|
-| lychee, markdown-link-check | yes | no | no | no |
-| notfoundbot, InternetArchiveBot | yes | no, archive copy only | no | no |
-| BloomSEO | yes | AI suggestion | not stated | no evidence shown |
-| **Link Necromancer** | yes | yes | yes | two quotes, checked against both pages |
+|                                 | Reports dead links | Finds the live new home | Catches 200-OK zombies | Proves the replacement                 |
+| ------------------------------- | ------------------ | ----------------------- | ---------------------- | -------------------------------------- |
+| lychee, markdown-link-check     | yes                | no                      | no                     | no                                     |
+| notfoundbot, InternetArchiveBot | yes                | no, archive copy only   | no                     | no                                     |
+| BloomSEO                        | yes                | AI suggestion           | not stated             | no evidence shown                      |
+| **Link Necromancer**            | yes                | yes                     | yes                    | two quotes, checked against both pages |
 
 ## Two rules it never breaks
 

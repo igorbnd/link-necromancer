@@ -66,8 +66,20 @@ export interface Caps {
 
 /** Design, "Tiered caps". Free is tight because the free plan's step and subrequest limits are. */
 export const CAPS: Record<Plan, Caps> = {
-  free: { maxLinks: 10, batchLinks: 2, maxFiles: 50, maxBytes: 32 * 1024 * 1024, maxBodyBytes: 64 * 1024 },
-  paid: { maxLinks: 50, batchLinks: 10, maxFiles: 200, maxBytes: 32 * 1024 * 1024, maxBodyBytes: 512 * 1024 },
+  free: {
+    maxLinks: 10,
+    batchLinks: 2,
+    maxFiles: 50,
+    maxBytes: 32 * 1024 * 1024,
+    maxBodyBytes: 64 * 1024,
+  },
+  paid: {
+    maxLinks: 50,
+    batchLinks: 10,
+    maxFiles: 200,
+    maxBytes: 32 * 1024 * 1024,
+    maxBodyBytes: 512 * 1024,
+  },
 };
 
 export interface JobEnv {
@@ -142,10 +154,21 @@ async function patchMeta(env: JobEnv, id: string, patch: Partial<JobMeta>): Prom
 }
 
 /** The pipeline configuration for a plan. Models are config, never hardcoded (tech rules). */
-export function jobConfig(env: JobEnv, caps: Caps, maxLinks: number = caps.maxLinks): ResolvedConfig {
+export function jobConfig(
+  env: JobEnv,
+  caps: Caps,
+  maxLinks: number = caps.maxLinks,
+): ResolvedConfig {
   const hasModels = env.classifierModel !== undefined && env.verifierModel !== undefined;
   return NecroConfig.parse({
-    probe: { maxBodyBytes: caps.maxBodyBytes, retries: 1, timeoutMs: 8000, perHostConcurrency: 1, perHostMinIntervalMs: 250, globalConcurrency: 4 },
+    probe: {
+      maxBodyBytes: caps.maxBodyBytes,
+      retries: 1,
+      timeoutMs: 8000,
+      perHostConcurrency: 1,
+      perHostMinIntervalMs: 250,
+      globalConcurrency: 4,
+    },
     // A step that runs long is cut cleanly rather than hitting the 5 minute Workflow step timeout.
     limits: { maxLinks, maxFiles: caps.maxFiles, budgetMs: 120_000 },
     cacheMode: 'prefer-cache',
@@ -259,7 +282,8 @@ export async function stepPlan(env: JobEnv, id: string): Promise<JobMeta> {
   };
   const config = jobConfig(env, caps);
   const found = await exhume({ fs: recording }, config);
-  for (const [path, text] of stored) await env.kv.put(key.src(id, path), text, { expirationTtl: DAY });
+  for (const [path, text] of stored)
+    await env.kv.put(key.src(id, path), text, { expirationTtl: DAY });
 
   // Cap by unique URL, in order, the way `scan()` does.
   const linksByFile = new Map<string, string[]>();
@@ -278,12 +302,21 @@ export async function stepPlan(env: JobEnv, id: string): Promise<JobMeta> {
   const batches = planBatches(linksByFile, caps.batchLinks);
   // Keep the extracted links, so a batch step never parses Markdown again. On the free plan a
   // step has 10 ms of CPU, and re-parsing a large README in every step exceeded it.
-  await writeJson(env.kv, key.links(id), found.links.filter((l) => kept.has(l.docUrl)));
+  await writeJson(
+    env.kv,
+    key.links(id),
+    found.links.filter((l) => kept.has(l.docUrl)),
+  );
 
   const partial: string[] = [];
-  if (gfs.treeTruncated) partial.push('GitHub truncated the repository tree, so only part of it was listed.');
-  if (gfs.capped) partial.push(`Scanned the first ${caps.maxFiles} of ${gfs.matched} Markdown files.`);
-  if (capped) partial.push(`Scanned the first ${caps.maxLinks} unique links. Run the CLI for the whole repository.`);
+  if (gfs.treeTruncated)
+    partial.push('GitHub truncated the repository tree, so only part of it was listed.');
+  if (gfs.capped)
+    partial.push(`Scanned the first ${caps.maxFiles} of ${gfs.matched} Markdown files.`);
+  if (capped)
+    partial.push(
+      `Scanned the first ${caps.maxLinks} unique links. Run the CLI for the whole repository.`,
+    );
   if (found.truncated === 'max-bytes') partial.push('The scan hit its size limit.');
 
   return patchMeta(env, id, {
@@ -293,7 +326,11 @@ export async function stepPlan(env: JobEnv, id: string): Promise<JobMeta> {
     linksFound: found.links.length,
     warnings: found.warnings,
     ...(partial.length > 0 ? { partial } : {}),
-    ...(capped ? { truncated: 'max-links' as const } : gfs.capped ? { truncated: 'max-files' as const } : {}),
+    ...(capped
+      ? { truncated: 'max-links' as const }
+      : gfs.capped
+        ? { truncated: 'max-files' as const }
+        : {}),
   });
 }
 
@@ -306,7 +343,11 @@ interface Part {
 }
 
 /** Build the providers a batch needs. Every one goes through the shared KV cache. */
-export function buildJobDeps(env: JobEnv, config: ResolvedConfig, fs: FileSystem): { deps: ScanDeps; cache: ProviderCache } {
+export function buildJobDeps(
+  env: JobEnv,
+  config: ResolvedConfig,
+  fs: FileSystem,
+): { deps: ScanDeps; cache: ProviderCache } {
   const caps = CAPS[env.plan];
   const budget = createBudget(caps.maxBytes);
   // Only requests to the pages a repository links to go through the guard. The providers talk to
@@ -320,14 +361,23 @@ export function buildJobDeps(env: JobEnv, config: ResolvedConfig, fs: FileSystem
   const http = cachedHttpClient(rawHttp, cache, config.probe);
   const archive = withCache<Archive>(
     PROVIDER_NAMES.archive,
-    createWaybackArchive({ fetch: doFetch, http: rawHttp, userAgent: config.probe.userAgent, limiter }),
+    createWaybackArchive({
+      fetch: doFetch,
+      http: rawHttp,
+      userAgent: config.probe.userAgent,
+      limiter,
+    }),
     cache,
     ['nearest', 'fetchSnapshot'],
   );
   const search: Search | undefined = env.tavilyApiKey
     ? withCache<Search>(
         PROVIDER_NAMES.search,
-        createTavilySearch({ apiKey: env.tavilyApiKey, fetch: doFetch, maxMainTextChars: config.probe.maxMainTextChars }),
+        createTavilySearch({
+          apiKey: env.tavilyApiKey,
+          fetch: doFetch,
+          maxMainTextChars: config.probe.maxMainTextChars,
+        }),
         cache,
         ['search', 'extract'],
       )
@@ -360,7 +410,12 @@ export function buildJobDeps(env: JobEnv, config: ResolvedConfig, fs: FileSystem
   };
 }
 
-export async function stepBatch(env: JobEnv, id: string, index: number, depsOverride?: ScanDeps): Promise<void> {
+export async function stepBatch(
+  env: JobEnv,
+  id: string,
+  index: number,
+  depsOverride?: ScanDeps,
+): Promise<void> {
   const meta = await getMeta(env, id);
   const batch = meta?.batches?.[index];
   if (!meta || !batch) throw new Error(`No batch ${index} for scan job ${id}`);
@@ -375,7 +430,9 @@ export async function stepBatch(env: JobEnv, id: string, index: number, depsOver
     degraded: jobDegradation(env, config),
     root: `${meta.owner}/${meta.repo}`,
     onlyUrls: new Set(batch.urls),
-    links: ((await readJson<LinkRef[]>(env.kv, key.links(id))) ?? []).filter((l) => batch.urls.includes(l.docUrl)),
+    links: ((await readJson<LinkRef[]>(env.kv, key.links(id))) ?? []).filter((l) =>
+      batch.urls.includes(l.docUrl),
+    ),
   });
 
   const part: Part = {
@@ -394,7 +451,11 @@ export function emptyCounts(): Record<Verdict, number> {
 }
 
 /** Merge the parts so far into a report. Also used for the partial report while a scan runs. */
-export async function mergeReport(env: JobEnv, meta: JobMeta, complete: boolean): Promise<JobReport> {
+export async function mergeReport(
+  env: JobEnv,
+  meta: JobMeta,
+  complete: boolean,
+): Promise<JobReport> {
   const parts: Part[] = [];
   for (let i = 0; i < (meta.batches?.length ?? 0); i++) {
     const p = await readJson<Part>(env.kv, key.part(meta.id, i));
@@ -440,7 +501,12 @@ export async function mergeReport(env: JobEnv, meta: JobMeta, complete: boolean)
 export type JobReport = Omit<JsonReport, 'config'> & {
   readonly complete: boolean;
   readonly partialReasons?: readonly string[];
-  readonly repo: { readonly owner: string; readonly name: string; readonly ref: string; readonly sha: string };
+  readonly repo: {
+    readonly owner: string;
+    readonly name: string;
+    readonly ref: string;
+    readonly sha: string;
+  };
 };
 
 export async function stepFinalize(env: JobEnv, id: string): Promise<JobReport> {
@@ -453,14 +519,26 @@ export async function stepFinalize(env: JobEnv, id: string): Promise<JobReport> 
   return report;
 }
 
-export async function failJob(env: JobEnv, id: string, stage: string, message: string): Promise<void> {
+export async function failJob(
+  env: JobEnv,
+  id: string,
+  stage: string,
+  message: string,
+): Promise<void> {
   const meta = await getMeta(env, id);
   if (!meta) return;
-  await writeJson(env.kv, key.meta(id), { ...meta, status: 'failed', error: { stage, message: message.slice(0, 300) } });
+  await writeJson(env.kv, key.meta(id), {
+    ...meta,
+    status: 'failed',
+    error: { stage, message: message.slice(0, 300) },
+  });
 }
 
 export interface JobView {
-  readonly job: Pick<JobMeta, 'id' | 'owner' | 'repo' | 'ref' | 'sha' | 'status' | 'stage' | 'error' | 'plan' | 'createdAt'> & {
+  readonly job: Pick<
+    JobMeta,
+    'id' | 'owner' | 'repo' | 'ref' | 'sha' | 'status' | 'stage' | 'error' | 'plan' | 'createdAt'
+  > & {
     readonly batches: number;
     readonly batchesDone: number;
   };
@@ -471,14 +549,23 @@ export interface JobView {
 export async function jobView(env: JobEnv, id: string): Promise<JobView | undefined> {
   const meta = await getMeta(env, id);
   if (!meta) return undefined;
-  const done = meta.status === 'done' ? await readJson<JobReport>(env.kv, key.report(id)) : undefined;
+  const done =
+    meta.status === 'done' ? await readJson<JobReport>(env.kv, key.report(id)) : undefined;
   const report = done ?? (meta.batches ? await mergeReport(env, meta, false) : undefined);
   return {
     job: {
-      id: meta.id, owner: meta.owner, repo: meta.repo, ref: meta.ref, sha: meta.sha,
-      status: meta.status, ...(meta.stage ? { stage: meta.stage } : {}),
-      ...(meta.error ? { error: meta.error } : {}), plan: meta.plan, createdAt: meta.createdAt,
-      batches: meta.batches?.length ?? 0, batchesDone: meta.batchesDone ?? 0,
+      id: meta.id,
+      owner: meta.owner,
+      repo: meta.repo,
+      ref: meta.ref,
+      sha: meta.sha,
+      status: meta.status,
+      ...(meta.stage ? { stage: meta.stage } : {}),
+      ...(meta.error ? { error: meta.error } : {}),
+      plan: meta.plan,
+      createdAt: meta.createdAt,
+      batches: meta.batches?.length ?? 0,
+      batchesDone: meta.batchesDone ?? 0,
     },
     ...(report ? { report } : {}),
   };
@@ -495,6 +582,10 @@ export async function jobPatch(env: JobEnv, id: string): Promise<string | undefi
     if (text !== null) files.set(f, new TextEncoder().encode(text));
   }
   const result = applyEdits(files, edits);
-  const changes = [...result.files].map(([file, after]) => ({ file, before: files.get(file) as Uint8Array, after }));
+  const changes = [...result.files].map(([file, after]) => ({
+    file,
+    before: files.get(file) as Uint8Array,
+    after,
+  }));
   return renderUnifiedDiff(changes);
 }

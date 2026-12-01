@@ -23,7 +23,10 @@ export class ScanApiError extends Error {
 }
 
 async function parse<T>(res: Response): Promise<T> {
-  const body = (await res.json().catch(() => ({ error: 'internal', message: 'The server sent an unreadable answer.' }))) as T & ApiError;
+  const body = (await res
+    .json()
+    .catch(() => ({ error: 'internal', message: 'The server sent an unreadable answer.' }))) as T &
+    ApiError;
   if (!res.ok) throw new ScanApiError(res.status, body);
   return body;
 }

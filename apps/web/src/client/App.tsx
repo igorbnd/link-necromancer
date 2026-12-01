@@ -87,7 +87,11 @@ export function App(): ReactNode {
             This is a recorded run of the seeded haunted repository. No live scan, no API calls.
           </p>
           <Graveyard report={HAUNTED_DEMO} />
-          <p><button type="button" className="link-button" onClick={() => goSubmit()}>← Scan a repository</button></p>
+          <p>
+            <button type="button" className="link-button" onClick={() => goSubmit()}>
+              ← Scan a repository
+            </button>
+          </p>
         </>
       ) : !screen.view ? (
         <p role="status">Loading the scan…</p>
@@ -105,7 +109,11 @@ export function App(): ReactNode {
       ) : screen.view.job.status === 'done' && screen.view.report ? (
         <>
           <Graveyard report={screen.view.report satisfies JobReport} jobId={screen.id} />
-          <p><button type="button" className="link-button" onClick={() => goSubmit()}>← Scan another repository</button></p>
+          <p>
+            <button type="button" className="link-button" onClick={() => goSubmit()}>
+              ← Scan another repository
+            </button>
+          </p>
         </>
       ) : (
         <>

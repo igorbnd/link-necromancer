@@ -255,7 +255,8 @@ describe('body reads that could hang (found by the first live deploy)', () => {
         return new Promise<void>(() => undefined);
       },
     });
-    const f: FetchLike = () => Promise.resolve(new Response(stream, { headers: { 'content-type': 'text/html' } }));
+    const f: FetchLike = () =>
+      Promise.resolve(new Response(stream, { headers: { 'content-type': 'text/html' } }));
     const r = await client(f, { maxBodyBytes: 16384 }).get('https://big.example/');
     expect(r).toMatchObject({ ok: true, bodyTruncated: true });
   });
@@ -269,7 +270,8 @@ describe('body reads that could hang (found by the first live deploy)', () => {
         return new Promise<void>(() => undefined);
       },
     });
-    const f: FetchLike = () => Promise.resolve(new Response(stream, { headers: { 'content-type': 'text/html' } }));
+    const f: FetchLike = () =>
+      Promise.resolve(new Response(stream, { headers: { 'content-type': 'text/html' } }));
     const r = await client(f, { timeoutMs: 150 }).get('https://stall.example/');
     expect(r.networkError).toBe('timeout');
   });
@@ -290,7 +292,9 @@ describe('cachedHttpClient', () => {
     let n = 0;
     const f: FetchLike = () => {
       n++;
-      return n === 1 ? Promise.reject(new Error('Too many subrequests by single Worker invocation')) : Promise.resolve(page('<p>fine</p>'));
+      return n === 1
+        ? Promise.reject(new Error('Too many subrequests by single Worker invocation'))
+        : Promise.resolve(page('<p>fine</p>'));
     };
     const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
     const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
@@ -300,15 +304,18 @@ describe('cachedHttpClient', () => {
     expect(n).toBe(2);
   });
 
-  it.each([401, 403, 429])('does not cache a %i, which is a wall, not an answer', async (status) => {
-    let n = 0;
-    const f: FetchLike = () => (n++, Promise.resolve(reply(status)));
-    const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
-    const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
-    await cached.get('https://walled.example/');
-    await cached.get('https://walled.example/');
-    expect(n).toBe(2);
-  });
+  it.each([401, 403, 429])(
+    'does not cache a %i, which is a wall, not an answer',
+    async (status) => {
+      let n = 0;
+      const f: FetchLike = () => (n++, Promise.resolve(reply(status)));
+      const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
+      const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
+      await cached.get('https://walled.example/');
+      await cached.get('https://walled.example/');
+      expect(n).toBe(2);
+    },
+  );
 
   it('still caches a 404', async () => {
     let n = 0;
@@ -322,7 +329,14 @@ describe('cachedHttpClient', () => {
 
   it('still caches a real failure such as DNS', async () => {
     let n = 0;
-    const f: FetchLike = () => (n++, Promise.reject(new TypeError('fetch failed', { cause: Object.assign(new Error('x'), { code: 'ENOTFOUND' }) })));
+    const f: FetchLike = () => (
+      n++,
+      Promise.reject(
+        new TypeError('fetch failed', {
+          cause: Object.assign(new Error('x'), { code: 'ENOTFOUND' }),
+        }),
+      )
+    );
     const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
     const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
     await cached.get('https://gone.invalid/');
