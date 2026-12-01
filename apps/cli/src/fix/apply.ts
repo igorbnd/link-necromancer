@@ -22,6 +22,20 @@ export interface FixFileOutcome {
   readonly note?: string;
 }
 
+export interface PlannedChange {
+  readonly file: string;
+  readonly path: string;
+  readonly before: Uint8Array;
+  readonly after: Uint8Array;
+}
+
+export interface FixPlan {
+  /** Per-file outcomes for files that will not be written (rejected, stale, unreadable...). */
+  readonly outcomes: readonly FixFileOutcome[];
+  /** Files whose bytes would change. Nothing has been written. */
+  readonly changes: readonly PlannedChange[];
+}
+
 export interface FixResult {
   readonly outcomes: readonly FixFileOutcome[];
   /** Files actually rewritten. */
@@ -77,10 +91,11 @@ async function containedPath(
   return { path: real };
 }
 
-export async function applyToTree(
+/** Everything `applyToTree` does except the write. `--dry-run` and `--patch` use this. */
+export async function planTree(
   options: { readonly root: string; readonly edits: readonly Edit[] },
   io: TreeIo = nodeTreeIo,
-): Promise<FixResult> {
+): Promise<FixPlan> {
   const root = resolve(options.root);
   let realRoot = root;
   try {
@@ -117,20 +132,34 @@ export async function applyToTree(
   }
 
   const applied = applyEdits(contents, allowed);
-  const changed: string[] = [];
+  const changes: PlannedChange[] = [];
   for (const o of applied.outcomes) {
     const data = applied.files.get(o.file);
     const path = paths.get(o.file);
-    if (data === undefined || path === undefined) {
+    const before = contents.get(o.file);
+    if (data === undefined || path === undefined || before === undefined) {
       outcomes.push({ file: o.file, status: o.status, ...(o.note ? { note: o.note } : {}) });
       continue;
     }
+    changes.push({ file: o.file, path, before, after: data });
+  }
+  return { outcomes, changes };
+}
+
+export async function applyToTree(
+  options: { readonly root: string; readonly edits: readonly Edit[] },
+  io: TreeIo = nodeTreeIo,
+): Promise<FixResult> {
+  const plan = await planTree(options, io);
+  const outcomes: FixFileOutcome[] = [...plan.outcomes];
+  const changed: string[] = [];
+  for (const c of plan.changes) {
     try {
-      await io.writeFile(path, data);
-      changed.push(o.file);
-      outcomes.push({ file: o.file, status: 'applied' });
+      await io.writeFile(c.path, c.after);
+      changed.push(c.file);
+      outcomes.push({ file: c.file, status: 'applied' });
     } catch {
-      outcomes.push({ file: o.file, status: 'write-failed', note: 'file could not be written' });
+      outcomes.push({ file: c.file, status: 'write-failed', note: 'file could not be written' });
     }
   }
   outcomes.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));

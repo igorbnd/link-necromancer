@@ -114,7 +114,7 @@ describe('necro fix command', () => {
 
   it('refuses flags it cannot honour yet instead of writing', async () => {
     await writeFile(join(root, 'a.md'), text);
-    for (const flag of [['--dry-run'], ['--pr'], ['--patch', 'x.diff']]) {
+    for (const flag of [['--pr'], ['--patch', 'x.diff']]) {
       const code = await run(['fix', root, ...flag], io, { env: {} });
       expect(code).toBe(2);
     }

@@ -31,9 +31,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
 - [ ] 3. `necro fix`
 - [x] 3.1 Implement `fix/apply.ts`: apply the core edit set to the working tree with path containment checks
   - _Requirements: 1.2, 6.2_
-- [~] 3.2 Implement the dirty-tree guard intersecting `git status --porcelain` with the files to be edited, bypassed by `--allow-dirty`
+- [x] 3.2 Implement the dirty-tree guard intersecting `git status --porcelain` with the files to be edited, bypassed by `--allow-dirty`
   - _Requirements: 6.1_
-- [~] 3.3 Implement `--dry-run` printing the unified diff with no writes
+- [x] 3.3 Implement `--dry-run` printing the unified diff with no writes
   - _Requirements: 1.5_
 - [~] 3.4 Implement `fix/patch.ts` for `--patch <file>`
   - _Requirements: 5.1, 5.2_

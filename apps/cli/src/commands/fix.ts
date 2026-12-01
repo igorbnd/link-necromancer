@@ -6,7 +6,7 @@
  * edits come from core, so they are byte-exact with an expected-bytes guard.
  *
  * Not yet built, and refused with exit 2 rather than ignored (a silent write would break the
- * promise of `--dry-run` and `--patch`): `--dry-run` (3.3), `--patch` (3.4), `--pr` (task 4).
+ * promise of `--dry-run` and `--patch`): `--patch` (3.4), `--pr` (task 4).
  * The dirty-tree guard (`fix/dirty-guard.ts`, requirement 6.1) runs after the scan and before any
  * write: a file that is both dirty in git and about to be edited refuses the run with exit 2,
  * unless `--allow-dirty`. Outside a git working tree there is no guard, and the run says so.
@@ -15,7 +15,8 @@ import { ConfigError } from '@necro/core';
 import type { Git, ResolvedConfig, RunReport } from '@necro/core';
 import { nodeGit } from '@necro/core/node';
 import { NOT_A_REPO_NOTICE, checkDirtyTree, renderDirtyRefusal } from '../fix/dirty-guard.js';
-import { applyToTree, nodeTreeIo, selectEdits } from '../fix/apply.js';
+import { renderUnifiedDiff } from '../fix/diff.js';
+import { applyToTree, nodeTreeIo, planTree, selectEdits } from '../fix/apply.js';
 import type { FixResult, TreeIo } from '../fix/apply.js';
 import { FlagError, parseFixFlags } from '../flags.js';
 import { ExitCode } from '../exit.js';
@@ -58,7 +59,6 @@ export async function runFix(
     throw error;
   }
   const unsupported = [
-    flags.dryRun ? '--dry-run' : undefined,
     flags.patch !== undefined ? '--patch' : undefined,
     flags.pr ? '--pr' : undefined,
   ].filter((f): f is string => f !== undefined);
@@ -83,6 +83,21 @@ export async function runFix(
 
   try {
     const edits = selectEdits(captured.report, captured.config.verify.confidenceThreshold);
+    const toStderr = usesStdout(resolveReportTargets(flags));
+    const out = toStderr ? deps.stderr : (deps.stdout ?? deps.stderr);
+    if (flags.dryRun) {
+      // No guard: nothing is written, so a dirty file cannot be clobbered.
+      const plan = await planTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
+      const diff = renderUnifiedDiff(plan.changes);
+      if (diff !== '') out(diff);
+      for (const o of plan.outcomes) {
+        deps.stderr(`necro: ${o.status} ${o.file}${o.note ? `: ${o.note}` : ''}\n`);
+      }
+      out(
+        `Dry run: ${edits.length} fix${edits.length === 1 ? '' : 'es'} would change ${plan.changes.length} file${plan.changes.length === 1 ? '' : 's'}. Nothing was written.\n`,
+      );
+      return scanned;
+    }
     const guard = await checkDirtyTree({
       git: deps.git ?? nodeGit(captured.root),
       editFiles: edits.map((e) => e.file),
@@ -94,8 +109,6 @@ export async function runFix(
     }
     if (guard.kind === 'not-a-repo') deps.stderr(`${NOT_A_REPO_NOTICE}\n`);
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
-    const toStderr = usesStdout(resolveReportTargets(flags));
-    const out = toStderr ? deps.stderr : (deps.stdout ?? deps.stderr);
     out(`${renderFixResult(result, { edits: edits.length })}\n`);
     const failed = result.outcomes.some((o) => o.status === 'write-failed');
     return failed ? { exitCode: ExitCode.InternalError } : scanned;
