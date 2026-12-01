@@ -8,6 +8,7 @@
 - R0 step 7: scope cut applied to all five specs, Deviations added.
 - necro-cli 1.1: `apps/cli` skeleton (commander, `program.ts` `run()` returns an exit code, `bin.ts` sole `process.exit` caller, `pnpm necro`).
 - necro-cli 1.2: `flags.ts` shared and fix-only flags (incl. `--allow-dirty`), Zod-validated, `flagsToConfigOptions` maps to core config. Not yet registered on commands (tasks 2.1, 3).
+- necro-cli 1.3: `exit.ts` pure `resolveExitCode` (ConfigError > InternalError > Truncated > FailOnMatched > Ok), table and property test. Not yet called by commands.
 ## Next
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).
 - necro-cli: open `.kiro/specs/necro-cli/tasks.md`, Run all tasks.

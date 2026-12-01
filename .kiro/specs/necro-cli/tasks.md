@@ -7,7 +7,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 1.1, 1.2_
 - [x] 1.2 Implement `flags.ts` with the shared flag group and coercions, plus the fix-only flags
   - _Requirements: 1.3, 1.4_
-- [~] 1.3 Implement `exit.ts` with the `ExitCode` enum and the precedence mapping, plus a table test
+- [x] 1.3 Implement `exit.ts` with the `ExitCode` enum and the precedence mapping, plus a table test
   - _Requirements: 3.1–3.6_
 - [~] 1.4 Implement `providers.ts` to build the real provider set wrapped in the core cache, honouring `--cache`
   - _Requirements: 1.3_
