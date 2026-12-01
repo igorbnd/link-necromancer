@@ -55,9 +55,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.8_
 - [x] 4.7 Implement `github/pr-body.ts` per the template: summary, fix table, collapsed evidence per fix, needs-a-human section, model footer
   - _Requirements: 4.6_
-- [~] 4.8 Skip branch and PR creation entirely when zero fixes clear the threshold, printing the needs-a-human list
+- [x] 4.8 Skip branch and PR creation entirely when zero fixes clear the threshold, printing the needs-a-human list
   - _Requirements: 4.9_
-- [~] 4.9 Print the PR URL on success
+- [x] 4.9 Print the PR URL on success
   - _Requirements: 4.10_
 - [~] 4.10 Handle the ref race and 422 retry cases
   - _Requirements: error handling table_

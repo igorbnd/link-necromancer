@@ -186,7 +186,7 @@ describe('necro fix on the haunted repo (replay)', () => {
   /* eslint-disable @typescript-eslint/require-await -- fake async client */
   describe('--pr', () => {
     /** Fake GitHub whose base tree is the real `git ls-files -s` of the working copy. */
-    function fakeGitHub(opts: { failBlob?: boolean } = {}) {
+    function fakeGitHub(opts: { failBlob?: boolean; htmlUrl?: string } = {}) {
       const names: string[] = [];
       const blobs: string[] = [];
       let prArgs: Record<string, unknown> | undefined;
@@ -236,7 +236,9 @@ describe('necro fix on the haunted repo (replay)', () => {
           create: async (a: Record<string, unknown>) => {
             names.push('pulls.create');
             prArgs = a;
-            return { data: { html_url: 'https://github.com/o/r/pull/9', number: 9 } };
+            return {
+              data: { html_url: opts.htmlUrl ?? 'https://github.com/o/r/pull/9', number: 9 },
+            };
           },
         },
       } as unknown as GitHubClient;
@@ -343,6 +345,50 @@ describe('necro fix on the haunted repo (replay)', () => {
       expect(code).toBe(ExitCode.FailOnMatched);
       expect(fake.names).toEqual([]);
     });
+    it('prints the PR URL on its own line on stderr, keeping stdout pure JSON, with --json -', async () => {
+      const fake = fakeGitHub();
+      const c = capture();
+      const code = await run(
+        ['fix', work, '--cache', 'replay', '--pr', '--json', '-'],
+        c.io,
+        prDeps(fake.client),
+      );
+      expect(code).toBe(ExitCode.Ok);
+      const stdout = c.out.join('');
+      expect(() => JSON.parse(stdout) as unknown).not.toThrow();
+      expect(stdout).not.toContain('github.com/o/r/pull/9');
+      expect(c.err.join('').split('\n')).toContain(
+        'Opened pull request #9: https://github.com/o/r/pull/9',
+      );
+    });
+
+    it('with --markdown - the PR URL also stays off stdout', async () => {
+      const c = capture();
+      await run(
+        ['fix', work, '--cache', 'replay', '--pr', '--markdown', '-'],
+        c.io,
+        prDeps(fakeGitHub().client),
+      );
+      expect(c.out.join('')).not.toContain('Opened pull request');
+      expect(c.err.join('')).toContain('Opened pull request #9: https://github.com/o/r/pull/9\n');
+    });
+
+    it('prints the number and a note, not the URL, when the API URL is not a plain github.com URL', async () => {
+      const c = capture();
+      const code = await run(
+        ['fix', work, '--cache', 'replay', '--pr'],
+        c.io,
+        prDeps(fakeGitHub({ htmlUrl: `https://${FAKE_TOKEN}@github.com/o/r/pull/9` }).client),
+      );
+      expect(code).toBe(ExitCode.Ok);
+      const text = c.out.join('');
+      const line = text.split('\n').find((l) => l.startsWith('Opened pull request'));
+      expect(line).toMatch(/^Opened pull request #9 \(/);
+      expect(line).not.toContain('https://');
+      expect(text).not.toContain('/o/r/pull/9');
+      expect(JSON.stringify([c.out, c.err])).not.toContain(FAKE_TOKEN);
+    });
+
     it('--pr with --patch is refused before any scan', async () => {
       const c = capture();
       const code = await run(

@@ -29,6 +29,7 @@ import { readGitInfo } from '../github/git-info.js';
 import type { GitInfo } from '../github/git-info.js';
 import { editSetHash, resolveBranch, utcDate } from '../github/branch.js';
 import { renderNeedsHumanSection, renderPrBody } from '../github/pr-body.js';
+import { renderPrLine } from '../github/pr-line.js';
 import { openPullRequest } from '../github/pr-writer.js';
 import { resolveRepo } from '../github/remote.js';
 import { checkToken, missingTokenError, readToken } from '../github/token.js';
@@ -170,7 +171,7 @@ export async function runFix(
       });
       if (pr.kind === 'refused') return { exitCode: pr.exitCode };
       if (pr.kind === 'skipped') out(pr.message);
-      else out(`${PR_VERB[pr.action]} #${pr.number}: ${pr.url}\n`);
+      else out(renderPrLine(pr, token));
     }
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
     out(`${renderFixResult(result, { edits: edits.length })}\n`);
@@ -189,12 +190,6 @@ export async function runFix(
     return { exitCode: ExitCode.InternalError };
   }
 }
-
-const PR_VERB = {
-  created: 'Opened pull request',
-  updated: 'Updated pull request',
-  unchanged: 'Pull request unchanged',
-} as const;
 
 type PrOutcome =
   | { readonly kind: 'refused'; readonly exitCode: 2 | 3 }
