@@ -21,6 +21,7 @@
 - necro-cli 2.4: `render/evidence.ts` `renderEvidence(report)` is pure and returns a string: for every result with an edit, file:line, old and new URL, the archive snapshot timestamp (`YYYY-MM-DD HH:MM UTC`), and both quotes. A fix with no quote pair (ARCHIVED) says so explicitly. Not yet wired into `runScan` (2.5/2.7).
 - necro-cli 2.5: `report-files.ts` resolves `--json`/`--markdown` targets (bare flag = `necro-report.json` / `GRAVEYARD.md`, path as given and relative to cwd with parent dirs created, `-` = stdout), reusing core `toJsonReport`, `serializeReport` and `toMarkdownReport` with a credential redactor. Both on `-` is exit 2; an unwritable path is exit 2 and the other report is still attempted. `runScan` now prints progress, `renderSummary` and `renderEvidence` through injected writers (stdout, or stderr when any report is `-`). Core `scan()` gained an optional `onProgress` (backward compatible; core design Deviations updated; test in `scan-progress.test.ts`).
 
+- necro-cli 2.6: `render/degraded.ts` `renderDegradedNotice(degraded, { color })` is pure; it prints a `DEGRADED MODE` heading plus core's `degraded.reasons` (which name `NEBIUS_API_KEY` heuristics-only and `TAVILY_API_KEY` redirect-and-archive-only). `runScan` prints it before progress through the human writer (stderr when a report is `-`), also under `--quiet`. Only variable names are printed, never values. Tests: unit, no-keys run exits 0, stderr routing, no secret leak.
 ## Next
 
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).

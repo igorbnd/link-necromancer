@@ -4,7 +4,7 @@
  * Scan reads and reports. It never constructs a fix applier: this module imports nothing from
  * `fix/` and derives no edit set and calls no write method, so writing is structurally
  * impossible rather than guarded by a flag. It renders progress, summary and evidence, and writes
- * the report files (`--json`, `--markdown`). Degraded notice and --fail-on are tasks 2.6-2.7;
+ * the report files (`--json`, `--markdown`). It prints the degraded notice (2.7). --fail-on is task 2.7 of the tasks list;
  * this task wires flags to `core.scan()` and the outcome to `resolveExitCode`.
  */
 import { readFile, stat } from 'node:fs/promises';
@@ -17,6 +17,7 @@ import { ExitCode, resolveExitCode } from '../exit.js';
 import type { CommandResult } from '../exit.js';
 import { buildProviders } from '../providers.js';
 import type { BuildProvidersOptions, Providers } from '../providers.js';
+import { renderDegradedNotice } from '../render/degraded.js';
 import { renderEvidence } from '../render/evidence.js';
 import { progressWriter, selectProgress } from '../render/progress.js';
 import { renderSummary } from '../render/summary.js';
@@ -106,6 +107,9 @@ export async function runScan(
       stdout,
       stderr: deps.stderr,
     });
+    // Printed even under --quiet: a silent degradation makes the output look authoritative.
+    const notice = renderDegradedNotice(degraded, { color: flags.color && !toStderr });
+    if (notice.length > 0) human(`${notice}\n`);
     const progress = selectProgress({
       isTTY: (toStderr ? deps.stderrIsTTY : deps.stdoutIsTTY) ?? false,
       quiet: flags.quiet,
