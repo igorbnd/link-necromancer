@@ -16,6 +16,7 @@
 
 - necro-cli 2.1: `commands/scan.ts` `runScan()` registered as `necro scan [path]` with the shared flags (path defaults to cwd). Calls `core.scan()` with providers only; no fix applier, no edit set, structurally cannot write (test asserts it). Exit code via `resolveExitCode` (config 2, internal 3, truncated 4, fail-on 1). Rendering and report files are tasks 2.2-2.7 (`onReport` hook).
 - necro-cli 2.2: `render/progress.ts` (`ProgressEvent`, `selectProgress`, `progressWriter`), `progress-tty.ts` (one rewritten line, stage and done/total, ESC[2K) and `progress-plain.ts` (one line per event, no ANSI). Quiet gives a no-op. Output goes through an injected writer; `progressWriter` picks stderr when any report target is `-`. Core `scan()` has no event emitter yet, so the event type lives in the CLI. Not yet wired into `runScan` (needs a core `onProgress` hook, to be added with 2.5).
+- necro-cli 2.3: `render/summary.ts` `renderSummary(report, { color })` is pure and returns a string. It prints a verdict table (all verdicts, core vocabulary unchanged), then non-ALIVE items grouped by verdict with file:line, old URL, new URL (edit, else best candidate, else snapshot), cause and score. `--no-color` gives no ANSI. Not yet wired into `runScan` (2.5/2.7).
 
 ## Next
 
