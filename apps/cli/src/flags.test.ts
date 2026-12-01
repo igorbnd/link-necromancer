@@ -176,7 +176,7 @@ describe('parseUnitInterval (property)', () => {
     fc.assert(
       fc.property(fc.double({ noNaN: true, min: -3, max: 3 }), (n) => {
         const inRange = n >= 0 && n <= 1;
-        if (inRange) expect(parseUnitInterval(String(n))).toBe(n);
+        if (inRange) expect(parseUnitInterval(String(n))).toEqual(Number(String(n)));
         else expect(() => parseUnitInterval(String(n))).toThrow();
       }),
     );
