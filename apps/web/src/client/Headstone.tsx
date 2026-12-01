@@ -19,8 +19,9 @@ export function Headstone({
   const successor = successorOf(link);
   const score = scoreOf(link);
   const headingId = `h-${link.id}`;
-  const icon =
-    link.verdict === 'RESURRECTED' ? (
+  const icon = link.couldNotCheck ? (
+    <span aria-hidden="true">❔</span>
+  ) : link.verdict === 'RESURRECTED' ? (
       <ResurrectionAnimation reducedMotion={reducedMotion}>{visual.icon}</ResurrectionAnimation>
     ) : (
       <span aria-hidden="true">{visual.icon}</span>
@@ -28,7 +29,7 @@ export function Headstone({
 
   return (
     <article
-      className={`headstone headstone-${visual.variant}`}
+      className={`headstone headstone-${link.couldNotCheck ? 'unchecked' : visual.variant}`}
       aria-labelledby={headingId}
       data-verdict={link.verdict}
     >
@@ -39,17 +40,25 @@ export function Headstone({
           <span className="badge badge-cause" title="Why the link is broken">
             {link.cause}
           </span>
-          {link.needsHuman ? <span className="badge badge-human">NEEDS A HUMAN</span> : null}
+          {link.couldNotCheck ? (
+            <span className="badge badge-unchecked">COULD NOT CHECK</span>
+          ) : link.needsHuman ? (
+            <span className="badge badge-human">NEEDS A HUMAN</span>
+          ) : null}
         </div>
       </header>
       <h3 id={headingId} className="url">
-        <span className="visually-hidden">{visual.description}: </span>
+        <span className="visually-hidden">
+          {link.couldNotCheck ? 'not checked' : visual.description}:{' '}
+        </span>
         {link.url}
       </h3>
       <p className="where">
         <code>{describeLocation(link)}</code>
         {link.linkText ? <> · “{link.linkText}”</> : null}
       </p>
+
+      {link.couldNotCheck ? <p className="unchecked">{link.couldNotCheck}</p> : null}
 
       {successor ? (
         <p className={successor.kind === 'fix' ? 'successor fix' : 'successor suggestion'}>

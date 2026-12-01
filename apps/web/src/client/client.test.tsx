@@ -80,6 +80,32 @@ describe('Headstone', () => {
   });
 });
 
+describe('a link the checker could not judge (podlikar regression)', () => {
+  const blocked: JsonLink = {
+    ...byUrl('https://forum.example.org/gravel-users/welcome-thread'),
+    url: 'https://www.youtube.com/watch?v=bjh2Cmaes9k',
+    signals: ['http-429'],
+    couldNotCheck: 'Could not check: the site sent our checker to a bot check (www.google.com) instead of the page. The link is probably fine; open it in a browser to confirm.',
+  };
+
+  it('is shown as "could not check", with the reason, not as a dead link', () => {
+    const html = render(<Headstone link={blocked} reducedMotion />);
+    expect(html).toContain('COULD NOT CHECK');
+    expect(html).toContain('bot check (www.google.com)');
+    expect(html).toContain('headstone-unchecked');
+    expect(html).toContain('not checked:');
+    expect(html).not.toContain('NEEDS A HUMAN');
+    expect(html).not.toContain('a plain tombstone');
+  });
+
+  it('is counted and explained in the graveyard', () => {
+    const report = { ...HAUNTED_DEMO, links: [...HAUNTED_DEMO.links, blocked] };
+    const html = render(<Graveyard report={report} reducedMotion />);
+    expect(html).toContain('1 link could not be checked');
+    expect(html).toContain('Nothing was changed');
+  });
+});
+
 describe('EvidenceCard', () => {
   it('shows both quotes, the snapshot time and link, the score, the reason and the deciding tier', () => {
     const l = byUrl('https://docs.example.com/old/api-reference');

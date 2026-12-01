@@ -221,8 +221,11 @@ export function createHttpClient(o: ProbeClientOptions): HttpClient {
  * as the link's state for the whole TTL. The first live deploy did exactly that.
  */
 export function isCacheableProbe(value: unknown): boolean {
-  const kind = (value as ProbeResult | null)?.networkError;
-  return kind !== 'other' && kind !== 'blocked';
+  const r = value as ProbeResult | null;
+  const kind = r?.networkError;
+  // Rate limits and bot walls (401, 403, 429) pass too, and a cached one would replay the wall.
+  const status = r?.status;
+  return kind !== 'other' && kind !== 'blocked' && status !== 401 && status !== 403 && status !== 429;
 }
 
 export function cachedHttpClient(

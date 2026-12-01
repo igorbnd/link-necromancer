@@ -178,3 +178,4 @@ export { renderUnifiedDiff, unifiedDiff } from './deliver/diff.js';
 export type { FileChange } from './deliver/diff.js';
 export { similarity } from './autopsy/similarity.js';
 export type { SimilarityOptions, SimilarityBreakdown } from './autopsy/similarity.js';
+export { inconclusiveReason, isInconclusive } from './model/verdict.js';

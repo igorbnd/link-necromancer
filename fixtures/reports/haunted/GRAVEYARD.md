@@ -12,7 +12,7 @@ Scanned `fixtures/haunted-repo/repo` at 2026-01-15T12:00:00.000Z. 10 links found
 | `DRIFTED` | 1 | Reachable, but the content is materially different. Needs a human. |
 | `PARKED` | 0 | A parked or for-sale domain. Needs a human. |
 | `SOFT_404` | 0 | An error page served with 200 OK. Needs a human. |
-| `UNRESOLVED` | 2 | Dead, with no successor and no usable archive. Needs a human. |
+| `UNRESOLVED` | 2 | Dead with nothing to replace it, or could not be checked (bot wall, rate limit). Needs a human. |
 
 ## Fixes (6)
 

@@ -300,6 +300,26 @@ describe('cachedHttpClient', () => {
     expect(n).toBe(2);
   });
 
+  it.each([401, 403, 429])('does not cache a %i, which is a wall, not an answer', async (status) => {
+    let n = 0;
+    const f: FetchLike = () => (n++, Promise.resolve(reply(status)));
+    const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
+    const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
+    await cached.get('https://walled.example/');
+    await cached.get('https://walled.example/');
+    expect(n).toBe(2);
+  });
+
+  it('still caches a 404', async () => {
+    let n = 0;
+    const f: FetchLike = () => (n++, Promise.resolve(reply(404)));
+    const cache = new ProviderCache({ mode: 'prefer-cache', store: new MemoryCacheStore() });
+    const cached = cachedHttpClient(client(f), cache, { cacheTtlMs: 60_000 });
+    await cached.get('https://gone.example/');
+    await cached.get('https://gone.example/');
+    expect(n).toBe(1);
+  });
+
   it('still caches a real failure such as DNS', async () => {
     let n = 0;
     const f: FetchLike = () => (n++, Promise.reject(new TypeError('fetch failed', { cause: Object.assign(new Error('x'), { code: 'ENOTFOUND' }) })));

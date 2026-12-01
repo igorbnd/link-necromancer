@@ -115,6 +115,36 @@ export const INCONCLUSIVE_NETWORK_SIGNALS: readonly string[] = ['network-other',
  */
 export const INCONCLUSIVE_HTTP_SIGNALS: readonly string[] = ['http-401', 'http-403', 'http-429'];
 
+/** Hosts that answer an automated checker with a challenge page instead of the content. */
+const CHALLENGE_HOSTS: readonly RegExp[] = [/(^|\.)google\.[a-z.]+\/sorry\//, /\/cdn-cgi\/challenge/];
+
+/**
+ * Plain words for why an inconclusive link could not be checked, for every surface to show
+ * instead of "dead". Undefined when the link is not inconclusive.
+ */
+export function inconclusiveReason(
+  cause: Cause,
+  signals: readonly string[],
+  probe?: { readonly status?: number; readonly finalUrl?: string; readonly networkError?: string },
+): string | undefined {
+  if (!isInconclusive(cause, signals)) return undefined;
+  const landed = probe?.finalUrl ?? '';
+  const challenge = CHALLENGE_HOSTS.some((r) => r.test(landed.replace(/^https?:\/\//, '')));
+  if (challenge) {
+    return `Could not check: the site sent our checker to a bot check (${new URL(landed).hostname}) instead of the page. The link is probably fine; open it in a browser to confirm.`;
+  }
+  if (signals.includes('http-429')) {
+    return 'Could not check: the site rate-limited our checker (HTTP 429). The link is probably fine; open it in a browser to confirm.';
+  }
+  if (signals.includes('http-401') || signals.includes('http-403')) {
+    return `Could not check: the site refused our checker (HTTP ${probe?.status ?? 403}), which usually means bot protection or a login. Open it in a browser to confirm.`;
+  }
+  if (signals.includes('network-blocked')) {
+    return 'Not checked: the URL points at a private or local address, which the checker does not fetch.';
+  }
+  return 'Could not check: the request failed for a reason on our side (a limit or an unknown error), not because the link is dead. Try again later.';
+}
+
 /** True when the autopsy's evidence cannot support rewriting the link. */
 export function isInconclusive(cause: Cause, signals: readonly string[]): boolean {
   return (

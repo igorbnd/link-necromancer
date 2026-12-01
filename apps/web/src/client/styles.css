@@ -116,3 +116,8 @@ button.chip[aria-pressed='true'] { outline: 2px solid var(--text); outline-offse
   main, .site-header { padding: 0.75rem; }
   .grid { grid-template-columns: 1fr; }
 }
+
+/* A link the checker could not judge: neutral, not a grave. */
+.headstone-unchecked { border-top-color: var(--muted); border-top-style: dashed; }
+.badge-unchecked { color: var(--muted); border-style: dashed; }
+.headstone .unchecked { margin: 0.5rem 0; overflow-wrap: anywhere; }

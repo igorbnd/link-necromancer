@@ -25,6 +25,7 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
   const visible = useMemo(() => sortLinks(applyFilters(links, filters), sort), [links, filters, sort]);
   const causes = useMemo(() => causesIn(links), [links]);
   const aliveCount = report.summary.counts.ALIVE;
+  const unchecked = links.filter((l) => l.couldNotCheck !== undefined).length;
 
   const toggleVerdict = (v: Verdict): void =>
     setFilters((f) => {
@@ -105,6 +106,14 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
               </label>
             ) : null}
           </div>
+
+          {unchecked > 0 ? (
+            <p className="fine">
+              {unchecked} {unchecked === 1 ? 'link' : 'links'} could not be checked because the site blocked or
+              rate-limited the checker. {unchecked === 1 ? 'It is' : 'They are'} counted under UNRESOLVED and marked
+              “could not check”. Nothing was changed.
+            </p>
+          ) : null}
 
           <p className="count" role="status">
             Showing {visible.length} of {links.length} links

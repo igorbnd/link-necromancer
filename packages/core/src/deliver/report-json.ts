@@ -20,7 +20,7 @@ import type {
   Verification,
 } from '../model/types.js';
 import type { Action, Cause, Verdict } from '../model/verdict.js';
-import { VERDICTS } from '../model/verdict.js';
+import { inconclusiveReason, VERDICTS } from '../model/verdict.js';
 import { editFor } from './edits.js';
 import { excerpt } from './format.js';
 
@@ -85,6 +85,8 @@ export interface JsonLink {
   readonly verifications: readonly JsonVerification[];
   readonly fix?: JsonFix;
   readonly error?: { readonly stage: string; readonly message: string };
+  /** Set when the link could not be checked (bot wall, rate limit, our own limit). Not a dead link. */
+  readonly couldNotCheck?: string;
 }
 
 export interface JsonReport {
@@ -149,6 +151,7 @@ function jsonFix(r: LinkResult): JsonFix | undefined {
 export function jsonLink(r: LinkResult): JsonLink {
   const { link, condition, probe } = r;
   const fix = jsonFix(r);
+  const couldNotCheck = inconclusiveReason(condition.cause, condition.signals, probe);
   return {
     id: link.id,
     file: link.file,
@@ -189,6 +192,7 @@ export function jsonLink(r: LinkResult): JsonLink {
     verifications: r.verifications.map(jsonVerification),
     ...(fix ? { fix } : {}),
     ...(r.error ? { error: r.error } : {}),
+    ...(couldNotCheck ? { couldNotCheck } : {}),
   };
 }
 

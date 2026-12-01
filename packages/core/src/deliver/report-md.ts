@@ -17,7 +17,7 @@ const MEANING: Record<Verdict, string> = {
   DRIFTED: 'Reachable, but the content is materially different. Needs a human.',
   PARKED: 'A parked or for-sale domain. Needs a human.',
   SOFT_404: 'An error page served with 200 OK. Needs a human.',
-  UNRESOLVED: 'Dead, with no successor and no usable archive. Needs a human.',
+  UNRESOLVED: 'Dead with nothing to replace it, or could not be checked (bot wall, rate limit). Needs a human.',
 };
 
 /** Make text safe inside a table cell, a code span or a blockquote line. */
@@ -95,6 +95,7 @@ function humanBlock(l: JsonLink): string[] {
     `- ${code(where(l))} ${code(l.url)}`,
     `  - ${code(l.verdict)} · cause ${code(l.cause)} · decided by ${l.decidedBy}`,
   ];
+  if (l.couldNotCheck) out.push(`  - **${esc(l.couldNotCheck)}**`);
   if (l.signals.length > 0) out.push(`  - signals: ${l.signals.map(code).join(', ')}`);
   if (l.similarity !== undefined)
     out.push(`  - similarity to the archived page: ${l.similarity.toFixed(2)}`);
