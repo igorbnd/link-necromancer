@@ -1,6 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { editSetHash, isLegalBranchName, resolveBranch, utcDate, type EditKey } from './branch.js';
+import {
+  editSetHash,
+  isAutoBranchForHash,
+  isLegalBranchName,
+  resolveBranch,
+  utcDate,
+  type EditKey,
+} from './branch.js';
 
 const edit = (over: Partial<EditKey> = {}): EditKey => ({
   file: 'README.md',
@@ -115,5 +122,17 @@ describe('resolveBranch', () => {
 
   it('isLegalBranchName accepts ordinary names', () => {
     expect(isLegalBranchName('necro/fix-2026-12-03-abc123')).toBe(true);
+  });
+});
+describe('isAutoBranchForHash', () => {
+  it('matches the auto name for any date and only for that hash', () => {
+    const h = editSetHash([edit()]);
+    const name = (d: string, hash: string) => `necro/fix-${d}-${hash}`;
+    expect(isAutoBranchForHash(name('2026-11-30', h), h)).toBe(true);
+    expect(isAutoBranchForHash(name('2026-12-01', h), h)).toBe(true);
+    expect(isAutoBranchForHash(name('2026-12-01', 'ffffffffff'), h)).toBe(false);
+    expect(isAutoBranchForHash(`x/${name('2026-12-01', h)}`, h)).toBe(false);
+    expect(isAutoBranchForHash(`${name('2026-12-01', h)}-2`, h)).toBe(false);
+    expect(isAutoBranchForHash(`necro/fix-${h}`, h)).toBe(false);
   });
 });

@@ -193,6 +193,7 @@ describe('necro fix on the haunted repo (replay)', () => {
           },
         },
         pulls: {
+          list: async () => ({ data: [] }),
           create: async (a: Record<string, unknown>) => {
             names.push('pulls.create');
             prArgs = a;

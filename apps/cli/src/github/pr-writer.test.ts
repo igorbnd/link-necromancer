@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PR_TITLE, openPullRequest } from './pr-writer.js';
+import { DEFAULT_PR_TITLE, gitBlobSha, openPullRequest } from './pr-writer.js';
+import type { OpenPull } from './pr-writer.js';
 import type { PrWriterClient, PrWriterInput } from './pr-writer.js';
 
 type Call = { name: string; args: Record<string, unknown> };
@@ -10,6 +11,12 @@ function fakeClient(
     truncated?: boolean;
     failAt?: string;
     failStatus?: number;
+    /** Open PRs returned by pulls.list; the head filter is applied like GitHub does. */
+    pulls?: OpenPull[];
+    /** Blob SHAs on the existing branch head, by path. */
+    branchBlobs?: Record<string, string>;
+    /** Statuses for updateRef calls, in order (undefined entry = success). */
+    updateRefStatuses?: Array<number | undefined>;
   } = {},
 ) {
   const calls: Call[] = [];
@@ -25,26 +32,55 @@ function fakeClient(
   let blobs = 0;
   const client: PrWriterClient = {
     git: {
-      getRef: (a) => step('getRef', a, { data: { object: { sha: 'basecommit' } } }),
-      getCommit: (a) => step('getCommit', a, { data: { tree: { sha: 'basetree' } } }),
+      getRef: (a) =>
+        step('getRef', a, {
+          data: { object: { sha: a.ref === 'heads/main' ? 'basecommit' : 'branchhead' } },
+        }),
+      getCommit: (a) =>
+        step('getCommit', a, {
+          data: { tree: { sha: a.commit_sha === 'branchhead' ? 'branchtree' : 'basetree' } },
+        }),
       getTree: (a) =>
         step('getTree', a, {
           data: {
             truncated: options.truncated ?? false,
-            tree: options.tree ?? [
-              { path: 'a.md', mode: '100644', type: 'blob' },
-              { path: 'bin/run.sh', mode: '100755', type: 'blob' },
-              { path: 'link.md', mode: '120000', type: 'blob' },
-              { path: 'bin', mode: '040000', type: 'tree' },
-            ],
+            tree:
+              a.tree_sha === 'branchtree'
+                ? Object.entries(options.branchBlobs ?? {}).map(([path, sha]) => ({
+                    path,
+                    mode: '100644',
+                    type: 'blob',
+                    sha,
+                  }))
+                : (options.tree ?? [
+                    { path: 'a.md', mode: '100644', type: 'blob' },
+                    { path: 'bin/run.sh', mode: '100755', type: 'blob' },
+                    { path: 'link.md', mode: '120000', type: 'blob' },
+                    { path: 'bin', mode: '040000', type: 'tree' },
+                  ]),
           },
         }),
       createBlob: (a) => step('createBlob', a, { data: { sha: `blob${++blobs}` } }),
       createTree: (a) => step('createTree', a, { data: { sha: 'newtree' } }),
       createCommit: (a) => step('createCommit', a, { data: { sha: 'newcommit' } }),
       createRef: (a) => step('createRef', a, { data: {} }),
+      updateRef: (a) => {
+        const status = options.updateRefStatuses?.shift();
+        if (status !== undefined) {
+          calls.push({ name: 'updateRef', args: a });
+          return Promise.reject(Object.assign(new Error('secret-body'), { status }));
+        }
+        return step('updateRef', a, { data: {} });
+      },
     },
     pulls: {
+      list: (a) =>
+        step('pulls.list', a, {
+          data: (options.pulls ?? []).filter(
+            (p) => a.head === undefined || a.head === `${a.owner}:${p.head.ref}`,
+          ),
+        }),
+      update: (a) => step('pulls.update', a, { data: {} }),
       create: (a) =>
         step('pulls.create', a, { data: { html_url: 'https://github.com/o/r/pull/7', number: 7 } }),
     },
@@ -79,6 +115,7 @@ describe('openPullRequest', () => {
     });
     expect(calls.map((c) => c.name)).toEqual([
       'getRef',
+      'pulls.list',
       'getCommit',
       'getTree',
       'createBlob',
@@ -158,5 +195,159 @@ describe('openPullRequest', () => {
     const r = await openPullRequest(client, input());
     expect(r).toMatchObject({ ok: false, kind: 'api-error', status: 403 });
     expect(JSON.stringify(r)).not.toContain('secret-body');
+  });
+
+  describe('create-or-update (4.5, requirement 4.7)', () => {
+    const MUTATING = new Set([
+      'createBlob',
+      'createTree',
+      'createCommit',
+      'createRef',
+      'updateRef',
+      'pulls.create',
+      'pulls.update',
+    ]);
+    const mutating = (calls: Call[]) =>
+      calls.filter((c) => MUTATING.has(c.name)).map((c) => c.name);
+    const pull = (over: Partial<OpenPull> = {}): OpenPull => ({
+      number: 5,
+      html_url: 'https://github.com/o/r/pull/5',
+      body: 'old body',
+      head: { ref: 'necro/fix-x', repo: { full_name: 'o/r' } },
+      base: { ref: 'main' },
+      ...over,
+    });
+    const upToDate = {
+      'a.md': gitBlobSha(crlf),
+      'bin/run.sh': gitBlobSha(new Uint8Array([1, 2])),
+    };
+
+    it('computes git blob ids the way git hash-object does', () => {
+      expect(gitBlobSha(new Uint8Array())).toBe('e69de29bb2d1d6434b8b29ae775ad8c2e48c5391');
+      expect(gitBlobSha(new TextEncoder().encode('hello\n'))).toBe(
+        'ce013625030ba8dba906f756967f9e9ca394464a',
+      );
+    });
+
+    it('same edit set, same body: zero mutating calls', async () => {
+      const { client, calls } = fakeClient({
+        pulls: [pull({ body: 'body' })],
+        branchBlobs: upToDate,
+      });
+      const r = await openPullRequest(client, input());
+      expect(r).toMatchObject({
+        ok: true,
+        action: 'unchanged',
+        number: 5,
+        commitSha: 'branchhead',
+      });
+      expect(mutating(calls)).toEqual([]);
+    });
+
+    it('same edit set, new body: only the body PATCH', async () => {
+      const { client, calls } = fakeClient({ pulls: [pull()], branchBlobs: upToDate });
+      const r = await openPullRequest(client, input());
+      expect(r).toMatchObject({ ok: true, action: 'updated' });
+      expect(mutating(calls)).toEqual(['pulls.update']);
+      expect(calls.find((c) => c.name === 'pulls.update')?.args).toMatchObject({
+        pull_number: 5,
+        body: 'body',
+      });
+    });
+
+    it('changed edit set: new commit, plain ref update first, body PATCH, no new PR', async () => {
+      const { client, calls } = fakeClient({
+        pulls: [pull()],
+        branchBlobs: { ...upToDate, 'a.md': 'stale' },
+      });
+      const r = await openPullRequest(client, input());
+      expect(r).toMatchObject({ ok: true, action: 'updated', commitSha: 'newcommit' });
+      expect(mutating(calls).filter((n) => n !== 'createBlob')).toEqual([
+        'createTree',
+        'createCommit',
+        'updateRef',
+        'pulls.update',
+      ]);
+      expect(calls.find((c) => c.name === 'updateRef')?.args).toMatchObject({
+        ref: 'heads/necro/fix-x',
+        sha: 'newcommit',
+        force: false,
+      });
+    });
+
+    it('retries with force on a non-fast-forward, for auto-named branches only', async () => {
+      const stale = { ...upToDate, 'a.md': 'stale' };
+      const auto = fakeClient({ pulls: [pull()], branchBlobs: stale, updateRefStatuses: [422] });
+      const r = await openPullRequest(auto.client, input({ autoBranchHash: 'abc' }));
+      expect(r).toMatchObject({ ok: true, action: 'updated' });
+      expect(auto.calls.filter((c) => c.name === 'updateRef').map((c) => c.args.force)).toEqual([
+        false,
+        true,
+      ]);
+
+      const named = fakeClient({ pulls: [pull()], branchBlobs: stale, updateRefStatuses: [422] });
+      const refused = await openPullRequest(named.client, input());
+      expect(refused).toMatchObject({ ok: false, kind: 'not-fast-forward', step: 'update-ref' });
+      expect(named.calls.filter((c) => c.name === 'updateRef')).toHaveLength(1);
+      expect(named.calls.some((c) => c.name === 'pulls.update')).toBe(false);
+    });
+
+    const yesterday = 'necro/fix-2026-11-30-0123456789';
+    const sameHash = () =>
+      pull({ head: { ref: yesterday, repo: { full_name: 'o/r' } }, body: 'body' });
+
+    it('cross-day: an open PR with the same hash suffix is updated, not duplicated', async () => {
+      const { client, calls } = fakeClient({
+        pulls: [sameHash()],
+        branchBlobs: upToDate,
+      });
+      const r = await openPullRequest(
+        client,
+        input({ branch: 'necro/fix-2026-12-01-0123456789', autoBranchHash: '0123456789' }),
+      );
+      expect(r).toMatchObject({ ok: true, action: 'unchanged', branch: yesterday });
+      expect(mutating(calls)).toEqual([]);
+      expect(calls.find((c) => c.name === 'getRef' && c.args.ref !== 'heads/main')?.args.ref).toBe(
+        `heads/${yesterday}`,
+      );
+    });
+
+    it.each([
+      ['a --branch override', { branch: 'my/branch' }, sameHash()],
+      ['a different hash', { autoBranchHash: 'ffffffffff' }, sameHash()],
+      [
+        'a fork head',
+        { autoBranchHash: '0123456789' },
+        pull({ head: { ref: yesterday, repo: { full_name: 'fork/r' } } }),
+      ],
+      [
+        'another base',
+        { autoBranchHash: '0123456789' },
+        pull({ head: { ref: yesterday, repo: { full_name: 'o/r' } }, base: { ref: 'dev' } }),
+      ],
+    ])('cross-day match is not used for %s', async (_n, over, p) => {
+      const { client, calls } = fakeClient({ pulls: [p] });
+      const r = await openPullRequest(
+        client,
+        input({ branch: 'necro/fix-2026-12-01-0123456789', ...over }),
+      );
+      expect(r).toMatchObject({ ok: true, action: 'created', number: 7 });
+      expect(calls.some((c) => c.name === 'updateRef' || c.name === 'pulls.update')).toBe(false);
+    });
+
+    it.each(['pulls.list', 'updateRef', 'pulls.update'])(
+      'turns an API failure at %s into a result',
+      async (failAt) => {
+        const { client } = fakeClient({
+          pulls: [pull()],
+          branchBlobs: { ...upToDate, 'a.md': 'stale' },
+          failAt,
+          failStatus: 403,
+        });
+        const r = await openPullRequest(client, input());
+        expect(r).toMatchObject({ ok: false, kind: 'api-error', status: 403 });
+        expect(JSON.stringify(r)).not.toContain('secret-body');
+      },
+    );
   });
 });

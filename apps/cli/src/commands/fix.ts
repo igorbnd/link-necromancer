@@ -26,7 +26,7 @@ import { createGitHubClient } from '../github/client.js';
 import type { GitHubClient } from '../github/client.js';
 import { readGitInfo } from '../github/git-info.js';
 import type { GitInfo } from '../github/git-info.js';
-import { resolveBranch, utcDate } from '../github/branch.js';
+import { editSetHash, resolveBranch, utcDate } from '../github/branch.js';
 import { openPullRequest } from '../github/pr-writer.js';
 import { resolveRepo } from '../github/remote.js';
 import { checkToken, missingTokenError, readToken } from '../github/token.js';
@@ -159,7 +159,7 @@ export async function runFix(
       const pr = await runPr({ flags, token, root: captured.root, edits, deps });
       if (pr.kind === 'refused') return { exitCode: pr.exitCode };
       if (pr.kind === 'skipped') out(pr.message);
-      else out(`Opened pull request #${pr.number}: ${pr.url}\n`);
+      else out(`${PR_VERB[pr.action]} #${pr.number}: ${pr.url}\n`);
     }
     const result = await applyToTree({ root: captured.root, edits }, deps.treeIo ?? nodeTreeIo);
     out(`${renderFixResult(result, { edits: edits.length })}\n`);
@@ -175,10 +175,21 @@ export async function runFix(
   }
 }
 
+const PR_VERB = {
+  created: 'Opened pull request',
+  updated: 'Updated pull request',
+  unchanged: 'Pull request unchanged',
+} as const;
+
 type PrOutcome =
   | { readonly kind: 'refused'; readonly exitCode: 2 | 3 }
   | { readonly kind: 'skipped'; readonly message: string }
-  | { readonly kind: 'opened'; readonly url: string; readonly number: number };
+  | {
+      readonly kind: 'opened';
+      readonly url: string;
+      readonly number: number;
+      readonly action: 'created' | 'updated' | 'unchanged';
+    };
 
 /** Token, repo, branch, then the writer. Every failure is printed here and returned as a result. */
 async function runPr(options: {
@@ -233,10 +244,11 @@ async function runPr(options: {
     commitMessage: `necro: resurrect ${n} dead link${n === 1 ? '' : 's'}`,
     title: flags.prTitle,
     body: placeholderPrBody(n),
+    autoBranchHash: flags.branch === undefined ? editSetHash(edits) : undefined,
   });
   if (!written.ok) {
     deps.stderr(`${written.message}\n`);
     return { kind: 'refused', exitCode: ExitCode.InternalError };
   }
-  return { kind: 'opened', url: written.url, number: written.number };
+  return { kind: 'opened', url: written.url, number: written.number, action: written.action };
 }

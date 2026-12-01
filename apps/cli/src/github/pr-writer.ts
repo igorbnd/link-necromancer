@@ -10,11 +10,19 @@
  * - Expected conditions (missing ref, a file absent from the base tree, an API error) are results,
  *   never exceptions. Messages carry the step and HTTP status only, never a token or a response body.
  *
- * Seams left for later tasks: 4.5 (create-or-update an open PR) replaces `createPullRequest`;
- * 4.6 (closed-PR suffix) retries with another `branch`, driven by the `ref-exists` failure kind;
+ * Create-or-update (4.5): an open PR on the computed branch (or, for auto-named branches, on a
+ * `necro/fix-*` branch with the same edit-set hash from another day) is updated instead of
+ * duplicated. Blob SHAs are computed locally (`git hash-object` rule), so an unchanged rerun reads
+ * the branch and makes no mutating call, apart from a body PATCH when the body differs.
+ * Mutating calls: createBlob, createTree, createCommit, createRef, updateRef, pulls.create,
+ * pulls.update. Everything else is a read.
+ *
+ * Seams left for later tasks: 4.6 (closed-PR suffix) retries with another `branch`, driven by the `ref-exists` failure kind;
  * 4.10 (ref race, 422 retry) wraps `openPullRequest` and uses `failure.status`.
  */
+import { createHash } from 'node:crypto';
 import { ExitCode } from '../exit.js';
+import { isAutoBranchForHash } from './branch.js';
 
 export interface FileToWrite {
   /** Path relative to the repository root, with `/` separators. */
@@ -39,7 +47,7 @@ export interface PrWriterClient {
     getTree(p: { owner: string; repo: string; tree_sha: string; recursive: 'true' }): Promise<{
       data: {
         truncated?: boolean;
-        tree: ReadonlyArray<{ path?: string; mode?: string; type?: string }>;
+        tree: ReadonlyArray<{ path?: string; mode?: string; type?: string; sha?: string }>;
       };
     }>;
     createBlob(p: {
@@ -72,8 +80,31 @@ export interface PrWriterClient {
       ref: string;
       sha: string;
     }): Promise<{ data: unknown }>;
+    updateRef(p: {
+      owner: string;
+      repo: string;
+      /** `heads/<branch>`, no `refs/` prefix. */
+      ref: string;
+      sha: string;
+      force: boolean;
+    }): Promise<{ data: unknown }>;
   };
   readonly pulls: {
+    list(p: {
+      owner: string;
+      repo: string;
+      state: 'open';
+      head?: string;
+      sort: 'updated';
+      direction: 'desc';
+      per_page: number;
+    }): Promise<{ data: ReadonlyArray<OpenPull> }>;
+    update(p: {
+      owner: string;
+      repo: string;
+      pull_number: number;
+      body: string;
+    }): Promise<{ data: unknown }>;
     create(p: {
       owner: string;
       repo: string;
@@ -83,6 +114,15 @@ export interface PrWriterClient {
       body: string;
     }): Promise<{ data: { html_url: string; number: number } }>;
   };
+}
+
+/** The fields of a listed pull request this module reads. */
+export interface OpenPull {
+  readonly number: number;
+  readonly html_url: string;
+  readonly body?: string | null;
+  readonly head: { readonly ref: string; readonly repo?: { readonly full_name: string } | null };
+  readonly base: { readonly ref: string };
 }
 
 export interface PrWriterInput {
@@ -98,12 +138,29 @@ export interface PrWriterInput {
   readonly title?: string | undefined;
   /** PR body markdown. Built by `pr-body.ts` (task 4.7). */
   readonly body: string;
+  /**
+   * Edit-set hash of an auto-named branch. When set and no open PR is on `branch`, an open PR from
+   * `necro/fix-<any date>-<hash>` is updated instead. Leave unset for a `--branch` override.
+   */
+  readonly autoBranchHash?: string | undefined;
 }
 
-export type PrStep = 'base-ref' | 'base-tree' | 'blob' | 'tree' | 'commit' | 'ref' | 'pull-request';
+export type PrStep =
+  | 'find-pr'
+  | 'branch-head'
+  | 'update-ref'
+  | 'base-ref'
+  | 'base-tree'
+  | 'blob'
+  | 'tree'
+  | 'commit'
+  | 'ref'
+  | 'pull-request';
 
 export type PrFailureKind =
   | 'api-error'
+  /** The branch of an open PR has moved on and may not be overwritten (a `--branch` override). */
+  | 'not-fast-forward'
   /** `refs/heads/<branch>` already exists. Seam for 4.5 and 4.6. */
   | 'ref-exists'
   /** A file to change is not a regular file in the base tree. */
@@ -123,7 +180,10 @@ export interface PrSuccess {
   readonly url: string;
   readonly number: number;
   readonly branch: string;
+  /** Head of the branch after the call: the new commit, or the unchanged head. */
   readonly commitSha: string;
+  /** `created` a PR, `updated` an open one, or found it `unchanged` (identical content and body). */
+  readonly action: 'created' | 'updated' | 'unchanged';
 }
 
 export type PrResult = PrSuccess | PrFailure;
@@ -243,7 +303,7 @@ async function buildCommit(
   }
 }
 
-/** Step 6, plain create path. 4.5 replaces this with create-or-update. */
+/** Step 6, create path. */
 async function createPullRequest(
   client: PrWriterClient,
   input: PrWriterInput,
@@ -263,6 +323,154 @@ async function createPullRequest(
   }
 }
 
+/** Git's blob id: sha1 of `blob <length>\0` followed by the bytes. No network, no mutation. */
+export function gitBlobSha(content: Uint8Array): string {
+  return createHash('sha1').update(`blob ${content.byteLength}\0`).update(content).digest('hex');
+}
+
+const LIST_PAGE_SIZE = 100;
+
+/**
+ * The open PR to update, if any: first one whose head is exactly `branch`, then (auto-named
+ * branches only) an open same-repo PR into `base` whose head is `necro/fix-<date>-<hash>`.
+ * Only the newest page of open PRs is searched on the second lookup.
+ */
+async function findOpenPull(
+  client: PrWriterClient,
+  input: PrWriterInput,
+): Promise<OpenPull | undefined | PrFailure> {
+  const { owner, repo } = input;
+  const page = { owner, repo, state: 'open', sort: 'updated', direction: 'desc' } as const;
+  try {
+    const exact = await client.pulls.list({
+      ...page,
+      head: `${owner}:${input.branch}`,
+      per_page: LIST_PAGE_SIZE,
+    });
+    const hit = exact.data.find((p) => p.head.ref === input.branch);
+    if (hit !== undefined || input.autoBranchHash === undefined) return hit;
+    const hash = input.autoBranchHash;
+    const all = await client.pulls.list({ ...page, per_page: LIST_PAGE_SIZE });
+    const sameRepo = `${owner}/${repo}`.toLowerCase();
+    return all.data.find(
+      (p) =>
+        p.base.ref === input.base &&
+        p.head.repo?.full_name.toLowerCase() === sameRepo &&
+        isAutoBranchForHash(p.head.ref, hash),
+    );
+  } catch (error) {
+    return apiFailure('find-pr', 'listing open pull requests', error);
+  }
+}
+
+/** True when every file on the branch head already has exactly the new bytes. Read-only. */
+async function branchHasContent(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  branch: string,
+): Promise<{ headSha: string; same: boolean } | PrFailure> {
+  const { owner, repo } = input;
+  try {
+    const headSha = (await client.git.getRef({ owner, repo, ref: `heads/${branch}` })).data.object
+      .sha;
+    const treeSha = (await client.git.getCommit({ owner, repo, commit_sha: headSha })).data.tree
+      .sha;
+    const tree = (await client.git.getTree({ owner, repo, tree_sha: treeSha, recursive: 'true' }))
+      .data;
+    if (tree.truncated === true) return { headSha, same: false };
+    const onBranch = new Map<string, string | undefined>();
+    for (const e of tree.tree)
+      if (e.type === 'blob' && e.path !== undefined) onBranch.set(e.path, e.sha);
+    const same = input.files.every((f) => onBranch.get(f.path) === gitBlobSha(f.content));
+    return { headSha, same };
+  } catch (error) {
+    return apiFailure('branch-head', `reading branch ${branch}`, error);
+  }
+}
+
+async function patchBody(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  pull: OpenPull,
+): Promise<PrFailure | undefined> {
+  if ((pull.body ?? '') === input.body) return undefined;
+  try {
+    await client.pulls.update({
+      owner: input.owner,
+      repo: input.repo,
+      pull_number: pull.number,
+      body: input.body,
+    });
+    return undefined;
+  } catch (error) {
+    return apiFailure('pull-request', 'updating the pull request body', error);
+  }
+}
+
+/**
+ * Move an existing branch to a fresh commit. The commit's parent is the current base, which is
+ * normally not a descendant of the old head, so a plain update is rejected (422). Force is used
+ * only for auto-named branches, which the tool owns. A `--branch` override may hold someone's
+ * work, so it is reported as `not-fast-forward` instead.
+ */
+async function moveBranch(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  branch: string,
+  sha: string,
+): Promise<PrFailure | undefined> {
+  const { owner, repo } = input;
+  const ref = `heads/${branch}`;
+  try {
+    await client.git.updateRef({ owner, repo, ref, sha, force: false });
+    return undefined;
+  } catch (error) {
+    const status = statusOf(error);
+    if (status !== 422) return apiFailure('update-ref', `updating branch ${branch}`, error);
+  }
+  if (input.autoBranchHash === undefined) {
+    return failure(
+      'update-ref',
+      'not-fast-forward',
+      `branch ${branch} has diverged and is not auto-named, so it was not overwritten; delete it or use another --branch`,
+      422,
+    );
+  }
+  try {
+    await client.git.updateRef({ owner, repo, ref, sha, force: true });
+    return undefined;
+  } catch (error) {
+    return apiFailure('update-ref', `force-updating branch ${branch}`, error);
+  }
+}
+
+async function updateExisting(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  pull: OpenPull,
+  baseCommitSha: string,
+): Promise<PrResult> {
+  const branch = pull.head.ref;
+  const current = await branchHasContent(client, input, branch);
+  if ('ok' in current) return current;
+
+  let commitSha = current.headSha;
+  let action: 'updated' | 'unchanged' = 'unchanged';
+  if (!current.same) {
+    const built = await buildCommit(client, input, baseCommitSha);
+    if ('ok' in built) return built;
+    const moved = await moveBranch(client, input, branch, built.commitSha);
+    if (moved !== undefined) return moved;
+    commitSha = built.commitSha;
+    action = 'updated';
+  }
+  const before = pull.body ?? '';
+  const bodyFailure = await patchBody(client, input, pull);
+  if (bodyFailure !== undefined) return bodyFailure;
+  if (before !== input.body) action = 'updated';
+  return { ok: true, url: pull.html_url, number: pull.number, branch, commitSha, action };
+}
+
 export async function openPullRequest(
   client: PrWriterClient,
   input: PrWriterInput,
@@ -278,11 +486,16 @@ export async function openPullRequest(
     return apiFailure('base-ref', `reading branch ${input.base}`, error);
   }
 
+  // An open PR on the computed branch (or a same-hash one from another day) is updated (4.7).
+  const existing = await findOpenPull(client, input);
+  if (existing !== undefined && 'ok' in existing) return existing;
+  if (existing !== undefined) return updateExisting(client, input, existing, baseCommitSha);
+
   // Steps 2-4.
   const built = await buildCommit(client, input, baseCommitSha);
   if ('ok' in built) return built;
 
-  // Step 5: create the branch. An existing branch is reported, not overwritten (4.5, 4.6).
+  // Step 5: create the branch. An existing branch with no open PR is reported, not overwritten (4.6).
   try {
     await client.git.createRef({
       owner,
@@ -307,5 +520,6 @@ export async function openPullRequest(
     number: pr.number,
     branch: input.branch,
     commitSha: built.commitSha,
+    action: 'created',
   };
 }

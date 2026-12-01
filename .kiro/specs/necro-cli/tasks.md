@@ -47,9 +47,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.1_
 - [x] 4.3 Implement the branch name as `necro/fix-<date>-<edit-set-hash>`, with `--branch` override and a base-branch guard
   - _Requirements: 4.3, 4.5_
-- [~] 4.4 Implement `github/pr-writer.ts` as the six-step blob → tree → commit → ref → PR sequence, producing one commit with no local push
+- [x] 4.4 Implement `github/pr-writer.ts` as the six-step blob → tree → commit → ref → PR sequence, producing one commit with no local push
   - _Requirements: 4.4_
-- [~] 4.5 Implement create-or-update against an existing open PR on the computed branch
+- [x] 4.5 Implement create-or-update against an existing open PR on the computed branch
   - _Requirements: 4.7_
 - [~] 4.6 Implement the new-branch-with-suffix path when the computed branch belongs to a closed or merged PR
   - _Requirements: 4.8_
