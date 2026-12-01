@@ -17,6 +17,10 @@ function fakeClient(
     branchBlobs?: Record<string, string>;
     /** Statuses for updateRef calls, in order (undefined entry = success). */
     updateRefStatuses?: Array<number | undefined>;
+    /** When set, only these branches (and main) exist: getRef 404s for others, createRef 422s for these. */
+    existingBranches?: string[];
+    /** Make pulls.list(state=all) fail. */
+    failAllList?: boolean;
   } = {},
 ) {
   const calls: Call[] = [];
@@ -32,10 +36,20 @@ function fakeClient(
   let blobs = 0;
   const client: PrWriterClient = {
     git: {
-      getRef: (a) =>
-        step('getRef', a, {
+      getRef: (a) => {
+        const name = a.ref.replace(/^heads\//, '');
+        if (
+          options.existingBranches &&
+          name !== 'main' &&
+          !options.existingBranches.includes(name)
+        ) {
+          calls.push({ name: 'getRef', args: a });
+          return Promise.reject(Object.assign(new Error('nf'), { status: 404 }));
+        }
+        return step('getRef', a, {
           data: { object: { sha: a.ref === 'heads/main' ? 'basecommit' : 'branchhead' } },
-        }),
+        });
+      },
       getCommit: (a) =>
         step('getCommit', a, {
           data: { tree: { sha: a.commit_sha === 'branchhead' ? 'branchtree' : 'basetree' } },
@@ -63,7 +77,13 @@ function fakeClient(
       createBlob: (a) => step('createBlob', a, { data: { sha: `blob${++blobs}` } }),
       createTree: (a) => step('createTree', a, { data: { sha: 'newtree' } }),
       createCommit: (a) => step('createCommit', a, { data: { sha: 'newcommit' } }),
-      createRef: (a) => step('createRef', a, { data: {} }),
+      createRef: (a) => {
+        if (options.existingBranches?.includes(a.ref.replace(/^refs\/heads\//, ''))) {
+          calls.push({ name: 'createRef', args: a });
+          return Promise.reject(Object.assign(new Error('exists'), { status: 422 }));
+        }
+        return step('createRef', a, { data: {} });
+      },
       updateRef: (a) => {
         const status = options.updateRefStatuses?.shift();
         if (status !== undefined) {
@@ -74,12 +94,19 @@ function fakeClient(
       },
     },
     pulls: {
-      list: (a) =>
-        step('pulls.list', a, {
+      list: (a) => {
+        if (a.state === 'all' && options.failAllList) {
+          calls.push({ name: 'pulls.list', args: a });
+          return Promise.reject(Object.assign(new Error('x'), { status: 500 }));
+        }
+        return step('pulls.list', a, {
           data: (options.pulls ?? []).filter(
-            (p) => a.head === undefined || a.head === `${a.owner}:${p.head.ref}`,
+            (p) =>
+              (a.state === 'all' || (p.state ?? 'open') === 'open') &&
+              (a.head === undefined || a.head === `${a.owner}:${p.head.ref}`),
           ),
-        }),
+        });
+      },
       update: (a) => step('pulls.update', a, { data: {} }),
       create: (a) =>
         step('pulls.create', a, { data: { html_url: 'https://github.com/o/r/pull/7', number: 7 } }),
@@ -100,6 +127,7 @@ const input = (over: Partial<PrWriterInput> = {}): PrWriterInput => ({
   ],
   commitMessage: 'necro: resurrect 2 dead links',
   body: 'body',
+  maxBranchSuffix: 20,
   ...over,
 });
 
@@ -349,5 +377,112 @@ describe('openPullRequest', () => {
         expect(JSON.stringify(r)).not.toContain('secret-body');
       },
     );
+  });
+
+  describe('taken branch with no open PR (4.6, requirement 4.8)', () => {
+    const auto = 'necro/fix-2026-12-01-0123456789';
+    const old = (over: Partial<OpenPull> = {}): OpenPull => ({
+      number: 3,
+      html_url: 'https://github.com/o/r/pull/3',
+      body: '',
+      state: 'closed',
+      head: { ref: auto, repo: { full_name: 'o/r' } },
+      base: { ref: 'main' },
+      ...over,
+    });
+    const autoInput = (over: Partial<PrWriterInput> = {}) =>
+      input({ branch: auto, autoBranchHash: '0123456789', ...over });
+
+    it.each([
+      ['closed', old()],
+      ['merged', old({ merged_at: '2026-12-01T00:00:00Z' })],
+    ])('opens a new PR on -2 for a %s PR, reusing the commit', async (_n, pr) => {
+      const { client, calls } = fakeClient({ existingBranches: [auto], pulls: [pr] });
+      const r = await openPullRequest(client, autoInput());
+      expect(r).toMatchObject({ ok: true, action: 'created', branch: `${auto}-2`, number: 7 });
+      expect(calls.filter((c) => c.name === 'createCommit')).toHaveLength(1);
+      expect(calls.filter((c) => c.name === 'createRef').at(-1)?.args).toMatchObject({
+        ref: `refs/heads/${auto}-2`,
+        sha: 'newcommit',
+      });
+      expect(calls.at(-1)?.args).toMatchObject({ head: `${auto}-2` });
+      expect(calls.some((c) => c.name === 'updateRef')).toBe(false);
+      expect(
+        calls.find((c) => c.name === 'pulls.list' && c.args.state === 'all')?.args,
+      ).toMatchObject({ head: `o:${auto}` });
+    });
+
+    it('treats a branch with no PR at all the same way and skips taken suffixes', async () => {
+      const { client } = fakeClient({ existingBranches: [auto, `${auto}-2`, `${auto}-3`] });
+      const r = await openPullRequest(client, autoInput());
+      expect(r).toMatchObject({ ok: true, branch: `${auto}-4` });
+    });
+
+    it('moves on when a suffix is taken between the check and createRef', async () => {
+      const { client } = fakeClient({ existingBranches: [auto] });
+      const raced = client.git.getRef.bind(client.git);
+      let first = true;
+      client.git.getRef = (a) => {
+        if (a.ref === `heads/${auto}-2` && first) {
+          first = false;
+          return Promise.reject(Object.assign(new Error('nf'), { status: 404 }));
+        }
+        return raced(a);
+      };
+      const created = client.git.createRef.bind(client.git);
+      client.git.createRef = (a) =>
+        a.ref.endsWith('-2')
+          ? Promise.reject(Object.assign(new Error('exists'), { status: 422 }))
+          : created(a);
+      expect(await openPullRequest(client, autoInput())).toMatchObject({
+        ok: true,
+        branch: `${auto}-3`,
+      });
+    });
+
+    it('stops at the cap with suffix-exhausted and opens no PR', async () => {
+      const { client, calls } = fakeClient({
+        existingBranches: [auto, `${auto}-2`, `${auto}-3`],
+      });
+      const r = await openPullRequest(client, autoInput({ maxBranchSuffix: 3 }));
+      expect(r).toMatchObject({ ok: false, kind: 'suffix-exhausted', exitCode: 3 });
+      expect(calls.some((c) => c.name === 'pulls.create')).toBe(false);
+    });
+
+    it('does not suffix a --branch override: ref-exists, no PR, no ref move', async () => {
+      const { client, calls } = fakeClient({ existingBranches: ['mine'] });
+      const r = await openPullRequest(client, input({ branch: 'mine' }));
+      expect(r).toMatchObject({ ok: false, kind: 'ref-exists', exitCode: 3 });
+      expect(calls.some((c) => c.name === 'pulls.create' || c.name === 'updateRef')).toBe(false);
+    });
+
+    it('suffixes even when the closed-PR lookup fails (it is informational)', async () => {
+      const { client } = fakeClient({ existingBranches: [auto], failAllList: true });
+      expect(await openPullRequest(client, autoInput())).toMatchObject({
+        ok: true,
+        branch: `${auto}-2`,
+      });
+    });
+
+    it('refuses to open a second PR if one became open during the run', async () => {
+      const { client, calls } = fakeClient({ existingBranches: [auto] });
+      const list = client.pulls.list.bind(client.pulls);
+      client.pulls.list = (a) =>
+        a.state === 'all' ? Promise.resolve({ data: [old({ state: 'open' })] }) : list(a);
+      const r = await openPullRequest(client, autoInput());
+      expect(r).toMatchObject({ ok: false, kind: 'ref-exists' });
+      expect(calls.some((c) => c.name === 'pulls.create')).toBe(false);
+    });
+
+    it('finds an open PR on an earlier suffixed branch on the next run', async () => {
+      const { client } = fakeClient({
+        existingBranches: [auto, `${auto}-2`],
+        pulls: [old({ state: 'open', head: { ref: `${auto}-2`, repo: { full_name: 'o/r' } } })],
+        branchBlobs: {},
+      });
+      const r = await openPullRequest(client, autoInput());
+      expect(r).toMatchObject({ ok: true, branch: `${auto}-2` });
+      expect(r).not.toMatchObject({ action: 'created' });
+    });
   });
 });

@@ -156,7 +156,14 @@ export async function runFix(
     }
     if (guard.kind === 'not-a-repo') deps.stderr(`${NOT_A_REPO_NOTICE}\n`);
     if (flags.pr && token !== undefined) {
-      const pr = await runPr({ flags, token, root: captured.root, edits, deps });
+      const pr = await runPr({
+        flags,
+        token,
+        root: captured.root,
+        edits,
+        maxBranchSuffix: captured.config.deliver.maxBranchSuffix,
+        deps,
+      });
       if (pr.kind === 'refused') return { exitCode: pr.exitCode };
       if (pr.kind === 'skipped') out(pr.message);
       else out(`${PR_VERB[pr.action]} #${pr.number}: ${pr.url}\n`);
@@ -197,9 +204,10 @@ async function runPr(options: {
   readonly token: string;
   readonly root: string;
   readonly edits: ReturnType<typeof selectEdits>;
+  readonly maxBranchSuffix: number;
   readonly deps: FixCommandDeps;
 }): Promise<PrOutcome> {
-  const { flags, token, root, edits, deps } = options;
+  const { flags, token, root, edits, deps, maxBranchSuffix } = options;
   const client = (deps.githubClient ?? createGitHubClient)(token);
   const info = await (deps.gitInfo ?? readGitInfo)(root);
 
@@ -244,6 +252,7 @@ async function runPr(options: {
     commitMessage: `necro: resurrect ${n} dead link${n === 1 ? '' : 's'}`,
     title: flags.prTitle,
     body: placeholderPrBody(n),
+    maxBranchSuffix,
     autoBranchHash: flags.branch === undefined ? editSetHash(edits) : undefined,
   });
   if (!written.ok) {

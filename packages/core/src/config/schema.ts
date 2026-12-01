@@ -144,6 +144,11 @@ export const DeliverConfig = z.object({
   archiveFallback: z.boolean().default(true),
   jsonReportPath: z.string().default('necro-report.json'),
   markdownReportPath: z.string().default('GRAVEYARD.md'),
+  /**
+   * `necro fix --pr`: when the computed branch exists with no open PR, try `-2` .. `-<n>` before
+   * giving up. Default 20, so a repo can have 19 closed or merged PRs for one edit set.
+   */
+  maxBranchSuffix: z.int().min(2).default(20),
 });
 
 export const LimitsConfig = z.object({

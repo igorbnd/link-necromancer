@@ -59,10 +59,10 @@ export function editSetHash(edits: readonly EditKey[]): string {
 
 /**
  * True for an auto-named branch (`necro/fix-<YYYY-MM-DD>-<hash>`) carrying this edit-set hash,
- * whatever its date. Lets a next-day rerun find the previous day's open PR (design Deviations, 4.3).
+ * whatever its date, including a `-<n>` suffix added when the plain name was taken (4.8). Lets a next-day rerun find the previous day's open PR (design Deviations, 4.3).
  */
 export function isAutoBranchForHash(name: string, hash: string): boolean {
-  return new RegExp(`^necro/fix-\\d{4}-\\d{2}-\\d{2}-${hash}$`).test(name);
+  return new RegExp(`^necro/fix-\\d{4}-\\d{2}-\\d{2}-${hash}(?:-\\d+)?$`).test(name);
 }
 
 /** `git check-ref-format --branch` rules, for the name part after `refs/heads/`. */

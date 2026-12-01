@@ -132,7 +132,8 @@ describe('isAutoBranchForHash', () => {
     expect(isAutoBranchForHash(name('2026-12-01', h), h)).toBe(true);
     expect(isAutoBranchForHash(name('2026-12-01', 'ffffffffff'), h)).toBe(false);
     expect(isAutoBranchForHash(`x/${name('2026-12-01', h)}`, h)).toBe(false);
-    expect(isAutoBranchForHash(`${name('2026-12-01', h)}-2`, h)).toBe(false);
+    expect(isAutoBranchForHash(`${name('2026-12-01', h)}-2`, h)).toBe(true);
+    expect(isAutoBranchForHash(`${name('2026-12-01', h)}-x`, h)).toBe(false);
     expect(isAutoBranchForHash(`necro/fix-${h}`, h)).toBe(false);
   });
 });

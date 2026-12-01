@@ -17,8 +17,11 @@
  * Mutating calls: createBlob, createTree, createCommit, createRef, updateRef, pulls.create,
  * pulls.update. Everything else is a read.
  *
- * Seams left for later tasks: 4.6 (closed-PR suffix) retries with another `branch`, driven by the `ref-exists` failure kind;
- * 4.10 (ref race, 422 retry) wraps `openPullRequest` and uses `failure.status`.
+ * Taken branch (4.8): when creating the computed branch fails because it exists and no open PR
+ * uses it (closed, merged, or no PR at all), the same commit is pushed to the first free
+ * `<branch>-2`, `-3`, ... (existence checked with getRef, cap `maxBranchSuffix`) and a new PR is
+ * opened. An existing branch is never moved. A `--branch` override is not suffixed: it fails with
+ * `ref-exists`. 4.10 (ref race, 422 retry) wraps `openPullRequest` and uses `failure.status`.
  */
 import { createHash } from 'node:crypto';
 import { ExitCode } from '../exit.js';
@@ -93,7 +96,7 @@ export interface PrWriterClient {
     list(p: {
       owner: string;
       repo: string;
-      state: 'open';
+      state: 'open' | 'all';
       head?: string;
       sort: 'updated';
       direction: 'desc';
@@ -121,6 +124,9 @@ export interface OpenPull {
   readonly number: number;
   readonly html_url: string;
   readonly body?: string | null;
+  /** Present on listed PRs; absent in fixtures that only model open ones. */
+  readonly state?: string;
+  readonly merged_at?: string | null;
   readonly head: { readonly ref: string; readonly repo?: { readonly full_name: string } | null };
   readonly base: { readonly ref: string };
 }
@@ -143,6 +149,11 @@ export interface PrWriterInput {
    * `necro/fix-<any date>-<hash>` is updated instead. Leave unset for a `--branch` override.
    */
   readonly autoBranchHash?: string | undefined;
+  /**
+   * Highest numeric suffix tried (`-2` .. `-<n>`) when the computed branch is taken (4.8). Comes
+   * from `deliver.maxBranchSuffix` in the resolved config; the default is documented there.
+   */
+  readonly maxBranchSuffix: number;
 }
 
 export type PrStep =
@@ -155,14 +166,17 @@ export type PrStep =
   | 'tree'
   | 'commit'
   | 'ref'
+  | 'suffix'
   | 'pull-request';
 
 export type PrFailureKind =
   | 'api-error'
   /** The branch of an open PR has moved on and may not be overwritten (a `--branch` override). */
   | 'not-fast-forward'
-  /** `refs/heads/<branch>` already exists. Seam for 4.5 and 4.6. */
+  /** `refs/heads/<branch>` already exists and may not be reused (a `--branch` override). */
   | 'ref-exists'
+  /** Every suffixed name up to `maxBranchSuffix` is taken. */
+  | 'suffix-exhausted'
   /** A file to change is not a regular file in the base tree. */
   | 'unsupported-file';
 
@@ -471,6 +485,79 @@ async function updateExisting(
   return { ok: true, url: pull.html_url, number: pull.number, branch, commitSha, action };
 }
 
+/** Why the computed branch is taken, for the message. Only reads; failures degrade to `unknown`. */
+async function describeTakenBranch(
+  client: PrWriterClient,
+  input: PrWriterInput,
+): Promise<'open' | 'merged' | 'closed' | 'none'> {
+  try {
+    const all = await client.pulls.list({
+      owner: input.owner,
+      repo: input.repo,
+      state: 'all',
+      head: `${input.owner}:${input.branch}`,
+      sort: 'updated',
+      direction: 'desc',
+      per_page: LIST_PAGE_SIZE,
+    });
+    const mine = all.data.filter((p) => p.head.ref === input.branch);
+    if (mine.some((p) => p.state === 'open')) return 'open';
+    if (mine.some((p) => p.merged_at != null)) return 'merged';
+    return mine.length > 0 ? 'closed' : 'none';
+  } catch {
+    return 'none';
+  }
+}
+
+/** 4.8: the computed branch is taken with no open PR. Same commit, first free suffixed name. */
+async function openOnSuffixedBranch(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  commitSha: string,
+): Promise<PrResult> {
+  const { owner, repo } = input;
+  // An open PR appearing between the lookup and now is a race; do not open a second one.
+  if ((await describeTakenBranch(client, input)) === 'open') {
+    return failure(
+      'ref',
+      'ref-exists',
+      `branch ${input.branch} gained an open pull request while the run was in progress; rerun to update it`,
+      422,
+    );
+  }
+  for (let n = 2; n <= input.maxBranchSuffix; n++) {
+    const candidate = `${input.branch}-${n}`;
+    try {
+      await client.git.getRef({ owner, repo, ref: `heads/${candidate}` });
+      continue; // taken
+    } catch (error) {
+      const status = statusOf(error);
+      if (status !== 404) return apiFailure('suffix', `checking branch ${candidate}`, error);
+    }
+    try {
+      await client.git.createRef({ owner, repo, ref: `refs/heads/${candidate}`, sha: commitSha });
+    } catch (error) {
+      if (statusOf(error) === 422) continue; // created by someone else since the check
+      return apiFailure('suffix', `creating branch ${candidate}`, error);
+    }
+    const pr = await createPullRequest(client, { ...input, branch: candidate });
+    if ('ok' in pr) return pr;
+    return {
+      ok: true,
+      url: pr.url,
+      number: pr.number,
+      branch: candidate,
+      commitSha,
+      action: 'created',
+    };
+  }
+  return failure(
+    'suffix',
+    'suffix-exhausted',
+    `branch ${input.branch} is taken and so is every name up to ${input.branch}-${input.maxBranchSuffix}; delete old necro branches or raise deliver.maxBranchSuffix`,
+  );
+}
+
 export async function openPullRequest(
   client: PrWriterClient,
   input: PrWriterInput,
@@ -495,7 +582,7 @@ export async function openPullRequest(
   const built = await buildCommit(client, input, baseCommitSha);
   if ('ok' in built) return built;
 
-  // Step 5: create the branch. An existing branch with no open PR is reported, not overwritten (4.6).
+  // Step 5: create the branch. An existing branch with no open PR is never overwritten (4.8).
   try {
     await client.git.createRef({
       owner,
@@ -506,7 +593,15 @@ export async function openPullRequest(
   } catch (error) {
     const status = statusOf(error);
     if (status === 422) {
-      return failure('ref', 'ref-exists', `branch ${input.branch} already exists`, status);
+      if (input.autoBranchHash === undefined) {
+        return failure(
+          'ref',
+          'ref-exists',
+          `branch ${input.branch} already exists and has no open pull request; it was not reused, so delete it or pass another --branch`,
+          status,
+        );
+      }
+      return openOnSuffixedBranch(client, input, built.commitSha);
     }
     return apiFailure('ref', `creating branch ${input.branch}`, error);
   }
