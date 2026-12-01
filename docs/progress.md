@@ -18,6 +18,7 @@
 - necro-cli 2.2: `render/progress.ts` (`ProgressEvent`, `selectProgress`, `progressWriter`), `progress-tty.ts` (one rewritten line, stage and done/total, ESC[2K) and `progress-plain.ts` (one line per event, no ANSI). Quiet gives a no-op. Output goes through an injected writer; `progressWriter` picks stderr when any report target is `-`. Core `scan()` has no event emitter yet, so the event type lives in the CLI. Not yet wired into `runScan` (needs a core `onProgress` hook, to be added with 2.5).
 - necro-cli 2.3: `render/summary.ts` `renderSummary(report, { color })` is pure and returns a string. It prints a verdict table (all verdicts, core vocabulary unchanged), then non-ALIVE items grouped by verdict with file:line, old URL, new URL (edit, else best candidate, else snapshot), cause and score. `--no-color` gives no ANSI. Not yet wired into `runScan` (2.5/2.7).
 
+- necro-cli 2.4: `render/evidence.ts` `renderEvidence(report)` is pure and returns a string: for every result with an edit, file:line, old and new URL, the archive snapshot timestamp (`YYYY-MM-DD HH:MM UTC`), and both quotes. A fix with no quote pair (ARCHIVED) says so explicitly. Not yet wired into `runScan` (2.5/2.7).
 ## Next
 
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).

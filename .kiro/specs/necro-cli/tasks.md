@@ -13,13 +13,13 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 1.3_
 
 - [ ] 2. `necro scan`
-- [~] 2.1 Wire `scan` to `core.scan()` with no applier constructed, so writing is structurally impossible
+- [x] 2.1 Wire `scan` to `core.scan()` with no applier constructed, so writing is structurally impossible
   - _Requirements: 1.1, 6.2_
-- [~] 2.2 Implement the TTY progress renderer and the plain non-TTY renderer over the core event stream
+- [x] 2.2 Implement the TTY progress renderer and the plain non-TTY renderer over the core event stream
   - _Requirements: 2.1, 2.2_
-- [~] 2.3 Implement `render/summary.ts`: verdict table plus actionable items grouped by verdict with file, line, URLs and score
+- [x] 2.3 Implement `render/summary.ts`: verdict table plus actionable items grouped by verdict with file, line, URLs and score
   - _Requirements: 2.3_
-- [~] 2.4 Implement `render/evidence.ts`: quote pair plus archive timestamp per fix
+- [x] 2.4 Implement `render/evidence.ts`: quote pair plus archive timestamp per fix
   - _Requirements: 2.4_
 - [~] 2.5 Implement report writing for `--json` and `--markdown`, including the `-` stdout case that moves human output to stderr
   - _Requirements: 2.5, 2.6_
