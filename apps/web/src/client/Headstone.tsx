@@ -1,5 +1,5 @@
 import type { JsonLink } from '@necro/core/report';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { EvidenceCard } from './EvidenceCard.js';
 import { ResurrectionAnimation } from './ResurrectionAnimation.js';
 import { describeLocation, scoreOf, successorOf, VISUALS } from './view.js';
@@ -11,9 +11,12 @@ import { describeLocation, scoreOf, successorOf, VISUALS } from './view.js';
 export function Headstone({
   link,
   reducedMotion,
+  index = 0,
 }: {
   readonly link: JsonLink;
   readonly reducedMotion: boolean;
+  /** Position in the grid, for the settling stagger. Capped so a long list does not lag. */
+  readonly index?: number;
 }): ReactNode {
   const visual = VISUALS[link.verdict];
   const successor = successorOf(link);
@@ -32,6 +35,7 @@ export function Headstone({
       className={`headstone headstone-${link.couldNotCheck ? 'unchecked' : visual.variant}`}
       aria-labelledby={headingId}
       data-verdict={link.verdict}
+      style={{ '--i': Math.min(index, 12) } as CSSProperties}
     >
       <header>
         <div className="icon">{icon}</div>

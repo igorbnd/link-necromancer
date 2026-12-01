@@ -126,3 +126,10 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
   3. **The smoke test expected the scaffold stub's exit code (3).** The real CLI prints usage and exits 2 with no command, by design. The smoke test now runs `--help` and a real replay scan of the haunted repo on Node 20 and 22.
   4. **PBT finding, randomized in CI:** fast-check shrank a normalization failure to `http://münchen/?%%610`. Decoding `%61` to `a` let the stray `%` before it form a new escape, `%a0`, which changed on the next pass and broke idempotence (requirement 2.4). The fix encodes a stray `%` as `%25` before decoding. A regression test fails without the fix and passes with it. 50,000 fresh runs pass.
 - **Lesson:** the session-start hook reports the working tree and spec progress, but not CI. A red pipeline sat unnoticed for two days. Fixed: `scripts/hooks/session-status.sh` now prints the last CI run for the branch at the start of every session.
+
+## 2026-12-02: a spookier graveyard
+
+- Added a night scene in inline SVG and CSS: moon, stars, drifting fog, a hill line with a bare tree, crosses and stones, and flapping bats. There are no image files, no web fonts and no requests. The CSS grew from 6 KB to 12 KB (3.8 KB gzipped).
+- Cards became tombstones with a stone texture and a mound of earth. Each verdict has its own shape: the crypt is square, the drifted stone is cracked, the parked plot leans, the soft 404 is hollow, and the living get grass. Headings use an engraved serif from the system font stack. Graves settle in one after another, and risen ghosts hover.
+- **Accessibility kept structural:** the scenery is `aria-hidden` and holds nothing focusable, and it is hidden in forced-colors mode. A test parses both stylesheets and fails if any animation is declared outside `prefers-reduced-motion: no-preference`. The text colours still come from the contrast-tested palette.
+- Checked with headless Chrome screenshots at 1280 px and 500 px. The narrow view had horizontal overflow from the mounds, fixed with `overflow-x: clip`. Added a `?demo` URL that opens the haunted demo directly, for the video and the Devpost page.

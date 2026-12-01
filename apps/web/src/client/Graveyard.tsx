@@ -4,6 +4,7 @@ import type { JobReport } from './api.js';
 import { ExportBar } from './ExportBar.js';
 import { Headstone } from './Headstone.js';
 import { DegradedNotice, PartialNotice } from './Notices.js';
+import { GhostMark } from './Scenery.js';
 import { useReducedMotion } from './useReducedMotion.js';
 import {
   applyFilters,
@@ -72,9 +73,8 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
 
       {links.length === 0 ? (
         <div className="empty" role="status">
-          <p className="big" aria-hidden="true">
-            🌱
-          </p>
+          <GhostMark className="ghost-mark ghost-lonely" />
+          <p className="empty-title">An empty graveyard</p>
           <p>No links to bury. This repository has no external links in its Markdown files.</p>
         </div>
       ) : (
@@ -146,8 +146,8 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
           </p>
 
           <div className="grid">
-            {visible.map((l) => (
-              <Headstone key={l.id} link={l} reducedMotion={reduced} />
+            {visible.map((l, i) => (
+              <Headstone key={l.id} link={l} reducedMotion={reduced} index={i} />
             ))}
           </div>
         </>

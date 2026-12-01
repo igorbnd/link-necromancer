@@ -71,7 +71,7 @@ export function SubmitForm({
 
   return (
     <section aria-labelledby="submit-title" className="submit">
-      <h2 id="submit-title">Find the dead links in a repository</h2>
+      <h2 id="submit-title">Summon the dead links of a repository</h2>
 
       <div className="demo-callout">
         <p>See it work first, with nothing to type and no waiting.</p>

@@ -14,8 +14,11 @@ type Screen =
   | { kind: 'job'; id: string; view?: JobView };
 
 function initialScreen(): Screen {
-  const id = new URLSearchParams(window.location.search).get(JOB_PARAM);
-  return id ? { kind: 'job', id } : { kind: 'submit' };
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get(JOB_PARAM);
+  if (id) return { kind: 'job', id };
+  // `?demo` opens the recorded haunted demo directly: a shareable link for judges and the video.
+  return params.has('demo') ? { kind: 'demo' } : { kind: 'submit' };
 }
 
 /**
@@ -79,7 +82,10 @@ export function App(): ReactNode {
           busy={busy}
           {...(screen.error !== undefined ? { error: screen.error } : {})}
           onSubmit={(i) => void submit(i)}
-          onDemo={() => setScreen({ kind: 'demo' })}
+          onDemo={() => {
+            window.history.replaceState(null, '', '?demo');
+            setScreen({ kind: 'demo' });
+          }}
         />
       ) : screen.kind === 'demo' ? (
         <>
