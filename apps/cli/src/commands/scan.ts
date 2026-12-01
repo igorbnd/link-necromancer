@@ -9,7 +9,14 @@
  */
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { ConfigError, Redactor, credentialValues, resolveConfig, scan } from '@necro/core';
+import {
+  ConfigError,
+  Redactor,
+  credentialValues,
+  describeDegradation,
+  resolveConfig,
+  scan,
+} from '@necro/core';
 import type { Env, ResolvedConfig, RunReport } from '@necro/core';
 import { FlagError, flagsToConfigOptions, parseSharedFlags } from '../flags.js';
 import type { SharedFlags } from '../flags.js';
@@ -69,6 +76,9 @@ async function readConfigFile(path: string): Promise<unknown> {
   }
 }
 
+/** Not a credential: lets replay build providers that can never be called. */
+const REPLAY_PLACEHOLDER = 'replay-mode-no-key';
+
 /** Runs one scan. `pathArg` defaults to the current directory (1.7). */
 export async function runScan(
   pathArg: string | undefined,
@@ -93,11 +103,24 @@ export async function runScan(
     if (!isDir) return configError(deps, `not a directory: ${root}`);
 
     const file = flags.config ? await readConfigFile(resolve(deps.cwd, flags.config)) : undefined;
-    const { config, credentials, degraded } = resolveConfig({
+    const resolved = resolveConfig({
       ...(file !== undefined ? { file } : {}),
       env: deps.env,
       options: flagsToConfigOptions(flags),
     });
+    const { config } = resolved;
+    // Replay answers every call from recorded fixtures and never reaches a provider, so it needs
+    // no key. Stand-in values (not secrets) let the providers be built and the run be reported as
+    // fully capable, which is what a keyless demo of the recorded repo must show.
+    const replaying = config.cacheMode === 'replay';
+    const credentials = replaying
+      ? {
+          ...resolved.credentials,
+          nebiusApiKey: resolved.credentials.nebiusApiKey ?? REPLAY_PLACEHOLDER,
+          tavilyApiKey: resolved.credentials.tavilyApiKey ?? REPLAY_PLACEHOLDER,
+        }
+      : resolved.credentials;
+    const degraded = replaying ? describeDegradation(config, credentials) : resolved.degraded;
 
     const build = deps.buildProviders ?? buildProviders;
     const { deps: scanDeps } = build({

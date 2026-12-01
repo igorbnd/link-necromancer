@@ -1,0 +1,8 @@
+{
+  "cacheMode": "replay",
+  "cacheDir": "fixtures/cache",
+  "llm": {
+    "classifierModel": "recorded-classifier",
+    "verifierModel": "recorded-verifier"
+  }
+}

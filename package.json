@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "check:secrets": "./scripts/hooks/check-secrets.sh --all",
     "check:neutrality": "./scripts/check-runtime-neutrality.sh",
-    "necro": "pnpm build && node --env-file-if-exists=.env apps/cli/dist/bin.js"
+    "necro": "pnpm build && node --env-file-if-exists=.env apps/cli/dist/bin.js",
+    "necro:demo": "bash fixtures/haunted-repo/build.sh && pnpm necro scan fixtures/haunted-repo/repo --config fixtures/haunted-repo/necro.demo.json"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

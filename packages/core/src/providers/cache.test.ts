@@ -202,6 +202,29 @@ describe('ttl', () => {
   });
 });
 
+describe('replay ignores ttl', () => {
+  it('serves a recording older than the ttl, and still fails on a corrupt entry', async () => {
+    const store = new MemoryCacheStore();
+    const key = await deriveKey({ provider: 'p', method: 'm', args: ['old'] });
+    await store.set(
+      key,
+      JSON.stringify(wrapEnvelope('recorded', new Date('2026-01-15T12:00:00Z'))),
+    );
+    const bad = await deriveKey({ provider: 'p', method: 'm', args: ['bad'] });
+    await store.set(bad, '{not json');
+    const cache = new ProviderCache({
+      store,
+      mode: 'replay',
+      ttlMs: 1000,
+      now: () => new Date('2027-06-01T00:00:00.000Z'),
+    });
+    const never = () => Promise.reject(new Error('computed'));
+    expect(await cache.call('p', 'm', ['old'], never)).toBe('recorded');
+    await expect(cache.call('p', 'm', ['bad'], never)).rejects.toBeInstanceOf(CacheMissError);
+    expect(cache.stats).toEqual({ hits: 1, misses: 1 });
+  });
+});
+
 describe('date bucket', () => {
   it('separates keys across days when bucketing by day', async () => {
     const store = new MemoryCacheStore();

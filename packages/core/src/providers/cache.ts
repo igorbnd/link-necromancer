@@ -189,7 +189,10 @@ export class ProviderCache {
     if (this.mode !== 'live') {
       const raw = await this.store.get(key);
       if (raw !== undefined) {
-        const result = readEnvelope<T>(raw, ttlMs, this.now());
+        // A replay is a frozen recording with no fresher source behind it, so TTL does not apply:
+        // the demo and the tests must give the same answer next month as on the recording day.
+        // A corrupt or unrecognised entry still fails below.
+        const result = readEnvelope<T>(raw, this.mode === 'replay' ? undefined : ttlMs, this.now());
         if (result.hit) {
           this.hits += 1;
           this.onEvent?.({ kind: 'hit', provider, method, key });
@@ -198,7 +201,10 @@ export class ProviderCache {
         this.onEvent?.({ kind: 'stale', provider, method, key, detail: result.reason });
         // A stale or corrupt entry in replay mode is as fatal as no entry: there is no
         // network to fall back to, and silently returning nothing would look like success.
-        if (this.mode === 'replay') throw new CacheMissError(provider, method, key);
+        if (this.mode === 'replay') {
+          this.misses += 1;
+          throw new CacheMissError(provider, method, key);
+        }
       } else if (this.mode === 'replay') {
         this.misses += 1;
         this.onEvent?.({ kind: 'miss', provider, method, key, detail: 'replay' });
