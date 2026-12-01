@@ -82,3 +82,13 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
   6. "Worker exceeded CPU time limit" happened because each step re-parsed the README. Links are now extracted once in the plan step and passed to `scan()`.
 - **Lesson for the write-up:** the replay suite proved the pipeline's logic, and the live deploy proved its assumptions about the world wrong. Both found real bugs. Live traffic produced the most dangerous one, a working link about to be rewritten, which the haunted repo could not have planted.
 - **Waiting on the human:** task 9.5 (keyboard-only and reduced-motion pass on the live page).
+## 2026-12-01: necro-cli, run by the IDE's "Run all tasks" (backfilled from the run's progress notes)
+- **Features:** spec task execution in the IDE ("Run all tasks" on `necro-cli/tasks.md`), one commit per task.
+- Built `necro scan` and `necro fix` (`--dry-run`, `--patch`, `--pr`, `--fail-on`, `--json`/`--markdown`, `--verbose`), the GitHub PR writer (blob, tree, commit, ref, PR, with no local push), create-or-update of an existing PR, and branch suffixing for closed PRs.
+- **Structural safety:** `necro scan` never constructs a fix applier, and a test asserts it cannot write.
+- **Bug found by the run (4.8):** the summary and evidence renderers read a nonexistent `r.edit`, so fixes rendered without their new URL. Fixed by reading core's `editFor`, with a replay test.
+- **Credential leaks found (6.2):** the run disabled central redaction to confirm the leaks were real. Credentials leaked through internal-error messages, failed report-write messages, and GitHub `getRef` and `createBlob` failures. Now every stdout and stderr byte goes through one output redactor. 60 leak tests cover every output path, with and without `--verbose`.
+- **Bug found by the acceptance test (6.4):** in replay mode the cache applied the 24 h TTL, so every recorded probe was stale and every link came out `UNRESOLVED / NETWORK_ERROR`. Replay now ignores the TTL. Also added `pnpm necro:demo`, which needs no keys.
+- **Found by the run:** the recorded haunted report was git-ignored, so the dashboard demo would have shipped without it. It is now tracked.
+- **Acceptance (6.5):** `necro fix --pr` against a stateful fake GitHub opens one PR with one commit. Each changed blob equals the base bytes with only the URL spans replaced. A rerun makes zero mutating calls.
+- **Contrast with the dashboard run:** "Run all tasks" on `graveyard-dashboard/tasks.md` changed nothing in the repository, so that spec was executed in the agent session instead.

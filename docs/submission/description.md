@@ -1,0 +1,94 @@
+# Link Necromancer
+
+*Draft for the Devpost "About the project" field. Category: **Frankenstein**.*
+
+**Try it:** https://link-necromancer.bondarenko-12.workers.dev. The "Try the haunted demo" button
+needs no login and no waiting.
+**Code:** https://github.com/igorbnd/link-necromancer (MIT).
+
+## The problem
+
+Documentation rots. A README from 2019 links to a wiki that no longer exists, a blog that was sold,
+a docs page that moved twice. Link checkers report the obvious cases, a 404 or a DNS failure, and
+stop there. You still have to find out where each page went, and you have to trust that the
+replacement says the same thing.
+
+Link checkers also miss the worst links. A **zombie link** still returns `200 OK`, but the domain
+is now parked and for sale, or the page is a "not found" page served with a success status, or the
+URL now serves a different page from the one someone linked. A checker sees `200` and moves on.
+
+## Who it is for
+
+Maintainers of open-source docs, developer-relations and docs teams with hundreds of outbound links,
+and anyone who keeps a wiki or a blog in git.
+
+## What it does
+
+Link Necromancer finds dead and zombie links, finds where the content went, proves the replacement
+is the same content, and opens one pull request with the evidence.
+
+1. **Exhume.** It parses Markdown and MDX into a syntax tree, so links inside code blocks are never
+   touched. It records each link's exact byte span, and dates it with `git blame`.
+2. **Probe.** It fetches each unique URL politely, with per-host limits, retries and `Retry-After`.
+   It keeps "the domain is gone" separate from "the server was slow".
+3. **Autopsy.** Cheap heuristics run first (parking fingerprints, soft-404 phrases, a redirect to
+   the site root). Then it compares today's page with the Wayback Machine snapshot from when the
+   link was added, using the `id_` raw snapshot so the archive toolbar does not skew the score. A
+   small open-weight model on Nebius Token Factory is called only when the numbers are ambiguous.
+4. **Resurrect.** It looks for a new home: the redirect target, and a Tavily search built from the
+   archived page's own title, tried on the same host first.
+5. **Verify.** A stronger model is told to look for a reason to reject the candidate, and must
+   quote both pages word for word. Then the quotes are checked against the real page text. **A
+   model that invents a quote gets its candidate rejected outright, not scored lower.** A renamed
+   `#section` is repaired against the new page's real headings.
+6. **Deliver.** It writes a JSON report and a readable Markdown report. Every fix carries both quotes
+   and the snapshot date. Anything uncertain goes to a "needs a human" section. The fix rewrites
+   only the URL bytes: line endings, encoding and link text stay byte-for-byte identical.
+
+It ships as a **CLI** (`necro scan`, `necro fix --pr`) and as a **graveyard dashboard** on
+Cloudflare Workers. In the dashboard, dead links are tombstones, resurrected ones rise as ghosts,
+and every card opens on its evidence.
+
+## How it is different
+
+| | Reports dead links | Finds the live new home | Catches 200-OK zombies | Proves the replacement |
+|---|---|---|---|---|
+| lychee, markdown-link-check | yes | no | no | no |
+| notfoundbot, InternetArchiveBot | yes | no, archive copy only | no | no |
+| BloomSEO | yes | AI suggestion | not stated | no evidence shown |
+| **Link Necromancer** | yes | yes | yes | two quotes, checked against both pages |
+
+## Two rules it never breaks
+
+1. **No fix without grounded evidence.** Both quotes must be found in their source text before a
+   fix is emitted. This is enforced in the adjudicator itself and property-tested.
+2. **Byte-exact edits.** Edits are byte spans guarded by the expected bytes, never line and column.
+   Property tests cover three cases: applying changes only URL bytes, inverting restores the file,
+   and applying twice equals applying once.
+
+## When it is not sure, it says so
+
+- **No model key:** it runs heuristics and archive comparison only, states degraded mode in the
+  report, and never auto-fixes.
+- **Bot walls and rate limits:** a 403 from bot protection, a 429, or a failure caused by its own
+  limits is flagged for a human and never rewritten. A false fix rewrites a working link, which
+  costs more than leaving a dead one.
+- **Partial dashboard scans:** a scan that hits the free plan's cap says so and points to the CLI
+  for the full run.
+
+## Built with
+
+TypeScript, pnpm workspace, Vitest and fast-check, remark, htmlparser2, Hono, React and Vite,
+Cloudflare Workers, Workflows and KV, the Wayback CDX API, Tavily, Nebius Token Factory (OpenAI-compatible),
+and the GitHub REST API. Built in Kiro: specs, steering, hooks, MCP, a custom agent and property
+tests. See the Kiro write-up.
+
+## Roadmap
+
+- **GitHub Action:** scheduled and on-PR scans that open the fix PR or comment. Specified, not built.
+- **MCP server:** `check_links`, `resurrect_link` and `verify_replacement` tools, so an agent can fix
+  links while it edits docs. Specified, not built.
+- **Ward:** save every newly added link to the Wayback Machine, so a snapshot always exists.
+- HTML and code-comment extraction, and `git blame` dates in the dashboard.
+- **Links rot. Facts rot too.** Next: check version numbers and pricing claims in docs against the
+  live web, with the same quote-grounded evidence.
