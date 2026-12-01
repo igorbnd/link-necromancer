@@ -1,5 +1,5 @@
 # Progress
-
+**Phase:** core-pipeline and necro-cli complete (non-deferred tasks). **Next:** graveyard-dashboard (spec 3).
 **Phase:** core-pipeline complete (non-deferred tasks). **Next:** necro-cli (spec 2).
 
 ## Done
@@ -40,7 +40,7 @@
 
 - Run the evidence-reviewer agent on `fixtures/reports/haunted/necro-report.json` (runbook 5.1).
 - necro-cli 2.7 done: `--fail-on <verdict...>` (scan and fix flag group), validated against core `VERDICTS` (unknown value is exit 2), overrides file and `NECRO_FAIL_ON`, default empty set. Tests cover exits 0/1/2/4 and `--json -`.
-- necro-cli: open `.kiro/specs/necro-cli/tasks.md`, Run all tasks.
+- graveyard-dashboard: open `.kiro/specs/graveyard-dashboard/tasks.md`, Run all tasks. Task 1.4 (Workflow subrequest spike) needs a Cloudflare login.
 
 ## Blockers
 
