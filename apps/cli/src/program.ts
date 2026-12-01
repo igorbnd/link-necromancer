@@ -4,6 +4,8 @@ import type { FixCommandDeps } from './commands/fix.js';
 import { runScan } from './commands/scan.js';
 import { ExitCode } from './exit.js';
 import { addFixFlags, addSharedFlags } from './flags.js';
+import { createOutputRedactor } from './redact.js';
+import { describeInternalError } from './render/verbose.js';
 
 export interface Io {
   readonly stdout: (text: string) => void;
@@ -93,9 +95,16 @@ export function buildProgram(
  */
 export async function run(
   argv: readonly string[],
-  io: Io = defaultIo,
+  rawIo: Io = defaultIo,
   overrides: CommandOverrides = {},
 ): Promise<ExitCode> {
+  // Central redaction (6.3): nothing reaches stdout or stderr without passing the redactor,
+  // whichever code path produced it.
+  const redactor = createOutputRedactor(overrides.env ?? process.env);
+  const io: Io = {
+    stdout: (text) => rawIo.stdout(redactor.stream(text)),
+    stderr: (text) => rawIo.stderr(redactor.text(text)),
+  };
   let result: ExitCode = ExitCode.Ok;
   const program = buildProgram(
     io,
@@ -112,7 +121,7 @@ export async function run(
       // Help and version are successful exits; bad usage is a config error.
       return error.exitCode === 0 ? ExitCode.Ok : ExitCode.ConfigError;
     }
-    io.stderr(`necro: internal error: ${error instanceof Error ? error.message : 'unknown'}\n`);
+    io.stderr(describeInternalError(error, argv.includes('--verbose')));
     return ExitCode.InternalError;
   }
 }

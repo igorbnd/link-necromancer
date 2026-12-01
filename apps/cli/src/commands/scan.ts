@@ -21,6 +21,7 @@ import { renderDegradedNotice } from '../render/degraded.js';
 import { renderEvidence } from '../render/evidence.js';
 import { progressWriter, selectProgress } from '../render/progress.js';
 import { renderSummary } from '../render/summary.js';
+import { createStageTimer, describeInternalError, renderVerbose } from '../render/verbose.js';
 import {
   resolveReportTargets,
   usesStdout,
@@ -75,9 +76,11 @@ export async function runScan(
   deps: ScanCommandDeps,
 ): Promise<CommandResult> {
   const root = resolve(deps.cwd, pathArg ?? '.');
+  let verbose = false;
 
   try {
     const flags = parseSharedFlags(rawFlags);
+    verbose = flags.verbose;
 
     const targets = resolveReportTargets(flags);
     const targetError = validateTargets(targets);
@@ -121,20 +124,35 @@ export async function runScan(
     });
 
     const changedOnly = typeof flags.changedOnly === 'string' ? flags.changedOnly : undefined;
+    const timer = createStageTimer();
     let report: RunReport;
     try {
       report = await scan(scanDeps, {
         config,
         degraded,
         root,
-        onProgress: progress.onEvent,
+        onProgress: (event) => {
+          timer.onEvent(event);
+          progress.onEvent(event);
+        },
         ...(flags.changedOnly !== undefined
           ? { changedOnly: { base: changedOnly ?? 'HEAD' } }
           : {}),
       });
       progress.onEvent({ kind: 'finish' });
+      timer.onEvent({ kind: 'finish' });
     } finally {
       progress.close();
+    }
+    // Diagnostics go to stderr so a report on stdout stays parseable.
+    if (flags.verbose) {
+      deps.stderr(
+        renderVerbose({
+          timings: timer.timings(),
+          cacheHits: report.stats.cacheHits,
+          cacheMisses: report.stats.cacheMisses,
+        }),
+      );
     }
     deps.onReport?.(report, flags, { config, root });
 
@@ -165,7 +183,7 @@ export async function runScan(
   } catch (error) {
     if (error instanceof FlagError) return configError(deps, error.message);
     if (error instanceof ConfigError) return configError(deps, error.message);
-    deps.stderr(`necro: internal error: ${error instanceof Error ? error.message : 'unknown'}\n`);
+    deps.stderr(describeInternalError(error, verbose));
     return { exitCode: ExitCode.InternalError };
   }
 }

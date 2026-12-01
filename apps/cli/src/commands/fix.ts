@@ -36,6 +36,8 @@ import { checkToken, missingTokenError, readToken } from '../github/token.js';
 import { FlagError, parseFixFlags } from '../flags.js';
 import { ExitCode } from '../exit.js';
 import type { CommandResult } from '../exit.js';
+import { describeInternalError } from '../render/verbose.js';
+import { createOutputRedactor } from '../redact.js';
 import { resolveReportTargets, usesStdout } from '../report-files.js';
 import { runScan } from './scan.js';
 import type { ScanCommandDeps } from './scan.js';
@@ -165,7 +167,9 @@ export async function runFix(
         token,
         root: captured.root,
         edits,
-        body: renderPrBody({ report: captured.report, edits, config: captured.config }),
+        body: createOutputRedactor(deps.env).text(
+          renderPrBody({ report: captured.report, edits, config: captured.config }),
+        ),
         maxBranchSuffix: captured.config.deliver.maxBranchSuffix,
         deps,
       });
@@ -186,7 +190,7 @@ export async function runFix(
       deps.stderr(`necro: ${error.message}\n`);
       return { exitCode: ExitCode.ConfigError };
     }
-    deps.stderr(`necro: internal error: ${error instanceof Error ? error.message : 'unknown'}\n`);
+    deps.stderr(describeInternalError(error, flags.verbose));
     return { exitCode: ExitCode.InternalError };
   }
 }
