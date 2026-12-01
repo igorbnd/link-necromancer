@@ -4,28 +4,33 @@
 
 Prerequisite: `core-pipeline` tasks 1–15.
 
+Built 2 Dec under the recovery runbook's MCP exception (§4): `check_links` only.
+
+- [x] 1. Server scaffolding (subset)
+- [x] 1.1 Create `apps/mcp` with a `necro-mcp` bin on `@modelcontextprotocol/sdk` over stdio
+  - _Requirements: 1.1_
+- [x] 1.3 Construct the core `FileSystem` provider with no `write` implementation, making writes structurally impossible
+  - _Requirements: 2.5, 3.4, 5.3_
+- [x] 1.4 Implement the root jail: resolve and `realpath`-check every path argument against `--root`
+  - _Requirements: 1.4_
+- [x] 2. Tools (subset)
+- [x] 2.1 Implement `check_links` accepting a file path, directory or inline content, returning summary then per-link detail
+  - _Requirements: 2.1, 2.2, 2.3_
+- [x] 2.2 Implement the `maxLinks` bound with a partial result marker
+  - _Requirements: 2.4_
+
 ## Deferred (after the hackathon)
 
 Moved out of the checklist by the recovery runbook (`planning/00-START-HERE.md` §4) so "Run all tasks" skips them. Text kept as plain bullets.
 
 - 1. Server scaffolding
-- 1.1 Create `apps/mcp` with a `necro-mcp` bin on `@modelcontextprotocol/sdk` over stdio
-  - _Requirements: 1.1_
 - 1.2 Build the tool registry that generates MCP declarations from the tools' Zod schemas, so declaration and validation share one source
   - _Requirements: 1.2_
-- 1.3 Construct the core `FileSystem` provider with no `write` implementation, making writes structurally impossible
-  - _Requirements: 2.5, 3.4, 5.3_
-- 1.4 Implement the root jail: resolve and `realpath`-check every path argument against `--root`
-  - _Requirements: 1.4_
 - 1.5 Implement capability reporting based on which credentials are present
   - _Requirements: 1.3_
 - 1.6 Construct the session cache: in-memory LRU in front of the core on-disk cache
   - _Requirements: 6.4_
 - 2. Tools
-- 2.1 Implement `check_links` accepting a file path, directory or inline content, returning summary then per-link detail
-  - _Requirements: 2.1, 2.2, 2.3_
-- 2.2 Implement the `maxLinks` bound with a partial result marker
-  - _Requirements: 2.4_
 - 2.3 Implement `resurrect_link` returning verdict, ranked candidates, evidence and snapshot URL
   - _Requirements: 3.1, 3.2_
 - 2.4 Include rejected candidates with their rejection reasons

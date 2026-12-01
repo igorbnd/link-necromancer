@@ -2,13 +2,39 @@
   "mcpServers": {
     "tavily": {
       "command": "npx",
-      "args": ["-y", "tavily-mcp@latest"],
-      "env": { "TAVILY_API_KEY": "${TAVILY_API_KEY}" }
+      "args": [
+        "-y",
+        "tavily-mcp@latest"
+      ],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      }
     },
     "github": {
       "type": "http",
       "url": "https://api.githubcopilot.com/mcp/",
-      "headers": { "Authorization": "Bearer ${GITHUB_TOKEN}" }
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      }
+    },
+    "link-necromancer": {
+      "command": "node",
+      "args": [
+        "--env-file-if-exists=.env",
+        "apps/mcp/dist/bin.js",
+        "--root",
+        "."
+      ],
+      "env": {
+        "NEBIUS_API_KEY": "${NEBIUS_API_KEY}",
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}",
+        "NECRO_CLASSIFIER_MODEL": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+        "NECRO_VERIFIER_MODEL": "nvidia/Nemotron-3_5-Lightning",
+        "NECRO_MAX_LINKS": "25"
+      },
+      "autoApprove": [
+        "check_links"
+      ]
     }
   }
 }

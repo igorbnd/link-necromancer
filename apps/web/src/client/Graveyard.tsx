@@ -1,4 +1,4 @@
-import { VERDICTS, type JsonLink, type Verdict } from '@necro/core/report';
+import { VERDICTS, type Verdict } from '@necro/core/report';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { JobReport } from './api.js';
 import { ExportBar } from './ExportBar.js';
@@ -21,7 +21,7 @@ export function Graveyard({ report, jobId, reducedMotion }: GraveyardProps): Rea
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [sort, setSort] = useState<SortKey>('verdict');
 
-  const links = report.links as readonly JsonLink[];
+  const links = report.links;
   const visible = useMemo(() => sortLinks(applyFilters(links, filters), sort), [links, filters, sort]);
   const causes = useMemo(() => causesIn(links), [links]);
   const aliveCount = report.summary.counts.ALIVE;

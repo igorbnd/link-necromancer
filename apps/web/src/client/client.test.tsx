@@ -13,7 +13,7 @@ import { ScanApiError, type JobReport, type JobView } from './api.js';
 import { contrast, cssVariables, PALETTE, TEXT_PAIRS } from './theme.js';
 import { applyFilters, formatTimestamp, NO_FILTERS, scoreOf, sortLinks, successorOf, VISUALS } from './view.js';
 
-const links = HAUNTED_DEMO.links as readonly JsonLink[];
+const links = HAUNTED_DEMO.links;
 const byUrl = (u: string): JsonLink => links.find((l) => l.url === u) as JsonLink;
 const render = (n: React.ReactNode): string => renderToStaticMarkup(n);
 

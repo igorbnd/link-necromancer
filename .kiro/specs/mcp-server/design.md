@@ -131,3 +131,14 @@ either retry a permanent failure forever or give up on a transient one.
 Recorded 2026-11-30 (recovery R0, see `planning/00-START-HERE.md` §4).
 
 - **All tasks deferred.** Exception: if everything else is done by Thu 3 Dec 12:00 pm PT, build only the `check_links` tool and use it once on this repo's README.
+
+## Deviations
+
+Recorded 2026-12-02 (recovery runbook §4, MCP exception).
+
+- **Only `check_links` is built.** `resurrect_link`, `verify_replacement` and `propose_edits` stay deferred. Why: the exception allows one tool, and `check_links` already carries each fix's new URL, score and quote pair. Impact: an agent applies a fix by hand from the `suggestion.url`; there is no edit set or diff from the server yet.
+- **Input schema is a Zod shape registered directly with the MCP SDK** (`registerTool`), not a separate tool-registry layer. The SDK derives the JSON Schema from it, so declaration and validation still share one source (requirement 1.2).
+- **Shared provider wiring.** The CLI's provider builder moved to `@necro/core/node` (`buildProviders`) so the CLI and the server build identical, cached providers. The session cache is core's on-disk cache (`.necro-cache`), not a separate in-memory LRU (task 1.6 deferred).
+- **Capabilities** are reported in each result's `summary.degraded` (the missing credential and the lost capability), not as a separate call (task 1.5 deferred).
+- **No file is ever written.** The file systems handed to `core.scan()` have no `write` method, nothing constructs an applier, and the tool is annotated `readOnlyHint: true`. A test hashes the repository before and after a set of calls.
+- **Inline content** is scanned through a one-file in-memory file system. Such a draft has no git history, so its links carry no added date and the archive comparison uses the oldest snapshot.

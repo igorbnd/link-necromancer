@@ -8,3 +8,5 @@ export { FileCacheStore } from './providers/cache-store-node.js';
 export type { FileCacheStoreOptions } from './providers/cache-store-node.js';
 export { nodeFileSystem } from './providers/fs-node.js';
 export { nodeGit, parsePorcelainZ } from './providers/git-node.js';
+export { buildProviders } from './providers/stack-node.js';
+export type { BuildProvidersOptions, Providers } from './providers/stack-node.js';

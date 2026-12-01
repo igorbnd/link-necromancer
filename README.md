@@ -18,8 +18,9 @@ pnpm necro scan path/to/repo             # live; keys in .env (see .env.example)
 pnpm necro fix path/to/repo --pr         # apply the proven fixes and open one PR with the evidence
 ```
 
-**Status:** the pipeline, the CLI and the dashboard work end to end. The GitHub Action and the MCP
-server are on the roadmap ([`.kiro/specs/`](.kiro/specs/)). The dashboard's security limits are in
+**Status:** the pipeline, the CLI and the dashboard work end to end. The MCP server ships one tool,
+`check_links` (`node apps/mcp/dist/bin.js --root .`; registered for Kiro in `.kiro/settings/mcp.json`).
+The GitHub Action and the other MCP tools are on the roadmap ([`.kiro/specs/`](.kiro/specs/)). The dashboard's security limits are in
 [`apps/web/README.md`](apps/web/README.md#ssrf-on-workers-what-is-and-is-not-covered).
 
 ## Two invariants

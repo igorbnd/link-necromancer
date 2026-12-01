@@ -1,7 +1,7 @@
 {
   "name": "necro-mcp",
   "version": "0.0.0",
-  "description": "MCP server exposing Link Necromancer to coding agents. Returns edits; never writes files.",
+  "description": "MCP server exposing Link Necromancer's check_links to coding agents. Never writes files.",
   "license": "MIT",
   "type": "module",
   "bin": {
@@ -12,9 +12,12 @@
   ],
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
-    "clean": "tsc -b tsconfig.build.json --clean"
+    "clean": "tsc -b tsconfig.build.json --clean",
+    "start": "node --env-file-if-exists=../../.env dist/bin.js --root ../.."
   },
   "dependencies": {
-    "@necro/core": "workspace:*"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@necro/core": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

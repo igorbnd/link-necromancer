@@ -44,7 +44,7 @@ human, never rewritten. A false fix costs more than a missed one.
 
 ## What's next
 
-A GitHub Action, an MCP server so coding agents can fix links while they edit, and Ward, which saves
+A GitHub Action, more MCP tools (the server ships `check_links` today, so an agent can check links while it edits), and Ward, which saves
 every new link to the Wayback Machine so a snapshot always exists. After that: links rot, and facts
 rot too. Version numbers and pricing claims in docs drift the same way links do, and the same
 quote-grounded evidence works for them.

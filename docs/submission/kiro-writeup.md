@@ -88,11 +88,16 @@ Each counterexample became a named unit test. The adjudicator's properties (tota
 verdict, `ALIVE` never edits, `RESURRECTED` only with grounded evidence, inconclusive probes never
 rewritten) run 2,000 cases each.
 
-## MCP
+## MCP, used and built
 
 `.kiro/settings/mcp.json` configures the **Tavily** and **GitHub** MCP servers. They let the agent
 check real API behaviour, Tavily's extract response and the Wayback CDX shape, against the docs
 while building the providers.
+
+The project also **ships** an MCP server, registered in the same file. `necro-mcp` has one
+read-only tool, `check_links`, which returns each fix with its quotes or flags it for a human. Its
+description tells the agent plainly that it never writes files. Run on this repository's own
+`README.md`, `docs/` and specs, it found 18 links, all alive.
 
 ## A custom agent
 

@@ -45,8 +45,8 @@ is the same content, and opens one pull request with the evidence.
    and the snapshot date. Anything uncertain goes to a "needs a human" section. The fix rewrites
    only the URL bytes: line endings, encoding and link text stay byte-for-byte identical.
 
-It ships as a **CLI** (`necro scan`, `necro fix --pr`) and as a **graveyard dashboard** on
-Cloudflare Workers. In the dashboard, dead links are tombstones, resurrected ones rise as ghosts,
+It ships as a **CLI** (`necro scan`, `necro fix --pr`), an **MCP server** with a read-only
+`check_links` tool for coding agents, and a **graveyard dashboard** on Cloudflare Workers. In the dashboard, dead links are tombstones, resurrected ones rise as ghosts,
 and every card opens on its evidence.
 
 ## How it is different
@@ -86,8 +86,8 @@ tests. See the Kiro write-up.
 ## Roadmap
 
 - **GitHub Action:** scheduled and on-PR scans that open the fix PR or comment. Specified, not built.
-- **MCP server:** `check_links`, `resurrect_link` and `verify_replacement` tools, so an agent can fix
-  links while it edits docs. Specified, not built.
+- **MCP server:** `check_links` ships today, so an agent like Kiro can check a document's links while
+  it edits. Next: `resurrect_link`, `verify_replacement` and `propose_edits`.
 - **Ward:** save every newly added link to the Wayback Machine, so a snapshot always exists.
 - HTML and code-comment extraction, and `git blame` dates in the dashboard.
 - **Links rot. Facts rot too.** Next: check version numbers and pricing claims in docs against the
