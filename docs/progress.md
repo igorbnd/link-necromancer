@@ -1,5 +1,5 @@
 # Progress
-**Phase:** dashboard deployed on the free plan. **Next:** 9.5 (human browser check), then the submission kit (runbook 5.4).
+**Phase:** submission kit drafted. **Next:** human items: 9.5 browser check, video, blog, social post, Devpost form.
 ## Done
 - core-pipeline tasks 1-16 (all non-deferred). Haunted acceptance, negative-evidence, degraded and calibration tests pass in replay.
 - necro-cli (all non-deferred tasks): scan, fix, `--pr`, redaction, acceptance. `pnpm necro:demo` works with no keys.
@@ -8,7 +8,7 @@
 - Free-plan spike (1.4): the 50-subrequest limit is per invocation; a sleep between Workflow steps resets it.
 ## Next
 - **Human:** 9.5 on the live URL: Tab through the page with no mouse (submit, demo, filters, evidence, replay), and once with the OS "reduce motion" setting on (the ghost should appear without rising and the Replay button should be gone).
-- Submission kit in `docs/submission/` (runbook 5.4).
+- Submission kit drafted in `docs/submission/` (description, Kiro write-up, video script, blog, social post, checklist). The checklist lists what is left for the human.
 - Optional, if ahead on Thu 12:00 PT: MCP `check_links` (runbook §4 exception).
 ## Blockers
 - None.
