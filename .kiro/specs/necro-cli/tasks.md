@@ -35,9 +35,9 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 6.1_
 - [x] 3.3 Implement `--dry-run` printing the unified diff with no writes
   - _Requirements: 1.5_
-- [~] 3.4 Implement `fix/patch.ts` for `--patch <file>`
+- [x] 3.4 Implement `fix/patch.ts` for `--patch <file>`
   - _Requirements: 5.1, 5.2_
-- [~] 3.5 Test that `fix` run twice produces no second change
+- [x] 3.5 Test that `fix` run twice produces no second change
   - _Requirements: success criteria_
 
 - [ ] 4. GitHub PR writer
