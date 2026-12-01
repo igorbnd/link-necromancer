@@ -55,3 +55,4 @@
 - 30 Nov evening: on schedule.
 - 30 Nov night: task 7 done, on schedule.
 - 1 Dec early: core-pipeline complete. Plan was through task 9 on 1 Dec and through 16 on 2 Dec, so about a day ahead.
+- necro-cli 4.10: 422 retry once on blob/tree/commit creation; `updateRef` 409 (or forced 422) re-reads the ref and retries once; API messages in failures, sanitised (token redacted, capped at 200). No retry on 401/403/404/5xx. Fake-client tests for each path, the second-failure exit 3, and no-retry statuses. Next: 4.11.

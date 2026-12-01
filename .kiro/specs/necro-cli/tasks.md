@@ -59,7 +59,7 @@ Prerequisite: `core-pipeline` tasks 1–15 complete (a working `scan()` with rep
   - _Requirements: 4.9_
 - [x] 4.9 Print the PR URL on success
   - _Requirements: 4.10_
-- [~] 4.10 Handle the ref race and 422 retry cases
+- [x] 4.10 Handle the ref race and 422 retry cases
   - _Requirements: error handling table_
 - [~] 4.11 Mocked-Octokit tests asserting the exact call sequence, one commit, one PR, and zero mutating calls on an unchanged rerun
   - _Requirements: 4.4, 4.7, success criteria_

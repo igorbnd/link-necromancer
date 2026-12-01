@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PR_TITLE, gitBlobSha, openPullRequest } from './pr-writer.js';
+import {
+  DEFAULT_PR_TITLE,
+  MAX_API_MESSAGE_LENGTH,
+  gitBlobSha,
+  openPullRequest,
+  sanitizeApiMessage,
+} from './pr-writer.js';
 import type { OpenPull } from './pr-writer.js';
 import type { PrWriterClient, PrWriterInput } from './pr-writer.js';
 
@@ -11,6 +17,10 @@ function fakeClient(
     truncated?: boolean;
     failAt?: string;
     failStatus?: number;
+    /** Per-call statuses by call name, consumed in order (undefined entry = success). */
+    statuses?: Record<string, Array<number | undefined>>;
+    /** Message on injected errors (default 'secret-body'). */
+    errorMessage?: string;
     /** Open PRs returned by pulls.list; the head filter is applied like GitHub does. */
     pulls?: OpenPull[];
     /** Blob SHAs on the existing branch head, by path. */
@@ -26,9 +36,20 @@ function fakeClient(
   const calls: Call[] = [];
   const step = <T>(name: string, args: Record<string, unknown>, value: T): Promise<T> => {
     calls.push({ name, args });
+    const queued = options.statuses?.[name];
+    if (queued !== undefined && queued.length > 0) {
+      const status = queued.shift();
+      if (status !== undefined) {
+        return Promise.reject(
+          Object.assign(new Error(options.errorMessage ?? 'secret-body'), { status }),
+        );
+      }
+    }
     if (options.failAt === name) {
       return Promise.reject(
-        Object.assign(new Error('secret-body'), { status: options.failStatus ?? 500 }),
+        Object.assign(new Error(options.errorMessage ?? 'secret-body'), {
+          status: options.failStatus ?? 500,
+        }),
       );
     }
     return Promise.resolve(value);
@@ -218,11 +239,11 @@ describe('openPullRequest', () => {
     'createTree',
     'createCommit',
     'pulls.create',
-  ])('turns an API failure at %s into a result without leaking the response', async (failAt) => {
+  ])('turns an API failure at %s into a result carrying the API message', async (failAt) => {
     const { client } = fakeClient({ failAt, failStatus: 403 });
     const r = await openPullRequest(client, input());
     expect(r).toMatchObject({ ok: false, kind: 'api-error', status: 403 });
-    expect(JSON.stringify(r)).not.toContain('secret-body');
+    expect(JSON.stringify(r)).toContain('HTTP 403): secret-body');
   });
 
   describe('create-or-update (4.5, requirement 4.7)', () => {
@@ -385,7 +406,7 @@ describe('openPullRequest', () => {
         });
         const r = await openPullRequest(client, input());
         expect(r).toMatchObject({ ok: false, kind: 'api-error', status: 403 });
-        expect(JSON.stringify(r)).not.toContain('secret-body');
+        expect(JSON.stringify(r)).toContain('secret-body');
       },
     );
   });
@@ -494,6 +515,159 @@ describe('openPullRequest', () => {
       const r = await openPullRequest(client, autoInput());
       expect(r).toMatchObject({ ok: true, branch: `${auto}-2` });
       expect(r).not.toMatchObject({ action: 'created' });
+    });
+  });
+});
+
+describe('retry and race handling (4.10)', () => {
+  const count = (calls: Call[], name: string) => calls.filter((c) => c.name === name).length;
+
+  it.each(['createBlob', 'createTree', 'createCommit'])(
+    'retries %s once after a 422 and then succeeds',
+    async (name) => {
+      const { client, calls } = fakeClient({ statuses: { [name]: [422] } });
+      const r = await openPullRequest(client, input());
+      expect(r).toMatchObject({ ok: true, action: 'created' });
+      const expected = name === 'createBlob' ? 3 : 2;
+      expect(count(calls, name)).toBe(expected);
+    },
+  );
+
+  it.each([
+    ['createBlob', 'blob'],
+    ['createTree', 'tree'],
+    ['createCommit', 'commit'],
+  ])(
+    '%s failing 422 twice exits 3 with the API message after exactly one retry',
+    async (name, step) => {
+      const { client, calls } = fakeClient({
+        statuses: { [name]: [422, 422] },
+        errorMessage: 'Validation Failed: bad tree',
+      });
+      const r = await openPullRequest(client, input());
+      expect(r).toMatchObject({
+        ok: false,
+        exitCode: 3,
+        kind: 'api-error',
+        step,
+        status: 422,
+      });
+      expect(JSON.stringify(r)).toContain('Validation Failed: bad tree');
+      expect(count(calls, name)).toBe(2);
+      expect(calls.some((c) => c.name === 'createRef')).toBe(false);
+    },
+  );
+
+  it.each([
+    ['createBlob', 401],
+    ['createBlob', 404],
+    ['createTree', 404],
+    ['createCommit', 401],
+    ['createCommit', 500],
+  ])('does not retry %s on HTTP %i', async (name, status) => {
+    const { client, calls } = fakeClient({ statuses: { [name]: [status] } });
+    const r = await openPullRequest(client, input());
+    expect(r).toMatchObject({ ok: false, exitCode: 3, status });
+    expect(count(calls, name)).toBe(1);
+  });
+
+  describe('branch ref race on updateRef', () => {
+    const auto = 'necro/fix-2026-12-01-0123456789';
+    const existing = (): OpenPull => ({
+      number: 5,
+      html_url: 'https://github.com/o/r/pull/5',
+      body: 'old',
+      head: { ref: auto },
+      base: { ref: 'main' },
+    });
+    const run = (statuses: Array<number | undefined>, over: Partial<PrWriterInput> = {}) => {
+      const f = fakeClient({
+        pulls: [existing()],
+        branchBlobs: { 'a.md': 'stale' },
+        updateRefStatuses: statuses,
+      });
+      return openPullRequest(
+        f.client,
+        input({ branch: auto, autoBranchHash: '0123456789', ...over }),
+      ).then((r) => ({ r, calls: f.calls }));
+    };
+
+    it('re-reads the ref and retries once after a 409, then succeeds', async () => {
+      const { r, calls } = await run([409]);
+      expect(r).toMatchObject({ ok: true, action: 'updated' });
+      const names = calls.map((c) => c.name);
+      const first = names.indexOf('updateRef');
+      expect(names.slice(first, first + 3)).toEqual(['updateRef', 'getRef', 'updateRef']);
+      expect(count(calls, 'updateRef')).toBe(2);
+    });
+
+    it('a second 409 exits 3 with the API message and no third attempt', async () => {
+      const { r, calls } = await run([409, 409]);
+      expect(r).toMatchObject({ ok: false, exitCode: 3, step: 'update-ref', status: 409 });
+      expect(count(calls, 'updateRef')).toBe(2);
+      expect(calls.some((c) => c.name === 'pulls.update')).toBe(false);
+    });
+
+    it('a lost race on the forced update (422) re-reads and retries once', async () => {
+      const { r, calls } = await run([422, 422]);
+      expect(r).toMatchObject({ ok: true, action: 'updated' });
+      const updates = calls.filter((c) => c.name === 'updateRef').map((c) => c.args.force);
+      expect(updates).toEqual([false, true, true]);
+    });
+
+    it('a failed re-read ends the retry', async () => {
+      const f = fakeClient({
+        pulls: [existing()],
+        branchBlobs: { 'a.md': 'stale' },
+        updateRefStatuses: [409],
+        statuses: { getRef: [undefined, undefined, 404] },
+      });
+      const r = await openPullRequest(
+        f.client,
+        input({ branch: auto, autoBranchHash: '0123456789' }),
+      );
+      expect(r).toMatchObject({ ok: false, step: 'update-ref', status: 404 });
+      expect(f.calls.filter((c) => c.name === 'updateRef')).toHaveLength(1);
+    });
+
+    it.each([401, 404])('does not retry updateRef on HTTP %i', async (status) => {
+      const { r, calls } = await run([status]);
+      expect(r).toMatchObject({ ok: false, exitCode: 3, status });
+      expect(count(calls, 'updateRef')).toBe(1);
+    });
+
+    it('a --branch override still reports not-fast-forward on 422 without retrying', async () => {
+      const { r, calls } = await run([422], { autoBranchHash: undefined });
+      expect(r).toMatchObject({ ok: false, kind: 'not-fast-forward' });
+      expect(count(calls, 'updateRef')).toBe(1);
+    });
+  });
+
+  describe('sanitised API messages', () => {
+    // Built at runtime so no token-shaped literal sits in the source.
+    const token = ['ghp', 'abcdefghijklmnopqrstuvwxyz0123456789'].join('_');
+    it('never carries the token, in exact or GitHub-token form', async () => {
+      const { client } = fakeClient({
+        failAt: 'createBlob',
+        failStatus: 401,
+        errorMessage: `Bad credentials for ${token} and Bearer abcdefgh12345678 plus mytoken-value`,
+      });
+      const r = await openPullRequest(client, input({ token: 'mytoken-value' }));
+      const text = JSON.stringify(r);
+      expect(text).not.toContain(token);
+      expect(text).not.toContain('abcdefgh12345678');
+      expect(text).not.toContain('mytoken-value');
+      expect(text).toContain('[redacted]');
+    });
+    it('caps length and strips control characters', () => {
+      const msg = sanitizeApiMessage(new Error(`a\n\u0007b${'x'.repeat(1000)}`));
+      expect(msg.length).toBeLessThanOrEqual(MAX_API_MESSAGE_LENGTH);
+      expect([...msg].some((c) => c.charCodeAt(0) < 32)).toBe(false);
+      expect(msg.startsWith('a b')).toBe(true);
+    });
+    it('is empty for errors without a message', () => {
+      expect(sanitizeApiMessage({ status: 500 })).toBe('');
+      expect(sanitizeApiMessage(undefined)).toBe('');
     });
   });
 });

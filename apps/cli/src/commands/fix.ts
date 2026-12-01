@@ -257,6 +257,7 @@ async function runPr(options: {
     title: flags.prTitle,
     body,
     maxBranchSuffix,
+    token,
     autoBranchHash: flags.branch === undefined ? editSetHash(edits) : undefined,
   });
   if (!written.ok) {

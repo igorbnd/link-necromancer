@@ -155,6 +155,8 @@ export interface PrWriterInput {
    * from `deliver.maxBranchSuffix` in the resolved config; the default is documented there.
    */
   readonly maxBranchSuffix: number;
+  /** The GitHub token. Only used to redact it from API messages; never sent anywhere here. */
+  readonly token?: string | undefined;
 }
 
 export type PrStep =
@@ -223,9 +225,54 @@ function failure(step: PrStep, kind: PrFailureKind, message: string, status?: nu
   };
 }
 
-function apiFailure(step: PrStep, what: string, error: unknown): PrFailure {
+/** Longest API message kept in a failure, in characters. Not a user tunable: display only. */
+export const MAX_API_MESSAGE_LENGTH = 200;
+
+const TOKEN_PATTERNS = [
+  /\b(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+/g,
+  /\b(?:Bearer|token)\s+[A-Za-z0-9._~+/=-]{8,}/gi,
+];
+
+/**
+ * The API's own message, made safe to print: the token (exact value and GitHub token shapes) is
+ * replaced, control characters and runs of whitespace collapse to one space, and the result is cut
+ * to `MAX_API_MESSAGE_LENGTH`. Empty when the error carries no message.
+ */
+export function sanitizeApiMessage(error: unknown, token?: string): string {
+  const raw = (error as { message?: unknown } | null)?.message;
+  if (typeof raw !== 'string') return '';
+  let text = raw;
+  if (token !== undefined && token !== '') text = text.split(token).join('[redacted]');
+  for (const pattern of TOKEN_PATTERNS) text = text.replace(pattern, '[redacted]');
+  // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+  text = text.replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim();
+  return text.length > MAX_API_MESSAGE_LENGTH
+    ? `${text.slice(0, MAX_API_MESSAGE_LENGTH - 1)}…`
+    : text;
+}
+
+function apiFailure(step: PrStep, what: string, error: unknown, token?: string): PrFailure {
   const status = statusOf(error);
-  return failure(step, 'api-error', `${what} failed${status ? ` (HTTP ${status})` : ''}`, status);
+  const detail = sanitizeApiMessage(error, token);
+  return failure(
+    step,
+    'api-error',
+    `${what} failed${status ? ` (HTTP ${status})` : ''}${detail ? `: ${detail}` : ''}`,
+    status,
+  );
+}
+
+/**
+ * Run a blob, tree or commit call; on HTTP 422 only, run it once more. The calls are idempotent
+ * object creations, so repeating one is safe. Any other status, or a second 422, is final.
+ */
+async function retryOn422<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (statusOf(error) !== 422) throw error;
+    return call();
+  }
 }
 
 /** Step 2-4: blobs, tree, commit. Returns the new commit SHA. */
@@ -241,7 +288,7 @@ async function buildCommit(
     baseTreeSha = (await client.git.getCommit({ owner, repo, commit_sha: baseCommitSha })).data.tree
       .sha;
   } catch (error) {
-    return apiFailure('base-tree', 'reading the base commit', error);
+    return apiFailure('base-tree', 'reading the base commit', error, input.token);
   }
 
   // Modes come from the base tree so an executable is not rewritten as 100644.
@@ -263,7 +310,7 @@ async function buildCommit(
       }
     }
   } catch (error) {
-    return apiFailure('base-tree', 'reading the base tree', error);
+    return apiFailure('base-tree', 'reading the base tree', error, input.token);
   }
 
   const entries: Array<{ path: string; mode: '100644' | '100755'; type: 'blob'; sha: string }> = [];
@@ -279,12 +326,14 @@ async function buildCommit(
       );
     }
     try {
-      const blob = await client.git.createBlob({
-        owner,
-        repo,
-        content: Buffer.from(file.content).toString('base64'),
-        encoding: 'base64',
-      });
+      const blob = await retryOn422(() =>
+        client.git.createBlob({
+          owner,
+          repo,
+          content: Buffer.from(file.content).toString('base64'),
+          encoding: 'base64',
+        }),
+      );
       entries.push({
         path: file.path,
         mode: mode as '100644' | '100755',
@@ -292,29 +341,34 @@ async function buildCommit(
         sha: blob.data.sha,
       });
     } catch (error) {
-      return apiFailure('blob', `uploading ${file.path}`, error);
+      return apiFailure('blob', `uploading ${file.path}`, error, input.token);
     }
   }
 
   let treeSha: string;
   try {
-    treeSha = (await client.git.createTree({ owner, repo, base_tree: baseTreeSha, tree: entries }))
-      .data.sha;
+    treeSha = (
+      await retryOn422(() =>
+        client.git.createTree({ owner, repo, base_tree: baseTreeSha, tree: entries }),
+      )
+    ).data.sha;
   } catch (error) {
-    return apiFailure('tree', 'creating the tree', error);
+    return apiFailure('tree', 'creating the tree', error, input.token);
   }
 
   try {
-    const commit = await client.git.createCommit({
-      owner,
-      repo,
-      message: input.commitMessage,
-      tree: treeSha,
-      parents: [baseCommitSha],
-    });
+    const commit = await retryOn422(() =>
+      client.git.createCommit({
+        owner,
+        repo,
+        message: input.commitMessage,
+        tree: treeSha,
+        parents: [baseCommitSha],
+      }),
+    );
     return { commitSha: commit.data.sha };
   } catch (error) {
-    return apiFailure('commit', 'creating the commit', error);
+    return apiFailure('commit', 'creating the commit', error, input.token);
   }
 }
 
@@ -334,7 +388,7 @@ async function createPullRequest(
     });
     return { url: pr.data.html_url, number: pr.data.number };
   } catch (error) {
-    return apiFailure('pull-request', 'opening the pull request', error);
+    return apiFailure('pull-request', 'opening the pull request', error, input.token);
   }
 }
 
@@ -374,7 +428,7 @@ async function findOpenPull(
         isAutoBranchForHash(p.head.ref, hash),
     );
   } catch (error) {
-    return apiFailure('find-pr', 'listing open pull requests', error);
+    return apiFailure('find-pr', 'listing open pull requests', error, input.token);
   }
 }
 
@@ -399,7 +453,7 @@ async function branchHasContent(
     const same = input.files.every((f) => onBranch.get(f.path) === gitBlobSha(f.content));
     return { headSha, same };
   } catch (error) {
-    return apiFailure('branch-head', `reading branch ${branch}`, error);
+    return apiFailure('branch-head', `reading branch ${branch}`, error, input.token);
   }
 }
 
@@ -419,7 +473,41 @@ async function patchBody(
     });
     return undefined;
   } catch (error) {
-    return apiFailure('pull-request', 'updating the pull request body', error);
+    return apiFailure('pull-request', 'updating the pull request body', error, input.token);
+  }
+}
+
+/**
+ * One `updateRef`. HTTP 409 (conflict), or 422 when `force` is set (a forced update has no
+ * fast-forward rule, so a 422 there is a lost race), means another run moved the ref at the same
+ * time: re-read the ref, then repeat the update once. Everything else is returned as it came.
+ */
+async function updateRefOnce(
+  client: PrWriterClient,
+  input: PrWriterInput,
+  branch: string,
+  sha: string,
+  force: boolean,
+): Promise<{ ok: true } | { ok: false; error: unknown }> {
+  const { owner, repo } = input;
+  const ref = `heads/${branch}`;
+  try {
+    await client.git.updateRef({ owner, repo, ref, sha, force });
+    return { ok: true };
+  } catch (error) {
+    const status = statusOf(error);
+    if (status !== 409 && !(force && status === 422)) return { ok: false, error };
+  }
+  try {
+    await client.git.getRef({ owner, repo, ref });
+  } catch (error) {
+    return { ok: false, error };
+  }
+  try {
+    await client.git.updateRef({ owner, repo, ref, sha, force });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error };
   }
 }
 
@@ -435,14 +523,10 @@ async function moveBranch(
   branch: string,
   sha: string,
 ): Promise<PrFailure | undefined> {
-  const { owner, repo } = input;
-  const ref = `heads/${branch}`;
-  try {
-    await client.git.updateRef({ owner, repo, ref, sha, force: false });
-    return undefined;
-  } catch (error) {
-    const status = statusOf(error);
-    if (status !== 422) return apiFailure('update-ref', `updating branch ${branch}`, error);
+  const first = await updateRefOnce(client, input, branch, sha, false);
+  if (first.ok) return undefined;
+  if (statusOf(first.error) !== 422) {
+    return apiFailure('update-ref', `updating branch ${branch}`, first.error, input.token);
   }
   if (input.autoBranchHash === undefined) {
     return failure(
@@ -452,12 +536,9 @@ async function moveBranch(
       422,
     );
   }
-  try {
-    await client.git.updateRef({ owner, repo, ref, sha, force: true });
-    return undefined;
-  } catch (error) {
-    return apiFailure('update-ref', `force-updating branch ${branch}`, error);
-  }
+  const forced = await updateRefOnce(client, input, branch, sha, true);
+  if (forced.ok) return undefined;
+  return apiFailure('update-ref', `force-updating branch ${branch}`, forced.error, input.token);
 }
 
 async function updateExisting(
@@ -534,13 +615,14 @@ async function openOnSuffixedBranch(
       continue; // taken
     } catch (error) {
       const status = statusOf(error);
-      if (status !== 404) return apiFailure('suffix', `checking branch ${candidate}`, error);
+      if (status !== 404)
+        return apiFailure('suffix', `checking branch ${candidate}`, error, input.token);
     }
     try {
       await client.git.createRef({ owner, repo, ref: `refs/heads/${candidate}`, sha: commitSha });
     } catch (error) {
       if (statusOf(error) === 422) continue; // created by someone else since the check
-      return apiFailure('suffix', `creating branch ${candidate}`, error);
+      return apiFailure('suffix', `creating branch ${candidate}`, error, input.token);
     }
     const pr = await createPullRequest(client, { ...input, branch: candidate });
     if ('ok' in pr) return pr;
@@ -572,7 +654,7 @@ export async function openPullRequest(
     baseCommitSha = (await client.git.getRef({ owner, repo, ref: `heads/${input.base}` })).data
       .object.sha;
   } catch (error) {
-    return apiFailure('base-ref', `reading branch ${input.base}`, error);
+    return apiFailure('base-ref', `reading branch ${input.base}`, error, input.token);
   }
 
   // An open PR on the computed branch (or a same-hash one from another day) is updated (4.7).
@@ -605,7 +687,7 @@ export async function openPullRequest(
       }
       return openOnSuffixedBranch(client, input, built.commitSha);
     }
-    return apiFailure('ref', `creating branch ${input.branch}`, error);
+    return apiFailure('ref', `creating branch ${input.branch}`, error, input.token);
   }
 
   // Step 6.
