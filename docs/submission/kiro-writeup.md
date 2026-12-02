@@ -126,3 +126,15 @@ passed on its first run. The live deploy then found six bugs that no fixture cou
 One of them was a working link about to be rewritten, which would have broken the product's own
 first rule. Replay proves the logic. Only live traffic tests your assumptions about the world. Plan
 for both.
+
+Two more lessons came late:
+
+- **A user's scan beat our test suite.** A scan of a real repository flagged a working YouTube link.
+  YouTube had sent the Worker to Google's bot check. The rule we had added kept the link from being
+  rewritten, but the report still called it dead. Every surface now says "could not check", with
+  the reason.
+- **Watch CI, not just local runs.** CI was red for two days while every local run was green. Two of
+  its steps (formatting and the CLI smoke test) were not in the local loop. Its randomized seeds
+  also caught a property failure the local runs had missed: `http://münchen/?%%610` normalized
+  differently on a second pass. The session-start hook now prints the last CI result, so a red
+  pipeline is the first thing a new session sees.

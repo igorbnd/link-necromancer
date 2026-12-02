@@ -7,9 +7,10 @@ Link checkers tell you a URL returned 404. They don't tell you where the page mo
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
 entirely different page than the one you linked.
 
-**Try it:** <https://link-necromancer.bond777.workers.dev>. Press **Try the haunted demo**
-for a recorded run with no waiting, or paste a public GitHub repository for a live scan (the free
-plan scans the first 10 unique links; the CLI scans everything).
+**Try it:** <https://link-necromancer.bond777.workers.dev>, or open the haunted demo directly at
+<https://link-necromancer.bond777.workers.dev/?demo> for a recorded run with no waiting and no API
+calls. You can also paste a public GitHub repository for a live scan (the free plan scans the first
+10 unique links; the CLI scans everything).
 
 ```bash
 pnpm install
@@ -18,16 +19,26 @@ pnpm necro scan path/to/repo             # live; keys in .env (see .env.example)
 pnpm necro fix path/to/repo --pr         # apply the proven fixes and open one PR with the evidence
 ```
 
-**Status:** the pipeline, the CLI and the dashboard work end to end. The MCP server ships one tool,
-`check_links` (`node apps/mcp/dist/bin.js --root .`; registered for Kiro in `.kiro/settings/mcp.json`).
-The GitHub Action and the other MCP tools are on the roadmap ([`.kiro/specs/`](.kiro/specs/)). The dashboard's security limits are in
-[`apps/web/README.md`](apps/web/README.md#ssrf-on-workers-what-is-and-is-not-covered).
+**Status:** built for [Kiroween 2026](https://kiroween.devpost.com/), category Frankenstein.
+
+- **Works end to end:** the pipeline (`packages/core`), the CLI (`apps/cli`), and the graveyard
+  dashboard on Cloudflare Workers (`apps/web`). Its security limits are in
+  [`apps/web/README.md`](apps/web/README.md#ssrf-on-workers-what-is-and-is-not-covered).
+- **MCP server (`apps/mcp`):** ships one read-only tool, `check_links`. Run it with
+  `node apps/mcp/dist/bin.js --root .`. It is registered for Kiro in `.kiro/settings/mcp.json`.
+- **Roadmap:** the GitHub Action (`apps/action` holds a placeholder) and the other MCP tools are
+  specified in [`.kiro/specs/`](.kiro/specs/) but not built.
+- **How it was built with Kiro:** see [`docs/kiro-usage-log.md`](docs/kiro-usage-log.md) and
+  [`docs/submission/kiro-writeup.md`](docs/submission/kiro-writeup.md).
 
 ## Two invariants
 
-1. **No fix without grounded evidence.** Every applied fix carries a quote from the old page and a
-   quote from the new page, and both are verified to occur in their source text before the fix is
-   emitted. A model that invents a quote gets its candidate rejected, not scored lower.
+1. **No fix without grounded evidence.** A fix to a live successor carries a quote from the old page
+   and a quote from the new page, and both are verified to occur in their source text before the fix
+   is emitted. A model that invents a quote gets its candidate rejected, not scored lower. A fix to an
+   archived copy carries the snapshot itself, its date and a verbatim excerpt.
+   Links the checker cannot judge (a bot wall, a rate limit, a 401 or 403, or a failure on our side)
+   are never rewritten; they are reported as "could not check".
 2. **Byte-exact edits.** A fix rewrites the URL span and leaves every other byte of the file
    untouched — line endings, trailing whitespace, encoding, link text.
 
@@ -45,7 +56,7 @@ snapshot, and the report still shows it was detected as parked.
 | `DRIFTED`     | Reachable, but materially different content                 | flag for a human          |
 | `PARKED`      | Domain parked or for sale                                   | flag for a human          |
 | `SOFT_404`    | Returns 200 but is an error or not-found page               | flag for a human          |
-| `UNRESOLVED`  | Dead, no successor and no usable archive                    | flag for a human          |
+| `UNRESOLVED`  | Dead with nothing to replace it, or could not be checked    | flag for a human          |
 
 ## Layout
 
@@ -53,10 +64,12 @@ snapshot, and the report still shows it was detected as parked.
 packages/core     the pipeline: exhume → probe → autopsy → resurrect → verify → adjudicate → deliver
 apps/cli          necro scan / necro fix, and the GitHub PR writer
 apps/web          the public graveyard dashboard (Cloudflare Workers + Workflows)
-apps/action       the GitHub Action
-apps/mcp          the MCP server (stretch)
+apps/mcp          the MCP server: the read-only check_links tool
+apps/action       the GitHub Action (placeholder; on the roadmap)
+fixtures/         the seeded haunted repo, recorded provider responses, the recorded report
 scripts/hooks/    the scripts the agent hooks call, also used by CI
-.kiro/            specs, steering and hooks, all committed
+docs/             progress, the Kiro usage log, submission drafts
+.kiro/            specs, steering, hooks, MCP settings and a custom agent, all committed
 ```
 
 ## Development
@@ -114,5 +127,5 @@ MIT. See [LICENSE](LICENSE).
 
 ## Provenance
 
-The product brief and its background research were drafted with Claude outside Kiro. The specs,
-design and implementation in this repository were produced in Kiro from that brief.
+The brief, research and recovery runbook (`planning/`) were drafted with Claude outside Kiro; the
+specs, steering, hooks and code were produced in Kiro.

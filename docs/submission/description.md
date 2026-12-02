@@ -46,8 +46,14 @@ is the same content, and opens one pull request with the evidence.
    only the URL bytes: line endings, encoding and link text stay byte-for-byte identical.
 
 It ships as a **CLI** (`necro scan`, `necro fix --pr`), an **MCP server** with a read-only
-`check_links` tool for coding agents, and a **graveyard dashboard** on Cloudflare Workers. In the dashboard, dead links are tombstones, resurrected ones rise as ghosts,
-and every card opens on its evidence.
+`check_links` tool for coding agents, and a **graveyard dashboard** on Cloudflare Workers.
+
+The dashboard is a graveyard at night. Each link is a tombstone shaped by its verdict: a cracked
+stone for drift, a sealed crypt for an archived copy, a leaning plot for a parked domain, and grass
+for the living. Resurrected links rise as ghosts, and every card opens on its evidence. Fog drifts,
+bats and ghosts cross the sky, spiders drop on their threads, jack-o'-lanterns flicker on the hill,
+and a witch crosses the moon. All of it is inline SVG and CSS with no image files. Under "reduce
+motion" the whole scene stands still, and screen readers skip the decoration.
 
 ## How it is different
 
@@ -60,8 +66,9 @@ and every card opens on its evidence.
 
 ## Two rules it never breaks
 
-1. **No fix without grounded evidence.** Both quotes must be found in their source text before a
-   fix is emitted. This is enforced in the adjudicator itself and property-tested.
+1. **No fix without grounded evidence.** A fix to a live successor needs both quotes found in their
+   source text before it is emitted. This is enforced in the adjudicator itself and property-tested.
+   A fix to an archived copy carries the snapshot, its date and a verbatim excerpt.
 2. **Byte-exact edits.** Edits are byte spans guarded by the expected bytes, never line and column.
    Property tests cover three cases: applying changes only URL bytes, inverting restores the file,
    and applying twice equals applying once.
@@ -72,7 +79,9 @@ and every card opens on its evidence.
   report, and never auto-fixes.
 - **Bot walls and rate limits:** a 403 from bot protection, a 429, or a failure caused by its own
   limits is flagged for a human and never rewritten. A false fix rewrites a working link, which
-  costs more than leaving a dead one.
+  costs more than leaving a dead one. The report says "could not check" and why. For example,
+  YouTube sends a Cloudflare Worker to Google's bot check, so the dashboard reports that the link is
+  probably fine rather than calling it dead.
 - **Partial dashboard scans:** a scan that hits the free plan's cap says so and points to the CLI
   for the full run.
 

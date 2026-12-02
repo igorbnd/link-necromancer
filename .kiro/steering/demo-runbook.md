@@ -4,16 +4,17 @@ inclusion: manual
 
 # Demo runbook
 
-Pull this in with `#demo-runbook` when preparing or rehearsing the submission demo.
+Pull this in with `#demo-runbook` when preparing or rehearsing the submission demo. The full
+script is `docs/submission/video-script.md`.
 Target: three minutes or less.
 
 ## Pre-flight
 
 - [ ] `fixtures/haunted-repo/` committed with all ten planted cases and `expected.json`
 - [ ] `fixtures/cache/` recorded, so the demo never depends on a live site, a rate limit or Wi-Fi
-- [ ] Dashboard deployed, with the haunted repo's scan **pre-warmed in the KV cache** so the demo scan returns in seconds
+- [ ] Dashboard deployed at https://link-necromancer.bond777.workers.dev; `/?demo` loads the recorded haunted report with no API calls (this replaced pre-warming the KV cache)
 - [ ] One fix PR already open on a scratch repo, so step 4 does not depend on a live API call
-- [ ] `necro doctor` passes; model IDs validated against `/v1/models`
+- [ ] `pnpm necro:demo` prints the planted verdicts with no keys (`necro doctor` is deferred)
 - [ ] Terminal font large enough to read in a recording; `--no-color` off, the colour helps
 
 ## Beats
@@ -32,8 +33,8 @@ replacement page, with the match score and the model's reason.
 **4. The PR (20s).** The evidence table in the description, one collapsed evidence block per fix,
 the model IDs in the footer. Say it: no fix ships without two quotes a reviewer can check.
 
-**5. The Kiro story (40s).** The five specs under `.kiro/specs/`. A hook firing on save and running
-the property tests. A property test catching a real bug — use the shrunk counterexample from the
+**5. The Kiro story (40s).** The five specs under `.kiro/specs/`. The property-test gate hook running
+the fast-check suite before an agent turn can end. A property test catching a real bug — use the shrunk counterexample from the
 regression test, it is more convincing than a passing suite.
 
 **6. Close (10s).** The roadmap line: links rot, facts rot too. Stale version and pricing claims in

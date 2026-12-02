@@ -10,8 +10,8 @@ pnpm workspace. Five packages, one engine.
 packages/core     the pipeline: exhume → probe → autopsy → resurrect → verify → adjudicate → deliver
 apps/cli          necro scan / necro fix, and the GitHub PR writer
 apps/web          the public graveyard dashboard (Cloudflare Workers + Workflows)
-apps/action       the GitHub Action
-apps/mcp          the MCP server (stretch)
+apps/action       the GitHub Action (placeholder; deferred)
+apps/mcp          the MCP server: read-only check_links (other tools deferred)
 fixtures/         haunted-repo/ (seeded demo repo + expected.json) and cache/ (recorded providers)
 scripts/hooks/    the scripts the agent hooks call
 .kiro/specs/      five specs, each requirements.md + design.md + tasks.md
