@@ -2,7 +2,7 @@
 
 _Draft for the Devpost "About the project" field. Category: **Frankenstein**._
 
-**Try it:** https://link-necromancer.bondarenko-12.workers.dev, or open the haunted demo directly at https://link-necromancer.bondarenko-12.workers.dev/?demo. The demo
+**Try it:** https://link-necromancer.bond777.workers.dev, or open the haunted demo directly at https://link-necromancer.bond777.workers.dev/?demo. The demo
 needs no login and no waiting.
 **Code:** https://github.com/igorbnd/link-necromancer (MIT).
 

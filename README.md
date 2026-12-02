@@ -7,7 +7,7 @@ Link checkers tell you a URL returned 404. They don't tell you where the page mo
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
 entirely different page than the one you linked.
 
-**Try it:** <https://link-necromancer.bondarenko-12.workers.dev>. Press **Try the haunted demo**
+**Try it:** <https://link-necromancer.bond777.workers.dev>. Press **Try the haunted demo**
 for a recorded run with no waiting, or paste a public GitHub repository for a live scan (the free
 plan scans the first 10 unique links; the CLI scans everything).
 

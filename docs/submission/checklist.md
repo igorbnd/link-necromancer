@@ -12,7 +12,7 @@ Deadline: **Fri 4 Dec 2026, 2:00 pm PT (10:00 pm GMT)**. Target: submitted by 9:
 | About the project | `docs/submission/description.md`                                                                                                                             |
 | How Kiro was used | `docs/submission/kiro-writeup.md`                                                                                                                            |
 | Built with        | TypeScript, Kiro, Cloudflare Workers, Cloudflare Workflows, Hono, React, Vite, Vitest, fast-check, Nebius Token Factory, Tavily, Wayback Machine, GitHub API |
-| Try it out        | https://link-necromancer.bondarenko-12.workers.dev (haunted demo directly: https://link-necromancer.bondarenko-12.workers.dev/?demo)                         |
+| Try it out        | https://link-necromancer.bond777.workers.dev (haunted demo directly: https://link-necromancer.bond777.workers.dev/?demo)                         |
 | Repository        | https://github.com/igorbnd/link-necromancer                                                                                                                  |
 | Video             | _(YouTube or Vimeo link, public or unlisted, under 3 minutes)_                                                                                               |
 | Blog post         | _(link once published from `blog-draft.md`; must mention "Kiroween 2026")_                                                                                   |

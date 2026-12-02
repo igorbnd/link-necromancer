@@ -4,7 +4,7 @@ It finds dead links and the zombies that still return 200 OK (parked domains, so
 the live new home, and opens one PR. Every fix carries two quotes, checked against the old page and
 the new one.
 
-Try the haunted demo, no login: https://link-necromancer.bondarenko-12.workers.dev
+Try the haunted demo, no login: https://link-necromancer.bond777.workers.dev
 Built with Kiro. Code (MIT): https://github.com/igorbnd/link-necromancer
 
 ---
@@ -13,4 +13,4 @@ Short version (under 280 characters):
 
 #KiroweenHackathon26 Link Necromancer finds dead and 200-OK zombie links, finds where the content
 went, and proves the replacement with quotes from both pages. Try the haunted demo:
-https://link-necromancer.bondarenko-12.workers.dev
+https://link-necromancer.bond777.workers.dev

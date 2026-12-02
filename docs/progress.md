@@ -22,7 +22,7 @@
 
 ## Live URLs
 
-- Dashboard: https://link-necromancer.bondarenko-12.workers.dev
+- Dashboard: https://link-necromancer.bond777.workers.dev
 
 ## Schedule check
 

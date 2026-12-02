@@ -11,7 +11,7 @@ link checker, git history, the Wayback Machine, Tavily search, open-weight model
 Factory and the GitHub API. It finds dead and zombie links, finds where the content went, proves the
 replacement is the same content, and opens one pull request with the evidence.
 
-Try it: https://link-necromancer.bondarenko-12.workers.dev (press "Try the haunted demo").
+Try it: https://link-necromancer.bond777.workers.dev (press "Try the haunted demo").
 
 ## Proof, not suggestions
 

@@ -75,7 +75,7 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 ## 2026-12-01: dashboard deployed to the free plan, and what live traffic found
 
 - **Features:** wrangler deploy, Workflows, KV, live scans against real repositories (`sindresorhus/is`, `sindresorhus/ky`).
-- **Live URL:** <https://link-necromancer.bondarenko-12.workers.dev>.
+- **Live URL:** <https://link-necromancer.bond777.workers.dev>.
 - **Spike answer (task 1.4):** the free 50-subrequest limit is per invocation, and consecutive Workflow steps can share one invocation. A one-second `step.sleep` between batches gives each batch a fresh invocation. A cold 10-link scan now completes on the free plan, so no paid plan is needed.
 - Every finding below came from live traffic. None showed up in the replay suite, because recorded fixtures cannot produce platform limits or bot protection:
   1. Wrapping all providers in the SSRF guard broke the model, search and archive calls ("Connection error"), because the guard requires `redirect: 'manual'`. Only page probes go through the guard now.
