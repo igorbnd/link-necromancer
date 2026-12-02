@@ -294,9 +294,13 @@
 @media (max-width: 40rem) {
   .haunt-ghost:nth-of-type(3),
   .haunt-bat:nth-of-type(n + 7),
-  .haunt-spider:nth-of-type(n + 11),
-  .haunt-pumpkin:nth-of-type(n + 15) {
+  .haunt-spider:nth-of-type(n + 11) {
     display: none;
+  }
+  /* All three pumpkins stay; smaller, so the right one fits inside a phone screen. */
+  .haunt-pumpkin {
+    width: calc(var(--size) * 0.75);
+    max-width: 8vw;
   }
 }
 @media (forced-colors: active) {

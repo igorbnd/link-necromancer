@@ -44,6 +44,14 @@ describe('things flying around', () => {
     }
   });
 
+  it('keeps all three pumpkins on small screens, sized to fit (regression: the right one was hidden)', () => {
+    const small =
+      haunts.split('@media (max-width: 40rem)')[1]?.split('@media (forced-colors')[0] ?? '';
+    const hiddenRule = small.split('display: none')[0] ?? '';
+    expect(hiddenRule).not.toContain('haunt-pumpkin');
+    expect(small).toMatch(/\.haunt-pumpkin\s*\{[^}]*max-width: 8vw/);
+  });
+
   it('steps aside in forced-colors mode', () => {
     expect(haunts).toMatch(
       /@media \(forced-colors: active\)\s*\{\s*\.haunts\s*\{\s*display: none;/,
