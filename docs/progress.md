@@ -36,6 +36,7 @@
 
 - Dashboard: https://link-necromancer.bond777.workers.dev
 - Haunted demo, direct: https://link-necromancer.bond777.workers.dev/?demo
+- How it works: https://link-necromancer.bond777.workers.dev/about
 - Repository: https://github.com/igorbnd/link-necromancer
 
 ## Schedule check

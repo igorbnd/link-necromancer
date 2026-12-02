@@ -139,3 +139,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - Added a flying layer (`Haunts.tsx`, `haunts.css`): three ghosts drifting across the page, a flock of six bats swooping and flapping, three spiders climbing and dropping on their threads, three flickering jack-o'-lanterns on the hill, and a witch who crosses the moon every 40 seconds. Only `transform`, `translate`, `scale` and `opacity` animate, which a test checks frame by frame, so nothing triggers layout. Small screens show fewer items. The CSS is 16 KB (4.7 KB gzipped).
 - Each item has a resting place on screen, so reduced motion shows a complete, still scene. The witch then sits as a silhouette in front of the moon. Checked with a headless Chrome screenshot under `--force-prefers-reduced-motion`.
 - **Home link:** the title links to `/`, and a labelled site nav adds Home, Haunted demo (`/?demo`) and GitHub. All links are 44 px targets.
+
+## 2026-12-02: a How it works page
+
+- Added `/about`, linked from the header on every screen and from the home page. In plain language and in order, it covers why the tool exists, all seven verdicts (marking which change a file), the six pipeline steps, the two promises, where to run it (website, CLI, MCP), a six-question FAQ and the services it is built from.
+- Every claim was checked against the code before shipping, and three were corrected: the dirty-file guard is about uncommitted changes, not unsaved ones; link dates come from git only in the CLI; and without keys the tool still offers archived copies but never swaps in a new page. Tests pin these sentences, the heading outline, the section order and the absence of `npx`.
+- The Worker already serves the app shell for any path, so the page needed no server route. Live check: `/about` and `/about/` return 200.

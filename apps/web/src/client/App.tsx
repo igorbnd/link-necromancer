@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { fetchJob, startScan, type JobReport, type JobView, type StartScanInput } from './api.js';
+import { About, ABOUT_PATH } from './About.js';
 import { HAUNTED_DEMO } from './demo.js';
 import { Graveyard } from './Graveyard.js';
 import { FailureView, ProgressView } from './ProgressView.js';
@@ -10,10 +11,13 @@ const JOB_PARAM = 'scan';
 
 type Screen =
   | { kind: 'submit'; error?: unknown }
+  | { kind: 'about' }
   | { kind: 'demo' }
   | { kind: 'job'; id: string; view?: JobView };
 
 function initialScreen(): Screen {
+  // `/about` is the "How it works" page. The Worker serves the app shell for every path.
+  if (window.location.pathname.replace(/\/+$/, '') === ABOUT_PATH) return { kind: 'about' };
   const params = new URLSearchParams(window.location.search);
   const id = params.get(JOB_PARAM);
   if (id) return { kind: 'job', id };
@@ -77,7 +81,9 @@ export function App(): ReactNode {
 
   return (
     <main id="main">
-      {screen.kind === 'submit' ? (
+      {screen.kind === 'about' ? (
+        <About />
+      ) : screen.kind === 'submit' ? (
         <SubmitForm
           busy={busy}
           {...(screen.error !== undefined ? { error: screen.error } : {})}

@@ -477,3 +477,151 @@ button.chip[aria-pressed='true'] {
 .tagline {
   max-width: 46rem;
 }
+
+/* ---- How it works -------------------------------------------------------------------------------- */
+.about {
+  max-width: 60rem;
+}
+.about h3 {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  margin: 2.5rem 0 0.75rem;
+}
+.about h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+.about p {
+  max-width: 46rem;
+}
+.about-hero .lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+.about-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 0;
+}
+.about-columns {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.about-columns.two {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.about-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+}
+.about-card p {
+  margin: 0;
+  color: var(--muted);
+}
+.about-card.promise {
+  border-left: 6px solid var(--accent);
+}
+.verdict-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.verdict-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--muted);
+}
+.verdict-item strong {
+  color: var(--text);
+  margin-right: 0.4rem;
+}
+.verdict-icon {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+}
+.tag-fix {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tag-human {
+  color: var(--drifted);
+  border-color: var(--drifted);
+}
+.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+}
+.step p {
+  margin: 0;
+  color: var(--muted);
+}
+.step-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+  min-width: 2.2rem;
+  text-align: center;
+}
+.step-number {
+  color: var(--accent);
+}
+.faq details {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
+.faq details p {
+  color: var(--muted);
+  margin-top: 0;
+}
+.about-built {
+  margin-bottom: 3rem;
+}
+
+.about-hero h2 {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 18px rgba(155, 231, 180, 0.18);
+  margin-bottom: 0.5rem;
+}

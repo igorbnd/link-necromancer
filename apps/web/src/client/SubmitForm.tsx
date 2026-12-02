@@ -84,7 +84,7 @@ export function SubmitForm({
         <a href={CLI_GUIDE_URL} rel="noreferrer noopener">
           How to set it up
         </a>
-        .
+        . New here? <a href="/about">Read how it works</a>.
       </p>
 
       <div className="demo-callout">

@@ -20,6 +20,7 @@ export function SiteHeader(): ReactNode {
         </h1>
         <nav aria-label="Site" className="site-nav">
           <a href="/">Home</a>
+          <a href="/about">How it works</a>
           <a href="/?demo">Haunted demo</a>
           <a href={REPO_URL} rel="noreferrer noopener">
             GitHub
