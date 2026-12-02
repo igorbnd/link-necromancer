@@ -27,6 +27,22 @@ and anyone who keeps a wiki or a blog in git.
 Link Necromancer finds dead and zombie links, finds where the content went, proves the replacement
 is the same content, and opens one pull request with the evidence.
 
+It is a Frankenstein of services, each doing the one job it is best at:
+
+- **LLMs via [Nebius Token Factory](https://nebius.com/services/token-factory)**, the OpenAI-compatible API
+  for open-weight models. A small, fast model classifies pages the heuristics cannot decide, and a
+  stronger model verifies each candidate replacement and quotes both pages. Model IDs are
+  configuration, checked against the provider's model list on first use.
+- **Web search via [Tavily](https://www.tavily.com/)**, to find where a page moved: a search built from
+  the archived page's own title, tried on the original site first, then Tavily's extract endpoint to
+  read each candidate page.
+- **The Wayback Machine**, for what the page said when the link was added.
+- **git history**, for when each link was added.
+- **The GitHub API**, for the pull request.
+
+Without a Nebius key it runs heuristics and archive comparison only, and never auto-fixes. Without a
+Tavily key it looks only at redirects and the archive. Either way, the report says so.
+
 1. **Exhume.** It parses Markdown and MDX into a syntax tree, so links inside code blocks are never
    touched. It records each link's exact byte span, and dates it with `git blame`.
 2. **Probe.** It fetches each unique URL politely, with per-host limits, retries and `Retry-After`.
@@ -37,7 +53,7 @@ is the same content, and opens one pull request with the evidence.
    small open-weight model on Nebius Token Factory is called only when the numbers are ambiguous.
 4. **Resurrect.** It looks for a new home: the redirect target, and a Tavily search built from the
    archived page's own title, tried on the same host first.
-5. **Verify.** A stronger model is told to look for a reason to reject the candidate, and must
+5. **Verify.** A stronger model on Nebius is told to look for a reason to reject the candidate, and must
    quote both pages word for word. Then the quotes are checked against the real page text. **A
    model that invents a quote gets its candidate rejected outright, not scored lower.** A renamed
    `#section` is repaired against the new page's real headings.

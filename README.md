@@ -7,6 +7,11 @@ Link checkers tell you a URL returned 404. They don't tell you where the page mo
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
 entirely different page than the one you linked.
 
+It uses **LLMs via [Nebius Token Factory](https://nebius.com/services/token-factory)** (open-weight models
+over an OpenAI-compatible API) to classify zombie pages and verify replacements, **web search via
+[Tavily](https://www.tavily.com/)** to find where content moved, the **Wayback Machine** for what a page
+said when the link was added, and **git history** for when that was.
+
 **Try it:** <https://link-necromancer.bond777.workers.dev>, or open the haunted demo directly at
 <https://link-necromancer.bond777.workers.dev/?demo> for a recorded run with no waiting and no API
 calls. You can also paste a public GitHub repository for a live scan (the free plan scans the first
