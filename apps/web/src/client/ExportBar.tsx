@@ -7,6 +7,40 @@ import { patchUrl, type JobReport } from './api.js';
  * server's core diff emitter, the Markdown from core's report renderer, the JSON is the report
  * itself. The recorded demo has no job behind it, so it offers only what needs no server.
  */
+
+export const MARKDOWN_FILENAME = 'GRAVEYARD.md';
+export const JSON_FILENAME = 'necro-report.json';
+
+/** The renderer wants the config, which the API deliberately does not send; it does not read it. */
+export function markdownOf(report: JobReport): string {
+  return toMarkdownReport(report as unknown as JsonReport);
+}
+
+/**
+ * Save `text` as a file. The link is attached to the document before the click (Firefox ignores a
+ * click on a detached link) and the object URL is released only after the browser has had time to
+ * start the download (revoking it at once can cancel the download in Safari and Firefox).
+ */
+export function downloadText(
+  text: string,
+  filename: string,
+  type: string,
+  doc: Document = document,
+): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = doc.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  doc.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+type Status = { readonly kind: 'ok' | 'error'; readonly text: string } | null;
+
 export function ExportBar({
   report,
   jobId,
@@ -14,25 +48,31 @@ export function ExportBar({
   readonly report: JobReport;
   readonly jobId?: string;
 }): ReactNode {
-  const [copied, setCopied] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>(null);
   const hasFixes = report.summary.fixes > 0;
 
+  const downloadMarkdown = (): void => {
+    downloadText(markdownOf(report), MARKDOWN_FILENAME, 'text/markdown;charset=utf-8');
+    setStatus({ kind: 'ok', text: `Saved ${MARKDOWN_FILENAME}.` });
+  };
+
   const copyMarkdown = async (): Promise<void> => {
-    // The renderer wants the config, which the API deliberately does not send; it does not read it.
-    const md = toMarkdownReport(report as unknown as JsonReport);
-    await navigator.clipboard.writeText(md);
-    setCopied('Markdown report copied');
+    try {
+      if (!navigator.clipboard) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(markdownOf(report));
+      setStatus({ kind: 'ok', text: 'Markdown report copied to the clipboard.' });
+    } catch {
+      // Clipboard access can be refused (permissions, an insecure page, an old browser).
+      setStatus({
+        kind: 'error',
+        text: 'The browser did not allow copying. Use “Download Markdown” instead.',
+      });
+    }
   };
 
   const downloadJson = (): void => {
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'necro-report.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadText(JSON.stringify(report, null, 2), JSON_FILENAME, 'application/json');
+    setStatus({ kind: 'ok', text: `Saved ${JSON_FILENAME}.` });
   };
 
   return (
@@ -42,8 +82,11 @@ export function ExportBar({
           Download patch
         </a>
       ) : null}
+      <button type="button" className="button" onClick={downloadMarkdown}>
+        Download Markdown
+      </button>
       <button type="button" className="button" onClick={() => void copyMarkdown()}>
-        Copy Markdown report
+        Copy Markdown
       </button>
       <button type="button" className="button" onClick={downloadJson}>
         Download JSON
@@ -53,8 +96,12 @@ export function ExportBar({
           Run the CLI to apply these fixes: <code>npx necro fix --pr</code>
         </span>
       ) : null}
-      <span role="status" className="visually-hidden">
-        {copied ?? ''}
+      <span
+        role="status"
+        aria-live="polite"
+        className={status ? `export-status export-status-${status.kind}` : 'export-status'}
+      >
+        {status?.text ?? ''}
       </span>
     </nav>
   );

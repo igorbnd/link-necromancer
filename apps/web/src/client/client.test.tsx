@@ -255,7 +255,7 @@ describe('Graveyard', () => {
 
   it('offers the JSON and Markdown exports but no patch download for the recorded demo', () => {
     const html = render(<Graveyard report={HAUNTED_DEMO} reducedMotion />);
-    expect(html).toContain('Copy Markdown report');
+    expect(html).toContain('Download Markdown');
     expect(html).toContain('Download JSON');
     expect(html).not.toContain('Download patch');
     expect(html).toContain('npx necro fix --pr');

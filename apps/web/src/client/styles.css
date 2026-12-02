@@ -460,3 +460,13 @@ button.chip[aria-pressed='true'] {
   margin: 0.5rem 0;
   overflow-wrap: anywhere;
 }
+
+.export-status {
+  font-size: 0.9rem;
+}
+.export-status-ok {
+  color: var(--accent);
+}
+.export-status-error {
+  color: var(--danger);
+}
