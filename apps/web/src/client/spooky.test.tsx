@@ -51,7 +51,7 @@ describe('scenery', () => {
 });
 
 describe('motion respects prefers-reduced-motion', () => {
-  it.each(['spooky.css', 'styles.css'])(
+  it.each(['spooky.css', 'styles.css', 'haunts.css'])(
     '%s declares no animation outside the no-preference block',
     (file) => {
       const rest = outsideMotionBlocks(css(file));

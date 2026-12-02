@@ -133,3 +133,9 @@ Dated entries, appended after every phase and spec. Source for `docs/submission/
 - Cards became tombstones with a stone texture and a mound of earth. Each verdict has its own shape: the crypt is square, the drifted stone is cracked, the parked plot leans, the soft 404 is hollow, and the living get grass. Headings use an engraved serif from the system font stack. Graves settle in one after another, and risen ghosts hover.
 - **Accessibility kept structural:** the scenery is `aria-hidden` and holds nothing focusable, and it is hidden in forced-colors mode. A test parses both stylesheets and fails if any animation is declared outside `prefers-reduced-motion: no-preference`. The text colours still come from the contrast-tested palette.
 - Checked with headless Chrome screenshots at 1280 px and 500 px. The narrow view had horizontal overflow from the mounds, fixed with `overflow-x: clip`. Added a `?demo` URL that opens the haunted demo directly, for the video and the Devpost page.
+
+## 2026-12-02: more things flying, and a way home
+
+- Added a flying layer (`Haunts.tsx`, `haunts.css`): three ghosts drifting across the page, a flock of six bats swooping and flapping, three spiders climbing and dropping on their threads, three flickering jack-o'-lanterns on the hill, and a witch who crosses the moon every 40 seconds. Only `transform`, `translate`, `scale` and `opacity` animate, which a test checks frame by frame, so nothing triggers layout. Small screens show fewer items. The CSS is 16 KB (4.7 KB gzipped).
+- Each item has a resting place on screen, so reduced motion shows a complete, still scene. The witch then sits as a silhouette in front of the moon. Checked with a headless Chrome screenshot under `--force-prefers-reduced-motion`.
+- **Home link:** the title links to `/`, and a labelled site nav adds Home, Haunted demo (`/?demo`) and GitHub. All links are 44 px targets.

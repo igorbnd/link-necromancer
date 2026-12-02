@@ -1,0 +1,306 @@
+/*
+ * Flying, dangling and flickering things. Decoration only, behind all content. Every item has a
+ * resting place on screen; movement is declared only inside `prefers-reduced-motion:
+ * no-preference` (a test enforces it), and only transform and opacity animate.
+ */
+
+.haunts {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.haunts > span {
+  position: absolute;
+  display: block;
+}
+.haunts svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---- Ghosts ------------------------------------------------------------------------------ */
+.haunt-ghost {
+  top: var(--top);
+  left: var(--rest);
+  width: var(--size);
+  opacity: 0.32;
+  fill: #e9e6f7;
+  filter: drop-shadow(0 0 10px rgba(195, 181, 255, 0.7));
+}
+.haunt-eye {
+  fill: #12141a;
+}
+
+/* ---- Bats -------------------------------------------------------------------------------- */
+.haunt-bat {
+  top: var(--top);
+  left: var(--rest);
+  width: var(--size);
+  fill: #06070b;
+  opacity: 0.9;
+}
+
+/* ---- Spiders ----------------------------------------------------------------------------- */
+.haunt-spider {
+  top: 0;
+  left: var(--left);
+  width: 1.6rem;
+  transform-origin: 50% 0;
+}
+.haunt-spider .thread {
+  display: block;
+  width: 1px;
+  height: var(--drop);
+  margin: 0 auto;
+  background: linear-gradient(180deg, rgba(220, 225, 240, 0), rgba(220, 225, 240, 0.45));
+}
+.haunt-spider svg {
+  fill: #07080c;
+  margin-top: -2px;
+}
+.haunt-spider .legs {
+  fill: none;
+  stroke: #07080c;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.spider-eye {
+  fill: #ff6b6b;
+}
+
+/* ---- Jack-o'-lanterns on the hill -------------------------------------------------------- */
+.haunt-pumpkin {
+  bottom: clamp(0.6rem, 3vh, 1.6rem);
+  left: var(--left);
+  width: var(--size);
+}
+.haunt-pumpkin .rind {
+  fill: #b9531b;
+  stroke: #7a3210;
+  stroke-width: 1;
+}
+.haunt-pumpkin .rind-mid {
+  fill: #cf6420;
+}
+.haunt-pumpkin .stem {
+  fill: #3d4a1f;
+}
+.haunt-pumpkin .face {
+  fill: #ffd27a;
+  filter: drop-shadow(0 0 4px rgba(255, 190, 80, 0.9));
+}
+
+/* ---- The witch: at rest she sits in front of the moon ------------------------------------ */
+.haunt-witch {
+  top: 5vh;
+  right: 3.6vw;
+  width: clamp(3.5rem, 6vw, 5.5rem);
+  fill: #06070b;
+  stroke: #06070b;
+}
+.haunt-witch .broom {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.haunt-witch .bristles {
+  stroke-width: 1;
+}
+
+/* ---- Header links -------------------------------------------------------------------------- */
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  flex-wrap: wrap;
+}
+.home-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.home-link:hover {
+  text-shadow: 0 0 22px rgba(195, 181, 255, 0.6);
+}
+.site-nav {
+  display: flex;
+  gap: 0.25rem 1rem;
+  flex-wrap: wrap;
+}
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.25rem;
+  border-bottom: 2px solid transparent;
+}
+.site-nav a:hover {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* ---- Motion --------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Ghosts drift left to right, fading in and out at the edges, bobbing as they go. */
+  .haunt-ghost {
+    left: 0;
+    animation: ghost-cross var(--dur) linear var(--delay) infinite;
+  }
+  .haunt-ghost svg {
+    animation: ghost-bob 3.4s ease-in-out infinite;
+  }
+  @keyframes ghost-cross {
+    0% {
+      transform: translateX(-12vw);
+      opacity: 0;
+    }
+    10%,
+    85% {
+      opacity: 0.32;
+    }
+    100% {
+      transform: translateX(112vw);
+      opacity: 0;
+    }
+  }
+  @keyframes ghost-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-4deg);
+    }
+    50% {
+      transform: translateY(-1.2rem) rotate(4deg);
+    }
+  }
+
+  /* Bats cross right to left in a loose flock, swooping and flapping. */
+  .haunt-bat {
+    left: 0;
+    animation: bat-cross var(--dur) linear var(--delay) infinite;
+  }
+  .haunt-bat svg {
+    animation:
+      bat-flap 0.28s steps(2) infinite,
+      bat-swoop 2.6s ease-in-out infinite;
+  }
+  @keyframes bat-cross {
+    from {
+      transform: translateX(110vw);
+    }
+    to {
+      transform: translateX(-12vw);
+    }
+  }
+  @keyframes bat-flap {
+    from {
+      scale: 1 1;
+    }
+    to {
+      scale: 1 0.45;
+    }
+  }
+  @keyframes bat-swoop {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 2.4rem;
+    }
+  }
+
+  /* Spiders climb and drop on their threads, swaying a little. */
+  .haunt-spider {
+    animation: spider-drop var(--dur) ease-in-out var(--delay) infinite;
+  }
+  .haunt-spider .legs {
+    animation: spider-wiggle 0.9s ease-in-out infinite;
+    transform-origin: 50% 50%;
+  }
+  @keyframes spider-drop {
+    0%,
+    100% {
+      transform: translateY(calc(var(--drop) * -0.55)) rotate(0deg);
+    }
+    45% {
+      transform: translateY(0) rotate(3deg);
+    }
+    60% {
+      transform: translateY(0) rotate(-3deg);
+    }
+  }
+  @keyframes spider-wiggle {
+    0%,
+    100% {
+      transform: scaleX(1);
+    }
+    50% {
+      transform: scaleX(0.9);
+    }
+  }
+
+  /* Candles flicker inside the pumpkins. */
+  .haunt-pumpkin .face {
+    animation: flicker 2.3s steps(6) var(--delay) infinite;
+  }
+  @keyframes flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    20% {
+      opacity: 0.75;
+    }
+    35% {
+      opacity: 0.95;
+    }
+    55% {
+      opacity: 0.6;
+    }
+    70% {
+      opacity: 0.9;
+    }
+  }
+
+  /* Every 40 seconds the witch takes off past the moon and crosses the sky. */
+  .haunt-witch {
+    animation: witch-flight 40s linear -26s infinite;
+  }
+  @keyframes witch-flight {
+    0% {
+      transform: translate(20vw, 0) scale(0.8);
+    }
+    16% {
+      transform: translate(-60vw, 8vh) scale(1);
+    }
+    32% {
+      transform: translate(-120vw, 2vh) scale(0.8);
+    }
+    100% {
+      transform: translate(-120vw, 2vh) scale(0.8);
+    }
+  }
+}
+
+/* Fewer things on a small screen, so content stays the focus. */
+@media (max-width: 40rem) {
+  .haunt-ghost:nth-of-type(3),
+  .haunt-bat:nth-of-type(n + 7),
+  .haunt-spider:nth-of-type(n + 11),
+  .haunt-pumpkin:nth-of-type(n + 15) {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .haunts {
+    display: none;
+  }
+}

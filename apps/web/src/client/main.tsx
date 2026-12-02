@@ -1,9 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
-import { GhostMark, Scenery } from './Scenery.js';
+import { Haunts } from './Haunts.js';
+import { Scenery } from './Scenery.js';
+import { SiteHeader } from './SiteHeader.js';
 import './styles.css';
 import './spooky.css';
+import './haunts.css';
 import { cssVariables } from './theme.js';
 
 const style = document.createElement('style');
@@ -18,12 +21,8 @@ createRoot(root).render(
       Skip to results
     </a>
     <Scenery />
-    <header className="site-header">
-      <h1>
-        <GhostMark /> Link Necromancer
-      </h1>
-      <p>Finds dead and zombie links, finds where they went, and proves the replacement.</p>
-    </header>
+    <Haunts />
+    <SiteHeader />
     <App />
   </StrictMode>,
 );
