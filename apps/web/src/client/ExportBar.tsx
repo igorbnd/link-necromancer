@@ -1,6 +1,7 @@
 import { toMarkdownReport, type JsonReport } from '@necro/core/report';
 import { useState, type ReactNode } from 'react';
 import { patchUrl, type JobReport } from './api.js';
+import { CLI_FIX_PR, CLI_GUIDE_URL } from './cli.js';
 
 /**
  * Downloads and copies (requirement 6). No generation logic lives here: the patch comes from the
@@ -93,7 +94,11 @@ export function ExportBar({
       </button>
       {!jobId && hasFixes ? (
         <span className="hint">
-          Run the CLI to apply these fixes: <code>npx necro fix --pr</code>
+          To apply these fixes and open a pull request, run the command-line tool:{' '}
+          <code>{CLI_FIX_PR}</code>.{' '}
+          <a href={CLI_GUIDE_URL} rel="noreferrer noopener">
+            How to set it up
+          </a>
         </span>
       ) : null}
       <span

@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ScanApiError, type StartScanInput } from './api.js';
+import { CLI_GUIDE_URL, CLI_SCAN, OTHER_HOSTS } from './cli.js';
 
 /** The caps shown before submission (requirement 1.5). Mirrors `CAPS` in the worker. */
 export const LIMITS_TEXT = {
@@ -24,7 +25,11 @@ export function describeSubmitError(err: unknown): {
   if (err instanceof ScanApiError) {
     switch (err.code) {
       case 'not_github':
-        return { title: 'That is not a public GitHub repository.', detail: err.message, cli: true };
+        return {
+          title: 'This page scans public GitHub repositories.',
+          detail: err.message,
+          cli: true,
+        };
       case 'repo_not_found':
         return { title: 'Repository not found.', detail: err.message, cli: true };
       case 'rate_limited':
@@ -72,6 +77,15 @@ export function SubmitForm({
   return (
     <section aria-labelledby="submit-title" className="submit">
       <h2 id="submit-title">Summon the dead links of a repository</h2>
+      <p className="where-it-runs">
+        <strong>On this page:</strong> paste a public GitHub repository and it is scanned here,
+        nothing to install. <strong>Any other git host</strong> ({OTHER_HOSTS}) or a private
+        repository: run the command-line tool on a local clone, <code>{CLI_SCAN}</code>.{' '}
+        <a href={CLI_GUIDE_URL} rel="noreferrer noopener">
+          How to set it up
+        </a>
+        .
+      </p>
 
       <div className="demo-callout">
         <p>See it work first, with nothing to type and no waiting.</p>
@@ -125,7 +139,11 @@ export function SubmitForm({
           <strong>{failure.title}</strong> {failure.detail}
           {failure.cli ? (
             <p>
-              Private or very large repository? Run it locally: <code>npx necro scan .</code>
+              GitLab, Bitbucket, another git host, or a private or very large repository? Run the
+              command-line tool on a local clone: <code>{CLI_SCAN}</code>.{' '}
+              <a href={CLI_GUIDE_URL} rel="noreferrer noopener">
+                How to set it up
+              </a>
             </p>
           ) : null}
         </div>

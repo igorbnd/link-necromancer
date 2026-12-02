@@ -14,9 +14,9 @@ import type { CSSProperties, ReactNode } from 'react';
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
 const GHOSTS: readonly { top: string; size: string; dur: string; delay: string; rest: string }[] = [
-  { top: '18vh', size: '3.2rem', dur: '38s', delay: '-4s', rest: '12vw' },
+  { top: '24vh', size: '3.2rem', dur: '38s', delay: '-4s', rest: '66vw' },
   { top: '46vh', size: '2.4rem', dur: '52s', delay: '-30s', rest: '78vw' },
-  { top: '72vh', size: '2.8rem', dur: '44s', delay: '-18s', rest: '40vw' },
+  { top: '66vh', size: '2.8rem', dur: '44s', delay: '-18s', rest: '86vw' },
 ];
 
 const BATS: readonly { top: string; size: string; dur: string; delay: string; rest: string }[] = [

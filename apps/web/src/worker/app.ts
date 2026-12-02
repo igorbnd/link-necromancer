@@ -65,7 +65,7 @@ export function createApp(deps: AppDeps): Hono {
         {
           error: 'not_github',
           message:
-            'Enter a public GitHub repository as owner/repo or a github.com URL. Other hosts and private repositories need the CLI.',
+            'Enter a public GitHub repository as owner/repo or a github.com URL. For GitLab, Bitbucket, other git hosts or private repositories, run the command-line tool on a local clone (pnpm necro scan path/to/repo).',
         },
         400,
       );
@@ -97,7 +97,7 @@ export function createApp(deps: AppDeps): Hono {
             error: err.status === 404 ? 'repo_not_found' : 'github_error',
             message:
               err.status === 404
-                ? 'That repository or ref was not found, or it is private. For private repositories use the CLI: npx necro scan.'
+                ? 'That repository or ref was not found, or it is private. For private repositories, run the command-line tool on a local clone (pnpm necro scan path/to/repo).'
                 : err.message,
           },
           status,

@@ -470,3 +470,10 @@ button.chip[aria-pressed='true'] {
 .export-status-error {
   color: var(--danger);
 }
+
+.where-it-runs {
+  max-width: 40rem;
+}
+.tagline {
+  max-width: 46rem;
+}

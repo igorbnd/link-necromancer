@@ -1,7 +1,13 @@
 # Link Necromancer
 
-Finds dead and zombie links in docs and repos. Finds where the content went, proves the replacement
-is the same content, and opens a PR with the evidence.
+Checks the links in the docs of a code repository, on GitHub, GitLab, Bitbucket or any other git
+host. It finds dead and zombie links, finds where the content went, proves the replacement is the
+same content, and opens a PR with the evidence.
+
+- **The website** scans public GitHub repositories, with nothing to install.
+- **The CLI** scans a local clone from any git host, including private repositories. Opening the
+  pull request (`--pr`) is GitHub-only; on other hosts, `necro fix` edits the files and
+  `--patch` writes a patch you can push or attach yourself.
 
 Link checkers tell you a URL returned 404. They don't tell you where the page moved to, and they
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
@@ -18,9 +24,10 @@ calls. You can also paste a public GitHub repository for a live scan (the free p
 10 unique links; the CLI scans everything).
 
 ```bash
+git clone https://github.com/igorbnd/link-necromancer && cd link-necromancer
 pnpm install
 pnpm necro:demo                          # the seeded haunted repo, replayed, no API keys needed
-pnpm necro scan path/to/repo             # live; keys in .env (see .env.example)
+pnpm necro scan path/to/repo             # any local clone, any git host; keys in .env (see .env.example)
 pnpm necro fix path/to/repo --pr         # apply the proven fixes and open one PR with the evidence
 ```
 

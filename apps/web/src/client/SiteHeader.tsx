@@ -26,7 +26,11 @@ export function SiteHeader(): ReactNode {
           </a>
         </nav>
       </div>
-      <p>Finds dead and zombie links, finds where they went, and proves the replacement.</p>
+      <p className="tagline">
+        Checks the links in the docs of a code repository, on GitHub, GitLab, Bitbucket or any other
+        git host. It finds dead links and zombie links that still load but went bad, finds where
+        each page moved, and proves the replacement with quotes from both pages.
+      </p>
     </header>
   );
 }

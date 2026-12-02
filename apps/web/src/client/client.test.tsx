@@ -258,7 +258,7 @@ describe('Graveyard', () => {
     expect(html).toContain('Download Markdown');
     expect(html).toContain('Download JSON');
     expect(html).not.toContain('Download patch');
-    expect(html).toContain('npx necro fix --pr');
+    expect(html).toContain('pnpm necro fix path/to/your/repo --pr');
   });
 
   it('offers the patch for a live job with fixes', () => {
@@ -359,7 +359,7 @@ describe('SubmitForm', () => {
     expect(render(<SubmitForm {...props} busy />)).toMatch(/<button[^>]*disabled[^>]*>Starting/);
   });
   it.each([
-    ['not_github', 'not a public GitHub repository', true],
+    ['not_github', 'This page scans public GitHub repositories', true],
     ['repo_not_found', 'Repository not found', true],
     ['rate_limited', 'Slow down', false],
     ['github_error', 'could not start', false],
@@ -373,7 +373,9 @@ describe('SubmitForm', () => {
       <SubmitForm {...props} error={new ScanApiError(400, { error: code, message: 'm' })} />,
     );
     expect(html).toContain('role="alert"');
-    expect(html.includes('npx necro scan')).toBe(cli);
+    // Only the error box: the intro above the form always shows the command.
+    const alert = /<div id="submit-error"[\s\S]*?<\/div>/.exec(html)?.[0] ?? '';
+    expect(alert.includes('pnpm necro scan')).toBe(cli);
   });
   it('tells a rate-limited visitor how long to wait', () => {
     expect(

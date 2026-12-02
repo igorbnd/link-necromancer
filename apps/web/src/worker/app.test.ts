@@ -78,7 +78,10 @@ describe('POST /api/scan', () => {
     expect(res.status).toBe(400);
     const j = (await res.json()) as { error: string; message: string };
     expect(j.error).toBe('not_github');
-    expect(j.message).toMatch(/CLI/);
+    // Names the other hosts and gives a command that works (not npx: the CLI is not on npm).
+    expect(j.message).toMatch(/GitLab, Bitbucket, other git hosts/);
+    expect(j.message).toContain('pnpm necro scan');
+    expect(j.message).not.toContain('npx');
     expect(s.started).toEqual([]);
   });
 
