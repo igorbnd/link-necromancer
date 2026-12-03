@@ -40,6 +40,7 @@
 - Repository: https://github.com/igorbnd/link-necromancer
 
 ## Schedule check
+- 4 Dec: fixed the hosted live scan failing with "Connection error." (the free plan's subrequest budget). Redeployed; a live scan of `igorbnd/link-necromancer` completes.
 
 - 30 Nov evening: on schedule.
 - 1 Dec: core, CLI and dashboard done and deployed, about two days ahead.
