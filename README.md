@@ -40,8 +40,7 @@ pnpm necro fix path/to/repo --pr         # apply the proven fixes and open one P
   `node apps/mcp/dist/bin.js --root .`. It is registered for Kiro in `.kiro/settings/mcp.json`.
 - **Roadmap:** the GitHub Action (`apps/action` holds a placeholder) and the other MCP tools are
   specified in [`.kiro/specs/`](.kiro/specs/) but not built.
-- **How it was built with Kiro:** see [`docs/kiro-usage-log.md`](docs/kiro-usage-log.md) and
-  [`docs/submission/kiro-writeup.md`](docs/submission/kiro-writeup.md).
+- **How it was built with Kiro:** see [`docs/kiro-usage-log.md`](docs/kiro-usage-log.md).
 
 ## Two invariants
 
@@ -80,7 +79,7 @@ apps/mcp          the MCP server: the read-only check_links tool
 apps/action       the GitHub Action (placeholder; on the roadmap)
 fixtures/         the seeded haunted repo, recorded provider responses, the recorded report
 scripts/hooks/    the scripts the agent hooks call, also used by CI
-docs/             progress, the Kiro usage log, submission drafts
+docs/             progress and the Kiro usage log
 .kiro/            specs, steering, hooks, MCP settings and a custom agent, all committed
 ```
 

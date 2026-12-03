@@ -16,13 +16,12 @@
 - **mcp-server:** `check_links` only (runbook §4 exception), registered for Kiro.
 - **CI:** green on Node 20 and 22 since 2 Dec, after a four-cause repair. The session-start hook
   shows the last CI result.
-- **Submission drafts** in `docs/submission/`.
 - **GitHub repo:** public, MIT, description, homepage link and topics set.
 
 ## Next (human)
 
 - Task 9.5: a keyboard-only pass and a reduced-motion pass on the live site, plus a real phone.
-- Record the video (`docs/submission/video-script.md`). It needs a real PR on a scratch repo.
+- Record the video. It needs a real PR on a scratch repo.
 - Publish the blog post and the social post, then fill in the Devpost form (Frankenstein).
 - Read the official rules once at https://kiroween.devpost.com/rules: automated fetches are blocked,
   so the agent could not verify every clause.

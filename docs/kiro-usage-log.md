@@ -1,6 +1,6 @@
 # Kiro usage log
 
-Dated entries, appended after every phase and spec. Source for `docs/submission/kiro-writeup.md`.
+Dated entries, appended after every phase and spec.
 
 ## 2026-11-24 to 2026-11-30: Kiro Web (backfilled from `git log`)
 

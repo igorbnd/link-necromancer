@@ -4,8 +4,7 @@ inclusion: manual
 
 # Demo runbook
 
-Pull this in with `#demo-runbook` when preparing or rehearsing the submission demo. The full
-script is `docs/submission/video-script.md`.
+Pull this in with `#demo-runbook` when preparing or rehearsing the submission demo.
 Target: three minutes or less.
 
 ## Pre-flight
