@@ -69,7 +69,9 @@ export const CAPS: Record<Plan, Caps> = {
   free: {
     maxLinks: 10,
     batchLinks: 2,
-    maxFiles: 50,
+    // The plan step makes one tree request plus one read per file, all in one invocation, and
+    // the free plan allows 50 external subrequests per invocation. 1 + 40 leaves headroom.
+    maxFiles: 40,
     maxBytes: 32 * 1024 * 1024,
     maxBodyBytes: 64 * 1024,
   },

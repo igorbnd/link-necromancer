@@ -45,7 +45,7 @@ cloning anything.
 
 2.2. THE server SHALL obtain per-line link dates through the GitHub GraphQL blame API, and WHEN blame is unavailable SHALL fall back to the earliest commit touching the file, marking the date as approximate.
 
-2.3. THE server SHALL enforce hard caps on files scanned and unique links probed, selected by a single `plan` config value so that the free and paid tiers differ by configuration alone: free caps at 50 files, 10 links and a probe batch of 2 per step; paid at 200 files, 50 links and a batch of 10.
+2.3. THE server SHALL enforce hard caps on files scanned and unique links probed, selected by a single `plan` config value so that the free and paid tiers differ by configuration alone: free caps at 40 files (one tree request plus one read per file must fit the 50-subrequest invocation limit), 10 links and a probe batch of 2 per step; paid at 200 files, 50 links and a batch of 10.
 
 2.3a. THE probe batch size SHALL be small enough that a single step stays inside the plan's per-step CPU budget, and SHALL be covered by a test at the free-tier setting, because a step that exceeds its CPU budget fails deterministically and is then retried indefinitely.
 

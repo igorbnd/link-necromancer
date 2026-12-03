@@ -4,7 +4,7 @@ import { CLI_GUIDE_URL, CLI_SCAN, OTHER_HOSTS } from './cli.js';
 
 /** The caps shown before submission (requirement 1.5). Mirrors `CAPS` in the worker. */
 export const LIMITS_TEXT = {
-  free: 'Scans up to 10 unique links in up to 50 Markdown files per repository.',
+  free: 'Scans up to 10 unique links in up to 40 Markdown files per repository.',
   paid: 'Scans up to 50 unique links in up to 200 Markdown files per repository.',
 } as const;
 

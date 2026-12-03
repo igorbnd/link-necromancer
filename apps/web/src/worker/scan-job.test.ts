@@ -169,7 +169,7 @@ describe('job lifecycle', () => {
     await createJob(e2, { owner: 'o', repo: 'r' }, 'j');
     const m2 = await stepPlan(e2, 'j');
     expect(m2.truncated).toBe('max-links');
-    expect(m2.partial?.join(' ')).toMatch(/first 50 of 60 Markdown files/);
+    expect(m2.partial?.join(' ')).toMatch(/first 40 of 60 Markdown files/);
   });
 
   it('runs batches through core scan, merges them, and exposes a partial report mid-run', async () => {
