@@ -49,6 +49,8 @@ A link whose replacement is not proven is never rewritten. It goes to a human, w
 
 ![Built in Kiro: specs, steering and hooks](docs/images/built-in-kiro.png)
 
+## Quick start
+
 ```bash
 git clone https://github.com/igorbnd/link-necromancer && cd link-necromancer
 pnpm install
