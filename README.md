@@ -9,6 +9,10 @@ same content, and opens a PR with the evidence.
   pull request (`--pr`) is GitHub-only; on other hosts, `necro fix` edits the files and
   `--patch` writes a patch you can push or attach yourself.
 
+[![Link Necromancer demo video on YouTube](https://img.youtube.com/vi/XstEOkR_mtk/hqdefault.jpg)](https://youtu.be/XstEOkR_mtk)
+
+**Demo video (under 3 minutes):** <https://youtu.be/XstEOkR_mtk>
+
 Link checkers tell you a URL returned 404. They don't tell you where the page moved to, and they
 miss the links that return **200 OK** while actually being a parked domain, a soft 404, or an
 entirely different page than the one you linked.
@@ -22,6 +26,28 @@ said when the link was added, and **git history** for when that was.
 <https://link-necromancer.bond777.workers.dev/?demo> for a recorded run with no waiting and no API
 calls. You can also paste a public GitHub repository for a live scan (the free plan scans the first
 10 unique links; the CLI scans everything).
+
+## Screenshots
+
+The haunted demo: a seeded repository with ten planted cases, scanned in replay mode.
+
+![Link Necromancer: the title card](docs/images/title.png)
+
+The graveyard. Resurrected links point to the live successor, archived ones to a Wayback snapshot.
+
+![The graveyard: verdict counts and a tombstone for each link](docs/images/graveyard.png)
+
+Every fix carries a quote from the old page and a quote from the new page, both checked against their source text.
+
+![Evidence cards: old and new quotes, match score and the repaired anchor](docs/images/evidence.png)
+
+A link whose replacement is not proven is never rewritten. It goes to a human, with a suggestion.
+
+![A drifted link and two unresolved links, flagged as needing a human](docs/images/needs-a-human.png)
+
+![The four parts: git history, web archive, Tavily and Nebius Token Factory](docs/images/four-parts.png)
+
+![Built in Kiro: specs, steering and hooks](docs/images/built-in-kiro.png)
 
 ```bash
 git clone https://github.com/igorbnd/link-necromancer && cd link-necromancer
